@@ -155,18 +155,23 @@ test('homepage leads with the author and features the design proposal under Rese
   const study = feature.getByRole('link', { name: 'Scaling out a distributed LLM evaluation pipeline' });
   await expect(study).toHaveAttribute('href', '/studies/eval-pipeline.html');
   await expect(page.locator('#research .research-note a[href="/studies/eval-pipeline.html"]')).toHaveCount(0);
-  expect(await heroHeading.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
-    'Source Sans 3'
-  );
+  // The name stays the h1 for search and screen readers; the condensed claim carries the visual weight.
+  await expect(heroHeading).toHaveClass(/sr-only/);
   expect(await page.locator('.hero-headline').evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
-    'IBM Plex Sans'
+    'IBM Plex Sans Condensed'
   );
-  // One published detail sits beside the claim, and every figure in it is on the résumé.
-  const proof = page.locator('.hero-proof');
-  await expect(proof).toBeInViewport();
-  await expect(proof).toContainText('7,000 concurrent containers');
-  await expect(proof.locator('li')).toHaveText([/P50\s*< 60s/, /P95\s*< 120s/, /P99\s*< 180s/]);
-  await expect(proof.locator('li.is-highlight')).toHaveText(/P95\s*< 120s/);
+  // Receipts: every proof line beside the claim links to where it is published.
+  const receipts = page.locator('.receipts li');
+  await expect(receipts).toHaveCount(4);
+  await expect(receipts.first()).toBeInViewport();
+  await expect(receipts.first()).toContainText('P95 under 120s across 7,000');
+  for (const receipt of await receipts.all()) {
+    await expect(receipt.locator('a.receipt-source')).toHaveAttribute('href', /^(https:\/\/|\/latest\.html)/);
+  }
+  // The verified colour is reserved for source markers.
+  expect(await page.locator('.receipt-source').first().evaluate((element) => getComputedStyle(element).color)).toBe(
+    'rgb(14, 110, 85)'
+  );
 
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
@@ -274,7 +279,7 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
         .map((element) => getComputedStyle(element).fontFamily.split(',')[0].replace(/["']/g, '').trim())
     ),
   ].sort());
-  expect(families).toEqual(['IBM Plex Sans Variable', 'Source Sans 3 Variable']);
+  expect(families).toEqual(['IBM Plex Sans Condensed', 'IBM Plex Sans Variable']);
 });
 
 test('production accounts cite their sources and writing links to the studies and publications', async ({ page }) => {

@@ -35,21 +35,16 @@ const profile = z.object({
   email: z.string().email(),
   avatar: z.string(),
   resumePdf: z.string(),
-  /** Large hero claim. One phrase may be wrapped in *asterisks* to highlight it. */
+  /** Large hero claim, set in the condensed display cut. Plain text. */
   headline: z.string(),
   /**
-   * One published, verifiable detail shown beside the hero claim. Every figure
-   * here must already appear on the published résumé.
+   * Evidence for the headline, shown beside it. Each line must link to where
+   * it is already published (résumé, paper DOI, patent). No unpublished figures.
    */
-  proof: z.object({
-    context: z.string(),
-    title: z.string(),
-    rows: z.array(z.object({ label: z.string(), bound: z.number().positive(), unit: z.string() })).min(2).max(4),
-    /** Label of the row to annotate. */
-    highlight: z.string(),
-    note: z.string(),
-    source: z.string(),
-  }).optional(),
+  receipts: z.array(z.object({
+    claim: z.string(),
+    source: z.object({ label: z.string(), href: z.string() }),
+  })).min(2).max(5).optional(),
   /** Paragraph under the hero headline. */
   intro: z.string(),
   /** Evidence signals shown between the hero and experience. */

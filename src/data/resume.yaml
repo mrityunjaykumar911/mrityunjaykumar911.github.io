@@ -25,28 +25,27 @@ profile:
   avatar: /images/mrityunjay-portrait.jpg
   resumePdf: /cv/MrityunjayKumar-CV.pdf
 
-  headline: I build distributed infrastructure that makes *LLM agents reliable* in production.
+  headline: I build distributed infrastructure that makes LLM agents reliable in production.
   intro: >-
     At Microsoft, I build execution and evaluation systems for PowerPoint's AI
     agents. Earlier, I worked on crash recovery in VMware's distributed storage
     and on replicated transactions at Stony Brook.
-  proof:
-    context: Microsoft · RL tool execution
-    title: SLOs held at 7,000 concurrent containers
-    rows:
-      - { label: P50, bound: 60, unit: s }
-      - { label: P95, bound: 120, unit: s }
-      - { label: P99, bound: 180, unit: s }
-    highlight: P95
-    note: per-trajectory VM provisioning, async multimodal pipeline
-    source: Latency ceilings as stated on the published résumé
+  receipts:
+    - claim: Held P95 under 120s across 7,000 agent containers
+      source: { label: Résumé, href: /latest.html#work }
+    - claim: Built the execution platform behind 100M+ pre‑training documents
+      source: { label: Résumé, href: /latest.html#work }
+    - claim: Replicated multi-core transactions in Rolis, EuroSys 2022
+      source: { label: DOI, href: 'https://dl.acm.org/doi/10.1145/3492321.3519576' }
+    - claim: Patented metadata consistency checks for vSAN snapshots
+      source: { label: US11573860B1, href: 'https://patents.google.com/patent/US11573860B1' }
   signals:
     - value: 7,000
       label: containers under SLO
     - value: 100M+
       label: documents generated for pre-training
-    - value: 4.6x
-      label: reduction in evaluation time
+    - value: EuroSys 2022
+      label: replicated transactions in Rolis
   about:
     - >-
       My work spans production ML at Microsoft, distributed storage at VMware,

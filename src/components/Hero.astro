@@ -1,7 +1,6 @@
 ---
 import Icon from './Icon.astro';
 import { withBase } from '../lib/url';
-import { inlineMarkup } from '../lib/text';
 import type { Resume } from '../data/schema';
 
 interface Props {
@@ -9,104 +8,119 @@ interface Props {
 }
 
 const { profile } = Astro.props;
-const proof = profile.proof;
-const scale = proof ? Math.max(...proof.rows.map((row) => row.bound)) : 1;
+const receipts = profile.receipts ?? [];
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
-<section class={proof ? 'hero has-proof' : 'hero'} aria-labelledby="hero-title">
-  <div class="hero-main">
-    <h1 id="hero-title" class="sr-only">{profile.name}</h1>
-    <p class="hero-headline" set:html={inlineMarkup(profile.headline)} />
-    <div class="hero-bottom">
-      <div class="hero-identity">
-        <img src={profile.avatar} alt={`Portrait of ${profile.name}`} width="72" height="90" loading="eager" decoding="async" />
-        <p>{profile.role}<br /><strong>{profile.company}</strong><span>{profile.location}</span></p>
-      </div>
-      <div class="hero-copy">
-        <p class="hero-intro">{profile.intro}</p>
-        <a class="method-signal" href={withBase('/method.html')}>Engineering notes <Icon name="arrow-up-right" size={16} /></a>
-      </div>
-    </div>
-  </div>
+<section class={receipts.length ? 'hero has-receipts' : 'hero'} aria-labelledby="hero-title">
+  <h1 id="hero-title" class="sr-only">{profile.name}</h1>
+  <p class="hero-headline">{profile.headline}</p>
 
   {
-    proof && (
-      <figure class="hero-proof" aria-labelledby="proof-title">
-        <p class="proof-context">{proof.context}</p>
-        <p class="proof-title" id="proof-title">{proof.title}</p>
-        <ol class="proof-rows">
-          {proof.rows.map((row) => (
-            <li class={row.label === proof.highlight ? 'is-highlight' : undefined}>
-              <span class="proof-label">{row.label}</span>
-              <span class="proof-track" aria-hidden="true">
-                <span class="proof-bar" style={`--w: ${(row.bound / scale) * 100}%`} />
-              </span>
-              <span class="proof-value">&lt; {row.bound}{row.unit}</span>
+    receipts.length > 0 && (
+      <aside class="receipts" aria-labelledby="receipts-note">
+        <ul>
+          {receipts.map((receipt, index) => (
+            <li style={`--i: ${index}`}>
+              <p class="receipt-claim">{receipt.claim}</p>
+              <a
+                class="receipt-source"
+                href={isExternal(receipt.source.href) ? receipt.source.href : withBase(receipt.source.href)}
+                {...(isExternal(receipt.source.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
+              >
+                <svg class="receipt-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="8" />
+                  <path d="M4.6 8.3 7 10.6l4.4-5" />
+                </svg>
+                {receipt.source.label}
+              </a>
             </li>
           ))}
-        </ol>
-        <p class="proof-note">{proof.note}</p>
-        <figcaption>{proof.source}</figcaption>
-      </figure>
+        </ul>
+        <p class="receipts-note" id="receipts-note">Each line links to where it is published.</p>
+      </aside>
     )
   }
+
+  <div class="hero-bottom">
+    <div class="hero-identity">
+      <img src={profile.avatar} alt={`Portrait of ${profile.name}`} width="72" height="90" loading="eager" decoding="async" />
+      <p>{profile.role}<br /><strong>{profile.company}</strong><span>{profile.location}</span></p>
+    </div>
+    <div class="hero-copy">
+      <p class="hero-intro">{profile.intro}</p>
+      <a class="method-signal" href={withBase('/method.html')}>Engineering notes <Icon name="arrow-up-right" size={16} /></a>
+    </div>
+  </div>
 </section>
 
 <style>
-  .hero { width: var(--content); margin: 0 auto; padding: 56px 0 48px; }
-  .hero.has-proof { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: end; }
-  .hero-main { min-width: 0; }
+  .hero { width: var(--content); margin: 0 auto; padding: 64px 0 56px; }
+  /* Source order is claim, evidence, bio. On wide screens the evidence sits beside the claim. */
+  .hero.has-receipts {
+    display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 72px; align-items: start;
+    grid-template-areas: 'headline receipts' 'bottom receipts';
+  }
+  .has-receipts .hero-headline { grid-area: headline; }
+  .has-receipts .receipts { grid-area: receipts; }
+  .has-receipts .hero-bottom { grid-area: bottom; min-width: 0; }
 
-  /* The name stays the h1 for search and screen readers (the site bar already shows it); the claim carries the visual weight. */
-  .hero-headline { max-width: 20ch; font: 620 66px/1.04 var(--display); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
-  .hero-headline :global(em) { font-style: normal; color: var(--accent); }
+  /* The claim is the type moment: condensed, tight, set large. Nothing inside it is highlighted. */
+  .hero-headline { max-width: 19ch; font: 600 70px/0.98 var(--display); letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
 
-  .method-signal { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 8px; font-size: 16px; color: var(--accent-strong); text-underline-offset: 4px; }
-  .hero-bottom { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-top: 36px; }
+  .hero-bottom { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-top: 44px; }
   .hero-identity { display: flex; align-items: flex-start; gap: 16px; }
-  .hero-identity img { width: 72px; height: 90px; object-fit: cover; filter: grayscale(1); }
+  .hero-identity img { width: 72px; height: 90px; object-fit: cover; filter: grayscale(1) contrast(1.05); }
   .hero-identity p { font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
   .hero-identity strong { color: var(--ink); font-weight: 600; }
   .hero-identity span { display: block; margin-top: 12px; font-size: 14px; }
   .hero-copy { min-width: 0; }
-  .hero-intro { max-width: 52ch; font-size: 19px; line-height: 1.5; }
+  .hero-intro { max-width: 52ch; font-size: 18px; line-height: 1.6; }
+  .method-signal { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 8px; font-size: 16px; color: var(--ink); text-underline-offset: 4px; }
 
-  /* One published detail, set like a figure in a paper rather than a dashboard tile. */
-  .hero-proof { margin: 0; padding: 20px 0 0; border-top: 2px solid var(--ink); }
-  .proof-context { font: 500 15px/1.4 var(--sans); color: var(--ink-soft); }
-  .proof-title { margin-top: 6px; font: 600 22px/1.2 var(--display); color: var(--ink); }
-  .proof-rows { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; }
-  .proof-rows li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 64px; align-items: center; gap: 12px; font: 500 16px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
-  .proof-track { position: relative; height: 10px; background: var(--panel-2); }
-  .proof-bar { position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--line-strong); transform-origin: left; animation: proof-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .proof-rows li:nth-child(2) .proof-bar { animation-delay: 0.08s; }
-  .proof-rows li:nth-child(3) .proof-bar { animation-delay: 0.16s; }
-  .proof-value { text-align: right; }
-  .proof-rows li.is-highlight { color: var(--ink); font-weight: 650; }
-  .proof-rows li.is-highlight .proof-bar { background: var(--accent); }
-  .proof-note { margin-top: 20px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
-  .hero-proof figcaption { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
+  /* Receipts: claims on the left read as ink; the only colour on the page marks where each is published. */
+  .receipts { padding-top: 10px; }
+  .receipts ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .receipts li { padding: 16px 0 14px; border-bottom: 1px solid var(--line); }
+  .receipt-claim { font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--ink); }
+  .receipt-source {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 4px;
+    font-size: 15px; font-weight: 500; color: var(--verified);
+    text-decoration-color: color-mix(in srgb, var(--verified) 45%, transparent); text-underline-offset: 4px;
+  }
+  .receipt-source:hover { text-decoration-color: var(--verified); }
+  .receipt-mark { flex-shrink: 0; transform-box: fill-box; transform-origin: center; }
+  .receipt-mark circle { fill: var(--verified); }
+  .receipt-mark path { fill: none; stroke: var(--paper); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .receipts-note { margin-top: 14px; font-size: 14px; color: var(--ink-soft); }
 
-  @keyframes proof-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  /* The page's one motion moment: each mark is checked off in order. Text never moves or hides. */
+  .receipt-mark { animation: receipt-check 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.35s + var(--i) * 0.16s); }
+  .receipt-mark path { stroke-dasharray: 12; animation: receipt-tick 0.36s ease-out both; animation-delay: calc(0.5s + var(--i) * 0.16s); }
+  @keyframes receipt-check { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+  @keyframes receipt-tick { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
 
   @media (max-width: 1100px) {
-    .hero.has-proof { grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; }
-    .hero-headline { font-size: 56px; }
+    .hero.has-receipts { grid-template-columns: minmax(0, 1fr) 300px; column-gap: 48px; }
+    .hero-headline { font-size: 58px; }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   }
   @media (max-width: 900px) {
-    .hero.has-proof { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .hero.has-receipts { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'headline' 'receipts' 'bottom'; }
     .hero-bottom { grid-template-columns: 180px minmax(0, 1fr); }
-    .hero-proof { max-width: 520px; }
+    .receipts { max-width: 560px; padding-top: 32px; }
   }
   @media (max-width: 700px) {
-    .hero { padding: 26px 0 16px; }
-    .hero-headline { font-size: 40px; }
-    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 22px; }
+    .hero { padding: 28px 0 16px; }
+    .hero-headline { font-size: 44px; line-height: 1; }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 24px; }
     .hero-identity img { width: 48px; height: 60px; }
     .hero-identity p { font-size: 14px; }
     .hero-identity span { margin-top: 3px; }
-    .hero-intro { font-size: 18px; line-height: 1.5; }
-    .proof-title { font-size: 20px; }
+    .hero-intro { font-size: 17px; }
+    .receipts { padding-top: 24px; }
+    .receipts li { padding: 12px 0 10px; }
+    .receipt-claim { font-size: 16px; }
   }
-  @media (max-width: 370px) { .hero-headline { font-size: 34px; } }
+  @media (max-width: 370px) { .hero-headline { font-size: 38px; } }
 </style>

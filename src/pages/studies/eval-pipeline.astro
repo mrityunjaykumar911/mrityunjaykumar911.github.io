@@ -9,7 +9,8 @@ import alignment from '../../data/studies/eval-alignment.json';
 import { tex, mathText } from '../../lib/math';
 import 'katex/dist/katex.min.css';
 import '@fontsource-variable/ibm-plex-sans';
-import '@fontsource-variable/source-sans-3';
+import '@fontsource/ibm-plex-sans-condensed/500.css';
+import '@fontsource/ibm-plex-sans-condensed/600.css';
 
 // The design doc is the single source of truth for the diagrams. They are
 // pulled out here and rendered natively by Mermaid in the browser. In the
@@ -1521,7 +1522,7 @@ const decisions = [
     theme: 'neutral',
     htmlLabels: false,
     markdownAutoWrap: false,
-    fontFamily: "'Source Sans 3 Variable', sans-serif",
+    fontFamily: "'IBM Plex Sans Variable', sans-serif",
     flowchart: { useMaxWidth: false, wrappingWidth: 320 },
     sequence: { useMaxWidth: false, wrap: true, width: 140, actorMargin: 40 },
     state: { useMaxWidth: false },
@@ -1897,8 +1898,8 @@ const decisions = [
   }
 
   .study-page {
-    --display: 'IBM Plex Sans Variable', sans-serif;
-    --sans: 'Source Sans 3 Variable', sans-serif;
+    --display: 'IBM Plex Sans Condensed', 'IBM Plex Sans Variable', sans-serif;
+    --sans: 'IBM Plex Sans Variable', sans-serif;
     font-family: var(--sans);
     font-size: 17px;
     letter-spacing: 0;

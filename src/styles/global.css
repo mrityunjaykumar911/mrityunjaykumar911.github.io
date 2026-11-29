@@ -3,24 +3,29 @@
    ========================================================================= */
 
 :root {
-  --paper: #fafbf9;
-  --paper-bright: #ffffff;
-  --panel: #f6f7f8;
-  --panel-2: #f0f1f3;
-  --ink: #0b0c0e;
-  --ink-soft: #515960;
-  --ink-faint: #606870;
-  --line: rgba(11, 12, 14, 0.09);
-  --line-strong: rgba(11, 12, 14, 0.16);
+  /* Graphite paper and pen ink. Links are ink with an underline; the only hue
+     on the page is --verified, which marks a claim that links to its source. */
+  --paper: #f3f4f1;
+  --paper-bright: #fafbf9;
+  --panel: #ebede9;
+  --panel-2: #e4e7e3;
+  --ink: #15202b;
+  --ink-soft: #55606b;
+  --ink-faint: #5b6670;
+  --line: #d5d9dc;
+  --line-strong: rgba(21, 32, 43, 0.22);
+
+  --verified: #0e6e55;
+  --verified-tint: rgba(14, 110, 85, 0.1);
 
   /* Link accent, tuned separately for light and dark surfaces. */
-  --accent: #244bc0;
-  --accent-strong: #1c3d9d;
-  --accent-on-dark: #a6c4ff;
-  --accent-tint: rgba(36, 75, 192, 0.07);
+  --accent: #15202b;
+  --accent-strong: #15202b;
+  --accent-on-dark: #dde3e8;
+  --accent-tint: rgba(21, 32, 43, 0.06);
 
   /* Dark surfaces (contact / footer). */
-  --ink-deep: #0b0c0e;
+  --ink-deep: #15202b;
 
   /* Back-compat aliases so component styles resolve to the new system. */
   --teal: var(--accent);
@@ -30,8 +35,9 @@
   --blue: var(--accent);
   --fog: var(--panel);
 
-  --display: 'IBM Plex Sans Variable', sans-serif;
-  --sans: 'Source Sans 3 Variable', sans-serif;
+  /* One superfamily: the condensed cut for display, the regular cut for reading. */
+  --display: 'IBM Plex Sans Condensed', 'IBM Plex Sans Variable', sans-serif;
+  --sans: 'IBM Plex Sans Variable', sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --serif: var(--display);
 
