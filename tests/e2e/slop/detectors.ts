@@ -29,6 +29,9 @@ export const IN_PAGE_RULES = [
   'word-real',
   'two-word-sentences',
   'dithering',
+  'sideways-table',
+  'illegible-diagram-text',
+  'one-word-lines',
 ] as const;
 
 export type InPageRule = (typeof IN_PAGE_RULES)[number];
@@ -210,7 +213,7 @@ export function auditPage(): Findings {
     const ht = text(h);
     if (ht.length < 8) continue;
     for (const c of h.querySelectorAll('*')) {
-      if (c instanceof SVGElement || !isVisible(c)) continue;
+      if (c instanceof SVGElement || c.closest('.katex, math, mjx-container') || !isVisible(c)) continue;
       const ct = text(c);
       if (!ct || ct.length >= ht.length * 0.6) continue;
       const cs = getComputedStyle(c);
@@ -286,8 +289,11 @@ export function auditPage(): Findings {
     const segs = [...wordSeg.segment(copy)];
     const words = segs.map((s, i) => ({ ...s, i })).filter((s) => s.isWordLike);
     const around = (i: number) => segs.slice(Math.max(0, i - 6), i + 7).map((s) => s.segment).join('').trim();
-    const concrete =
-      /^(pages?|sites?|data(sets?)?|traffic|users?|workloads?|traces?|hardware|devices?|machines?|clusters?|requests?|queries|logs?|inputs?|samples?|benchmarks?|numbers|measurements?|deployments?|codebases?|repositories|documents?|images?|time|world)$/;
+    // "real" is slop when it inflates an evaluative noun ("real results", "real impact", "real teams").
+    // When it contrasts actual with apparent or synthetic ("the real bottleneck", "real human labels"),
+    // it carries meaning and is left alone.
+    const evaluative =
+      /^(results?|impact|value|difference|change|problems?|solutions?|people|teams?|customers?|users?|growth|outcomes?|work|progress|power|magic|talk|deal|story|stories|wins?|benefits?|experiences?|insights?|innovation|craft|care|quality|leverage)$/;
     words.forEach((w, k) => {
       const word = w.segment.toLowerCase();
       if (/^quiet(ly|er|est|ness)?$/.test(word)) add('word-quiet', `"…${around(w.i)}…"`);
@@ -295,7 +301,7 @@ export function auditPage(): Findings {
       if (word === 'real') {
         const compound = segs[w.i + 1]?.segment === '-';
         const head = words[k + 1]?.segment.toLowerCase() ?? '';
-        if (!compound && !concrete.test(head)) add('word-real', `"…${around(w.i)}…"`);
+        if (!compound && evaluative.test(head)) add('word-real', `"…${around(w.i)}…"`);
       }
     });
   }
@@ -311,8 +317,12 @@ export function auditPage(): Findings {
         if (m) numbered.push([source!, Number(m[1]), m[1].startsWith('0')]);
       }
     }
-    const sequence = numbered.filter(([, n], i) => i > 0 && n === numbered[i - 1][1] + 1).length >= 1;
-    for (const [el, , padded] of numbered) if (padded || sequence) add('numbered-sections', `${name(el)} numbers a section`);
+    // A long document's own outline ("1. Problem", "2. Architecture" as headings inside an article) is
+    // structure, not decoration. Zero-padded ordinals and numbers in labels above headings are decoration.
+    const outline = (el: Element, padded: boolean) => !padded && headings.includes(el as HTMLElement) && !!el.closest('article');
+    const decorative = numbered.filter(([el, , padded]) => !outline(el, padded));
+    const sequence = decorative.filter(([, n], i) => i > 0 && n === decorative[i - 1][1] + 1).length >= 1;
+    for (const [el, , padded] of decorative) if (padded || sequence) add('numbered-sections', `${name(el)} numbers a section`);
   }
 
   // 10. Pulsing dots: small round elements animating forever.
@@ -455,8 +465,12 @@ export function auditPage(): Findings {
         }
       }
       if (carry.trim()) sentences.push(carry.trim());
+      // A bold run-in head ("<strong>Budget limit.</strong> The provider…") is a label, not a sentence.
+      const lead = el.firstElementChild;
+      const runIn =
+        lead && lead.matches('strong, b') && el.textContent!.trimStart().startsWith(lead.textContent!.trim()) ? lead.textContent!.trim() : '';
       for (const t of sentences) {
-        if (!/[.!]$/.test(t)) continue;
+        if (!/[.!]$/.test(t) || t === runIn || /^\(.*\)\.?$/.test(t)) continue; // run-in head, or a citation year
         const words = [...wordSeg.segment(t)].filter((w) => w.isWordLike);
         if (words.length > 0 && words.length <= 2 && !/^\d/.test(t)) add('two-word-sentences', `${name(el)}: "${t}"`);
       }
@@ -475,6 +489,42 @@ export function auditPage(): Findings {
   for (const f of document.querySelectorAll('filter')) {
     if (f.querySelector('feTurbulence') || f.querySelector('feFuncR[type="discrete"], feFuncA[type="discrete"]'))
       add('dithering', `svg filter #${f.id || '?'} adds noise or posterisation`);
+  }
+
+  // Layout: a data table that only fits by scrolling sideways (on a phone it reads as clipped columns
+  // and tall, mostly empty rows). Tables are expected to reflow to the width they are given.
+  for (const table of document.querySelectorAll('table')) {
+    if (!isVisible(table)) continue;
+    let box: Element | null = table.parentElement;
+    while (box && box !== document.body && !/(auto|scroll|hidden|clip)/.test(getComputedStyle(box).overflowX)) box = box.parentElement;
+    const room = box && box !== document.body ? box.clientWidth : document.documentElement.clientWidth;
+    if (table.getBoundingClientRect().width > room + 2) add('sideways-table', `${name(table)} is ${Math.round(table.getBoundingClientRect().width)}px wide in ${Math.round(room)}px`);
+  }
+
+  // Layout: text squeezed into a column so narrow that it breaks after almost every word
+  // ("Member of / Technical / Staff", a table header one word per line).
+  for (const el of all) {
+    if (!el.matches('p, li, th, td, dt, dd, h1, h2, h3, h4, figcaption, span, a') || !isVisible(el) || el.closest('svg, code, pre, nav')) continue;
+    const words = ownText(el).split(/\s+/).filter((w) => /\p{L}/u.test(w));
+    if (words.length < 6) continue; // short headings may wrap at large sizes; long text should not
+    const tops = new Set<number>();
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3 || !node.textContent!.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top));
+    }
+    if (tops.size >= Math.max(4, words.length * 0.8)) add('one-word-lines', `${name(el)} breaks into ${tops.size} lines for ${words.length} words`);
+  }
+
+  // Layout: diagram labels shrunk below legibility because the figure was scaled to fit its frame.
+  for (const svg of document.querySelectorAll('svg')) {
+    if (!isVisible(svg) || svg.getBoundingClientRect().width < 120) continue;
+    const labels = [...svg.querySelectorAll('text, foreignObject *')].filter((t) => ownText(t) || (t.tagName === 'text' && t.textContent!.trim()));
+    if (labels.length < 3) continue;
+    const heights = labels.map((t) => t.getBoundingClientRect().height).filter((h) => h > 0).sort((a, b) => a - b);
+    const median = heights[Math.floor(heights.length / 2)] ?? 0;
+    if (median > 0 && median < 10) add('illegible-diagram-text', `${name(svg.closest('figure') ?? svg)} labels render ${median.toFixed(1)}px tall`);
   }
 
   return out as Findings;

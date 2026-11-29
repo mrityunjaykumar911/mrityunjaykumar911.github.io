@@ -17,7 +17,15 @@ const VIEWPORTS = [
 const fixture = (file: string) => readFileSync(new URL(`./slop/${file}`, import.meta.url), 'utf8');
 
 async function settle(page: Page) {
+  // Audit everything a reader can reach: open every collapsed section first.
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
   await page.evaluate(() => document.fonts.ready);
+  // Diagrams render in the browser; audit them as a reader sees them, after rendering and sizing.
+  await page.waitForFunction(
+    () => !document.querySelector('pre.mermaid') || ['rendered', 'error'].includes(document.documentElement.dataset.mermaid ?? ''),
+    null,
+    { timeout: 20_000 }
+  );
   // Let one-off load motion (the hero card) finish so it is not mistaken for scroll motion.
   await page.waitForTimeout(1200);
 }

@@ -406,7 +406,7 @@ const evolution = [
 
 
 // ---------------------------------------------------------------------------
-// Judge alignment (section 13). Every number comes from
+// Judge alignment (the "Advanced: judge alignment" chapter). Every number comes from
 // src/data/studies/eval-alignment.json, written by
 // scripts/study-eval-alignment/analyze.py, so the page cannot drift from the data.
 type Dim = keyof typeof alignment.dimensions;
@@ -688,7 +688,6 @@ const decisions = [
 
     <section id="problem" class="study-section" aria-labelledby="problem-title">
       <div class="section-intro">
-        <p class="eyebrow">01 / The problem</p>
         <h2 id="problem-title">A missing answer is not a wrong answer</h2>
       </div>
       <div class="prose">
@@ -710,7 +709,6 @@ const decisions = [
 
     <section id="evaluation" class="study-section" aria-labelledby="evaluation-title">
       <div class="section-intro">
-        <p class="eyebrow">02 / Binary, point-in-time evaluation</p>
         <h2 id="evaluation-title">One evaluation is a 0/1 verdict per question, pinned in time.</h2>
         <p>
           The platform accepts any dataset of questions with reference answers. For each question
@@ -756,7 +754,6 @@ const decisions = [
 
     <section id="baseline" class="study-section tinted" aria-labelledby="baseline-title">
       <div class="section-intro">
-        <p class="eyebrow">03 / Baseline v0</p>
         <h2 id="baseline-title">Baseline (v0): one pipeline, one table.</h2>
         <p>
           The simplest design that runs an evaluation end to end puts generation and grading
@@ -825,7 +822,6 @@ const decisions = [
 
     <section id="boundaries" class="study-section tinted" aria-labelledby="boundaries-title">
       <div class="section-intro">
-        <p class="eyebrow">04 / Boundaries first</p>
         <h2 id="boundaries-title">Three services, each owning its API, queue, workers, and database.</h2>
         <p>
           Scale-out starts with ownership. A service can only scale on its own if nothing else
@@ -890,7 +886,6 @@ const decisions = [
 
     <section id="scale-out" class="study-section" aria-labelledby="scale-out-title">
       <div class="section-intro">
-        <p class="eyebrow">05 / Scaling out</p>
         <h2 id="scale-out-title">Find the real bottleneck, then scale against it.</h2>
         <p>
           The three services have very different load shapes. That is the main reason to keep
@@ -971,7 +966,6 @@ const decisions = [
 
     <section id="temporal" class="study-section" aria-labelledby="temporal-title">
       <div class="section-intro">
-        <p class="eyebrow">06 / Temporal mini workers</p>
         <h2 id="temporal-title">Temporal runs the task lifecycle on small, single-purpose workers.</h2>
         <p>
           The scaled design needs durable per-question state, retries with backoff, liveness
@@ -1051,11 +1045,10 @@ const decisions = [
 
     <section id="claims" class="study-section tinted" aria-labelledby="claims-title">
       <div class="section-intro">
-        <p class="eyebrow">07 / Scalability claims</p>
         <h2 id="claims-title">What scales, how far, and what stops it.</h2>
         <p>
           These are design claims, derived from the mechanisms above. Each one names the bound
-          that limits it and the condition that breaks it. Section 08 sizes the system against an
+          that limits it and the condition that breaks it. The <a href="#results">sizing estimate</a> sizes the system against an
           estimated workload.
         </p>
       </div>
@@ -1086,7 +1079,7 @@ const decisions = [
           of piling on top of it.
         </p>
         <p>
-          The 1,000-per-hour sizing target (section 08) therefore needs a much larger quota:
+          The 1,000-per-hour target in the <a href="#results">sizing estimate</a> therefore needs a much larger quota:
           about 8,000 calls in flight.
         </p>
       </aside>
@@ -1094,7 +1087,6 @@ const decisions = [
 
     <section id="results" class="study-section" aria-labelledby="results-title">
       <div class="section-intro">
-        <p class="eyebrow">08 / Sizing estimate</p>
         <h2 id="results-title">Sized for 1,000 evaluations per hour.</h2>
         <p>
           These figures are estimates from environment math, not measurements from a run. The
@@ -1146,7 +1138,7 @@ const decisions = [
 
       <figure class="diagram fit" id="latency">
         <div class="diagram-scroll"><pre class="mermaid">{latencyChart}</pre></div>
-        <figcaption><span class="mono-label">Estimated latency</span> <span>Estimated end-to-end time per evaluation at P50, P95, and P99. Not measured.</span></figcaption>
+        <figcaption><span class="mono-label">Estimated latency</span> <span>Estimated end-to-end time per evaluation at P50, P95, and P99. These are estimates, not measurements.</span></figcaption>
       </figure>
 
       <div class="prose">
@@ -1172,7 +1164,6 @@ const decisions = [
 
     <section id="issues" class="study-section tinted" aria-labelledby="issues-title">
       <div class="section-intro">
-        <p class="eyebrow">09 / Main issues at scale</p>
         <h2 id="issues-title">Six issues at this scale, and how the design answers each.</h2>
         <p>
           Each issue names its symptom, the design's answer, and the signal that shows whether
@@ -1207,7 +1198,6 @@ const decisions = [
 
     <section id="failure" class="study-section tinted" aria-labelledby="failure-title">
       <div class="section-intro">
-        <p class="eyebrow">10 / What breaks at scale</p>
         <h2 id="failure-title">More workers means more duplicates. Design for them.</h2>
         <p>
           With competing consumers, a message will be delivered twice and a worker will die
@@ -1273,7 +1263,6 @@ const decisions = [
 
     <section id="metrics" class="study-section" aria-labelledby="metrics-title">
       <div class="section-intro">
-        <p class="eyebrow">11 / Honest metrics</p>
         <h2 id="metrics-title">Count from task events, not from worker counters.</h2>
         <p>
           AggregationService derives counts from deduplicated terminal task events. A worker's
@@ -1305,7 +1294,6 @@ const decisions = [
 
     <section id="decisions" class="study-section tinted" aria-labelledby="decisions-title">
       <div class="section-intro">
-        <p class="eyebrow">12 / Decision log</p>
         <h2 id="decisions-title">The trade-offs, in one place.</h2>
       </div>
       <dl class="decision-grid">
@@ -1328,7 +1316,6 @@ const decisions = [
 
     <section id="validity" class="study-section" aria-labelledby="validity-title">
       <div class="section-intro">
-        <p class="eyebrow">13 / Advanced extension: measurement validity</p>
         <h2 id="validity-title">A score is a measurement: it needs an error bar and a validated grader.</h2>
         <p>
           Sections 01 to 12 are the core design. The next two extend it, and the platform runs
@@ -1370,7 +1357,6 @@ const decisions = [
 
     <section id="alignment" class="study-section tinted" aria-labelledby="alignment-title">
       <div class="section-intro">
-        <p class="eyebrow">14 / Advanced extension: judge alignment</p>
         <h2 id="alignment-title">Does an LLM judge agree with humans? Split the question first.</h2>
         <p>
           I tested the validation rules on public data: GPT-4 as a judge (G-Eval, 20 sampled
@@ -1489,7 +1475,6 @@ const decisions = [
 
     <section id="design-doc" class="study-section" aria-labelledby="design-doc-title">
       <div class="section-intro">
-        <p class="eyebrow">15 / Full design doc</p>
         <h2 id="design-doc-title">The complete design, as written.</h2>
         <p>
           Everything above is my reading of this document. Here is the source in full: APIs,
@@ -1522,10 +1507,39 @@ const decisions = [
     markdownAutoWrap: false,
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif",
     flowchart: { useMaxWidth: false, wrappingWidth: 320 },
-    sequence: { useMaxWidth: false, wrap: true, width: 140, actorMargin: 40 },
+    sequence: { useMaxWidth: false, wrap: true, width: 190, actorMargin: 40, actorFontSize: 15, messageFontSize: 15, noteFontSize: 15 },
+    xyChart: { width: 560, height: 320, titleFontSize: 18, xAxis: { labelFontSize: 16, titleFontSize: 15 }, yAxis: { labelFontSize: 15, titleFontSize: 15 } },
     state: { useMaxWidth: false },
     er: { useMaxWidth: false },
   });
+
+  // Scale each diagram so its labels render at 11px or more (Apple’s minimum text size): fit the frame
+  // when that is legible, otherwise keep 11px labels and let the frame scroll sideways.
+  const fitLegible = () => {
+    for (const frame of document.querySelectorAll<HTMLElement>('#reference .diagram-scroll')) {
+      const svg = frame.querySelector<SVGSVGElement>('svg');
+      if (!svg) continue;
+      svg.style.width = '';
+      svg.style.maxWidth = '';
+      svg.style.height = '';
+      if (frame.dataset.expanded === 'true') continue;
+      // Label size in the diagram's own units; at width = natural it renders at exactly that size.
+      const natural = svg.viewBox.baseVal?.width || svg.getBBox().width;
+      const sizes = [...svg.querySelectorAll('foreignObject span, foreignObject div, text')]
+        .filter((el) => el.textContent?.trim())
+        .map((el) => parseFloat(getComputedStyle(el).fontSize))
+        .filter((size) => size > 0)
+        .sort((a, b) => a - b);
+      const label = sizes[Math.floor(sizes.length / 2)];
+      if (!natural || !label) continue;
+      // Fit the frame when that keeps labels at 11px or more; otherwise hold 11px and scroll sideways.
+      const fit = Math.min(natural, frame.clientWidth - 24);
+      const width = Math.min(natural, Math.max(fit, (natural * 11) / label));
+      svg.style.width = `${Math.round(width)}px`;
+      svg.style.height = 'auto';
+      svg.style.maxWidth = 'none';
+    }
+  };
 
   // Flag figures that still overflow their frame so the caption can say so.
   const markScrollable = () => {
@@ -1570,10 +1584,12 @@ const decisions = [
             frame.removeAttribute('role');
             frame.removeAttribute('aria-label');
           }
+          fitLegible();
           markScrollable();
         });
         caption.append(button);
       }
+      fitLegible();
       markScrollable();
       document.documentElement.dataset.mermaid = 'rendered';
       const target = document.getElementById(location.hash.slice(1));
@@ -1594,7 +1610,7 @@ const decisions = [
 
   reference?.addEventListener('toggle', () => void renderDiagrams());
   window.addEventListener('hashchange', followReferenceLink);
-  window.addEventListener('resize', markScrollable, { passive: true });
+  window.addEventListener('resize', () => { fitLegible(); markScrollable(); }, { passive: true });
   followReferenceLink();
 </script>
 
@@ -1931,6 +1947,7 @@ const decisions = [
   .technical-reference > summary { margin-top: 40px; padding: 18px 0; border-block: 1px solid var(--line-strong); cursor: pointer; font-size: 18px; font-weight: 600; }
   .technical-reference > summary span { display: block; margin-left: 20px; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
   .technical-reference[open] > summary { margin-bottom: 32px; }
+  .technical-reference[open] .hero-facts { border-top: 0; }
   .article-return { padding: 28px 0 60px; font-size: 16px; }
 
   .eyebrow,
@@ -2340,4 +2357,157 @@ const decisions = [
     .arch-external ul { grid-template-columns: minmax(0, 1fr); }
     tbody th { white-space: normal; }
   }
+
+  /* ===================================================================
+     Reading layout. One axis for the whole page: words sit in the same
+     centred 680px column as the article above; figures, tables and grids
+     run wider on that same centre. Nothing hugs the left edge alone.
+     =================================================================== */
+  h1, h2, h3 { letter-spacing: -0.02em; }
+
+  .study-section > .section-intro,
+  .study-section > .prose,
+  .study-section > h3,
+  .study-section > .staff-lesson,
+  .study-section > aside.definition-band {
+    width: min(680px, 100%);
+    max-width: none;
+    margin-inline: auto;
+  }
+  .study-section > :not(.section-intro, .prose, h3, .staff-lesson, aside.definition-band) {
+    margin-inline: auto;
+    max-width: 1120px;
+  }
+  .section-intro h2 { margin-top: 0; text-wrap: pretty; }
+  .prose { max-width: none; }
+  .study-section { padding-block: clamp(40px, 4.5vw, 64px); scroll-margin-top: 132px; }
+
+  /* Chapter bar: one row that stays under the site bar while you read, and scrolls sideways
+     instead of stacking fifteen links down the screen. The current chapter is marked. */
+  .study-nav {
+    position: sticky;
+    top: 64px;
+    z-index: 30;
+    padding-inline: 0;
+    background: var(--frost);
+    border-bottom: 1px solid var(--hairline);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .study-nav ol {
+    display: flex;
+    scroll-padding-inline: var(--gutter);
+    gap: 6px;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+    padding: 10px var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .study-nav ol::-webkit-scrollbar { display: none; }
+  .study-nav li { flex: none; scroll-snap-align: start; }
+  .study-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .study-nav a:hover { color: var(--ink); background: var(--panel); }
+  .study-nav a[aria-current='true'] { color: #fff; background: var(--ink); }
+  @media (min-width: 1200px) { .study-nav ol { padding-inline: 0; } }
+
+  /* Surfaces: one radius, hairline edges (DESIGN.md). */
+  .glance div { border: 1px solid var(--hairline); border-radius: 18px; background: var(--surface); }
+  .diagram-scroll { border: 1px solid var(--hairline); border-radius: 18px; background: var(--surface); }
+  .table-wrap { border-radius: 12px; }
+  table { background: transparent; }
+
+  /* Captions read left to right; the size toggle follows the caption instead of floating right. */
+  .diagram figcaption { display: block; }
+  .diagram figcaption > * + * { margin-left: 6px; }
+  .diagram figcaption :global([data-diagram-size]) { display: block; margin: 6px 0 0; padding: 0; min-height: 44px; text-align: left; }
+
+  .state-lists + .state-note { margin-top: 20px; }
+
+  /* Table text starts on the same edge as the heading above it. */
+  :global(#reference table th:first-child),
+  :global(#reference table td:first-child) { padding-left: 0; }
+  :global(#reference table th:last-child),
+  :global(#reference table td:last-child) { padding-right: 0; }
+
+  @media (max-width: 700px) {
+    /* Diagrams keep a legible size and scroll sideways inside their frame, instead of shrinking
+       labels to 4px to fit a phone. */
+    .diagram pre.mermaid { max-width: none; width: max-content; min-width: 100%; overflow: visible; }
+    .diagram-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding: 12px; }
+
+    /* Tables become stacked cards: each row is a card, each cell carries its column name.
+       Fully global: the design doc's tables arrive as raw HTML without Astro's scope attribute. */
+    :global(table[data-stack] thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    :global(table[data-stack]),
+    :global(table[data-stack] tbody),
+    :global(table[data-stack] tr),
+    :global(table[data-stack] th),
+    :global(table[data-stack] td) { display: block; width: auto !important; max-width: none; }
+    :global(table[data-stack] tr) { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    :global(table[data-stack] th),
+    :global(table[data-stack] td) { padding: 4px 0; border: 0; white-space: normal; text-align: left; }
+    :global(table[data-stack] tbody th) { font-size: 16px; }
+    :global(table[data-stack] td[data-label])::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .table-wrap { overflow-x: visible; }
+
+    .study-section { padding-block: 36px; }
+    .diagram[data-scrollable='true'] figcaption::before {
+      content: 'Swipe sideways to see the whole diagram.';
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+    .glance { gap: 10px; }
+  }
 </style>
+
+<script>
+  // Phones: label every cell with its column name so wide tables can reflow into cards.
+  // Without JavaScript the tables keep their original layout and scroll sideways.
+  for (const table of document.querySelectorAll<HTMLTableElement>('.technical-reference table')) {
+    const head = table.tHead?.rows[0];
+    if (!head || head.cells.length < 2) continue;
+    const labels = [...head.cells].map((cell) => cell.textContent?.trim() ?? '');
+    for (const body of table.tBodies)
+      for (const row of body.rows) [...row.cells].forEach((cell, i) => labels[i] && cell.setAttribute('data-label', labels[i]));
+    table.setAttribute('data-stack', '');
+  }
+
+  // Chapter bar: mark the chapter in view and keep its chip visible in the bar.
+  const chapterLinks = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('.study-nav a[href^="#"]').forEach((link) => chapterLinks.set(link.hash.slice(1), link));
+  const chapters = [...chapterLinks.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+  const markChapter = () => {
+    const line = Math.max(180, window.innerHeight * 0.35);
+    let current: HTMLElement | undefined;
+    for (const el of chapters) if (el.getBoundingClientRect().top <= line) current = el;
+    chapterLinks.forEach((link, id) => {
+      const on = id === current?.id;
+      if (on && link.getAttribute('aria-current') !== 'true') link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      on ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
+    });
+  };
+  window.addEventListener('scroll', markChapter, { passive: true });
+  markChapter();
+</script>
