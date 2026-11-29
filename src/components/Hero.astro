@@ -14,7 +14,7 @@ const { profile, showHighlights = false } = Astro.props;
 
 <section class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
   <h1 id="hero-title" class="sr-only">{profile.name}</h1>
-  <p class="hero-headline">{profile.headline}</p>
+  <p class="hero-headline">{profile.headline.replace(/\*/g, "")}</p>
 
   {
     showHighlights && (
@@ -103,8 +103,7 @@ const { profile, showHighlights = false } = Astro.props;
   @media (max-width: 900px) {
     .hero.has-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'headline' 'stage' 'bottom'; }
     .has-card .hero-stage { margin-top: 40px; }
-    .hero-card { max-width: 520px; }
-    .hero-bottom { grid-template-columns: 180px minmax(0, 1fr); }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   }
   @media (max-width: 700px) {
     .hero { padding: 32px 0 20px; }
