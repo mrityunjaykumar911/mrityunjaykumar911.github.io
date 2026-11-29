@@ -9,7 +9,7 @@ profile:
   focus: RL Reward & Evaluation Infrastructure
   headline: I build the RL Infrastructure and Applied AI systems that keep RL *honest*.
   intro: >-
-    I'm Mrityunjay, a core ML engineer in the San Francisco Bay Area. I work on
+    I’m Mrityunjay, a core ML engineer in the San Francisco Bay Area. I work on
     the RL Infrastructure and evaluation side of RL for tool-using agents, including reward signal
     correctness, LLM-as-judge grading, multi-turn evaluation, and multimodal
     tool integration into live rollouts.
@@ -28,7 +28,7 @@ experienceOverrides:
     role: Member of Technical Staff, PowerPoint agent
     summary: >-
       Reward correctness, multi-turn evaluation, and multimodal tool
-      integration for the PowerPoint agent's live RL rollouts.
+      integration for the PowerPoint agent’s live RL rollouts.
     tags:
       - RL reward & evaluation
       - LLM-as-judge
@@ -80,7 +80,7 @@ experienceOverrides:
         bullets:
           - >-
             Integrated an image-generation engine as an agent-callable tool,
-            extending the agent's action space to a new modality.
+            extending the agent’s action space to a new modality.
           - >-
             Owned the tool-execution stack: client-to-daemon architecture,
             per-trajectory VM provisioning, async multimodal pipeline; held
@@ -105,7 +105,7 @@ experienceOverrides:
       - title: ML platform & fine-tuning
         bullets:
           - >-
-            Built PowerPoint's first end-to-end fine-tuned model workflow,
+            Built PowerPoint’s first end-to-end fine-tuned model workflow,
             covering synthetic-data generation, batched data preparation,
             secure deployment, inference, and workflow integration.
           - >-

@@ -1,0 +1,111 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { IN_PAGE_RULES, auditPage, claimFigures, normaliseFigures } from './slop/detectors';
+
+/**
+ * Design-slop audit. Every detector judges the rendered page (styles, geometry, OKLCH colour,
+ * glyph shape, sentence segmentation, live animations, link destinations), and every detector
+ * is proven twice: it must fire on a page built to commit the indicator, and stay silent on a
+ * clean one. Only then is it trusted on the site.
+ */
+
+const PAGES = ['/', '/latest.html', '/method.html', '/studies/eval-pipeline.html', '/404.html'];
+const VIEWPORTS = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+];
+const fixture = (file: string) => readFileSync(new URL(`./slop/${file}`, import.meta.url), 'utf8');
+
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  // Let one-off load motion (the hero card) finish so it is not mistaken for scroll motion.
+  await page.waitForTimeout(1200);
+}
+
+/** Scrolls through the page and reports motion that starts because content entered the viewport. */
+async function scrollFades(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const found = new Set<string>();
+    const root = document.documentElement;
+    root.style.scrollBehavior = 'auto';
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (let y = 0; y <= root.scrollHeight; y += innerHeight * 0.6) {
+      scrollTo(0, y);
+      await frame();
+      await new Promise((r) => setTimeout(r, 60));
+      for (const anim of document.getAnimations()) {
+        const effect = anim.effect as KeyframeEffect | null;
+        const target = effect?.target;
+        if (!(target instanceof Element) || anim.playState !== 'running') continue;
+        if (effect!.getComputedTiming().iterations === Infinity) continue;
+        const moves = effect!.getKeyframes().some((k) => 'opacity' in k || 'transform' in k || 'translate' in k || 'filter' in k);
+        const scrollLinked = !!anim.timeline && anim.timeline !== document.timeline;
+        if (!moves && !scrollLinked) continue;
+        const cls = [...target.classList].filter((c) => !c.startsWith('astro-')).join('.');
+        found.add(`<${target.tagName.toLowerCase()}${cls ? '.' + cls : ''}> animates as it scrolls into view${scrollLinked ? ' (scroll-linked)' : ''}`);
+      }
+    }
+    scrollTo(0, 0);
+    return [...found];
+  });
+}
+
+test.describe('slop detectors are trustworthy', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('every detector fires on a page that commits every indicator', async ({ page }) => {
+    await page.setContent(fixture('slop-fixture.html'));
+    await settle(page);
+    const findings = await page.evaluate(auditPage);
+    for (const rule of IN_PAGE_RULES) expect.soft(findings[rule]?.length ?? 0, `${rule} should fire`).toBeGreaterThan(0);
+    expect.soft((await scrollFades(page)).length, 'scroll-fade should fire').toBeGreaterThan(0);
+
+    const copy = await page.locator('main').innerText();
+    const unsupported = claimFigures(copy).filter((figure) => !normaliseFigures('7,000 containers').includes(figure));
+    expect.soft(unsupported, 'made-up-stats should fire').toEqual(expect.arrayContaining(['10x', '99.9%']));
+  });
+
+  test('no detector fires on clean work', async ({ page }) => {
+    await page.setContent(fixture('clean-fixture.html'));
+    await settle(page);
+    const findings = await page.evaluate(auditPage);
+    for (const rule of IN_PAGE_RULES) expect.soft(findings[rule] ?? [], `${rule} false positive`).toEqual([]);
+    expect.soft(await scrollFades(page), 'scroll-fade false positive').toEqual([]);
+    expect.soft(claimFigures(await page.locator('main').innerText()), 'made-up-stats false positive').toEqual([]);
+  });
+
+  test('claim figures ignore years, page numbers and identifiers', () => {
+    expect(claimFigures('EuroSys 2022, pp. 73–80, patent US11573860B1, P95 < 120s at 7,000 containers, 100M+ documents, 4.6x faster')).toEqual([
+      '120s',
+      '7,000',
+      '100M+',
+      '4.6x',
+    ]);
+  });
+});
+
+test.describe('the site has no design slop', () => {
+  for (const path of PAGES) {
+    for (const viewport of VIEWPORTS) {
+      test(`${path} at ${viewport.width}px`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(path);
+        await settle(page);
+        const findings = await page.evaluate(auditPage);
+        for (const rule of IN_PAGE_RULES) expect.soft(findings[rule] ?? [], rule).toEqual([]);
+        expect.soft(await scrollFades(page), 'scroll-fade').toEqual([]);
+      });
+    }
+  }
+
+  test('every figure on the homepage is backed by the detailed résumé', async ({ page }) => {
+    await page.goto('/latest.html');
+    // textContent, not innerText: the résumé keeps detail inside collapsed sections, and a figure
+    // there is still published.
+    const published = normaliseFigures((await page.locator('#work').textContent()) ?? '');
+    await page.goto('/');
+    const claims = (await page.locator('.hero, .selected-work').allInnerTexts()).join('\n');
+    const unsupported = claimFigures(claims).filter((figure) => !published.includes(figure));
+    expect(unsupported, 'figures on the homepage that the résumé does not contain').toEqual([]);
+  });
+});

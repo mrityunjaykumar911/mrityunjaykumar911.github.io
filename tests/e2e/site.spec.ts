@@ -43,10 +43,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
   }
 
   const microsoftRole = page.locator('.work-entry').filter({ hasText: 'Microsoft' }).first();
-  await expect(
-    microsoftRole.getByText('4.6x reduction in evaluation time', { exact: false })
-  ).toBeVisible();
-  await expect(microsoftRole).toContainText('benchmark methodology is not public');
+  await expect(microsoftRole).toContainText('parallel evaluations with configurable models and datasets');
   const contact = page.getByRole('region', { name: 'Contact' });
   await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/mrkumar20/');
   await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mrityunjaykumar911');
@@ -91,12 +88,12 @@ test('published page stays generic and exposes complete metadata', async ({ page
 
   // Distributed-systems research with Prof. Shuai Mu leads alongside the industry work.
   const researchAssistantRole = page.getByRole('article', { name: /Replicating multi-core transactions/ });
-  await expect(researchAssistantRole).toContainText('Stony Brook University / 2020');
+  await expect(researchAssistantRole).toContainText('Stony Brook University, 2020');
   await expect(
     researchAssistantRole.getByText('led early-stage development and evaluation of Rolis', { exact: false })
   ).toBeVisible();
   await expect(researchAssistantRole).toContainText('EuroSys 2022');
-  await expect(researchAssistantRole.getByRole('link', { name: "Prof. Shuai Mu's group" })).toHaveAttribute(
+  await expect(researchAssistantRole.getByRole('link', { name: 'Prof. Shuai Mu’s group' })).toHaveAttribute(
     'href',
     'https://mpaxos.com/'
   );
@@ -150,14 +147,34 @@ test('homepage leads with the author and features the design proposal under Rese
   const feature = page.locator('#research').getByRole('article', {
     name: 'Scaling out a distributed LLM evaluation pipeline',
   });
-  await expect(feature).toContainText('Architecture study · Proposed design');
+  await expect(feature).toContainText('Proposed architecture study');
   await expect(feature).toContainText('stored answer');
   const study = feature.getByRole('link', { name: 'Scaling out a distributed LLM evaluation pipeline' });
   await expect(study).toHaveAttribute('href', '/studies/eval-pipeline.html');
   await expect(page.locator('#research .research-note a[href="/studies/eval-pipeline.html"]')).toHaveCount(0);
-  expect(await heroHeading.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
-    'Bricolage Grotesque'
+  // The name stays the h1 for search and screen readers; the claim carries the visual weight.
+  await expect(heroHeading).toHaveClass(/sr-only/);
+  expect(await page.locator('.hero-headline').evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
+    'Inter Variable'
   );
+  // Depth: the highlights card is the raised layer beside the claim, holding three published figures.
+  const card = page.locator('.hero-card');
+  await expect(card).toBeInViewport();
+  await expect(card.locator('li')).toHaveCount(3);
+  await expect(card.locator('li').first()).toContainText('7,000');
+  // DESIGN.md: one card radius everywhere, and the featured card is the only element that casts a shadow.
+  expect(await card.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
+  const tile = page.locator('.work-entry').first();
+  expect(await tile.evaluate((element) => getComputedStyle(element).boxShadow)).toBe('none');
+  const radius = (element: Element) => getComputedStyle(element).borderTopLeftRadius;
+  expect(await card.evaluate(radius)).toBe('18px');
+  expect(await tile.evaluate(radius)).toBe('18px');
+  // The sticky bar floats over content on frosted glass.
+  const header = page.locator('.site-header');
+  expect(await header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
+  expect(
+    await header.evaluate((element) => getComputedStyle(element, '::before').backdropFilter)
+  ).toContain('blur');
 
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
@@ -181,8 +198,9 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
 
   const hero = await page.locator('.hero').boundingBox();
   const portrait = await page.locator('.hero-identity img').boundingBox();
-  const headingSize = await page
-    .getByRole('heading', { level: 1 })
+  // The name stays the h1 for search and screen readers; the claim carries the visual weight.
+  const headlineSize = await page
+    .locator('.hero-headline')
     .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
 
   expect(hero).not.toBeNull();
@@ -190,7 +208,7 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
   expect(hero!.width).toBeGreaterThanOrEqual(1120);
   expect(hero!.width).toBeLessThanOrEqual(1440);
   expect(portrait!.width).toBe(72);
-  expect(headingSize).toBeGreaterThanOrEqual(76);
+  expect(headlineSize).toBeGreaterThanOrEqual(64);
 
   for (const [selector, minimum] of [
     ['.site-nav', 14],
@@ -264,7 +282,8 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
         .map((element) => getComputedStyle(element).fontFamily.split(',')[0].replace(/["']/g, '').trim())
     ),
   ].sort());
-  expect(families).toEqual(['Bricolage Grotesque Variable', 'Source Sans 3 Variable']);
+  // One system stack: SF Pro on Apple devices, Inter elsewhere.
+  expect(families).toEqual(['-apple-system']);
 });
 
 test('production accounts cite their sources and writing links to the studies and publications', async ({ page }) => {
@@ -287,7 +306,10 @@ test('production accounts cite their sources and writing links to the studies an
   expect(await page.locator('.site-header').evaluate((element) =>
     getComputedStyle(element).backgroundColor
   )).toBe('rgba(0, 0, 0, 0)');
-  await expect.poll(async () => (await page.locator('#research').boundingBox())!.y).toBeLessThanOrEqual(30);
+  // The section lands just below the sticky bar, never underneath it.
+  const barBottom = (await page.locator('.site-header').boundingBox())!.height;
+  await expect.poll(async () => (await page.locator('#research').boundingBox())!.y).toBeGreaterThanOrEqual(barBottom);
+  await expect.poll(async () => (await page.locator('#research').boundingBox())!.y).toBeLessThanOrEqual(110);
 });
 
 test('fast navigation never leaves content hidden', async ({ page }) => {
@@ -298,11 +320,11 @@ test('fast navigation never leaves content hidden', async ({ page }) => {
   }
   await page.locator('.contact-section').scrollIntoViewIfNeeded();
 
-  await expect
-    .poll(() =>
-      page.locator('.reveal:not(.is-visible)').evaluateAll((elements) => elements.length)
-    )
-    .toBe(0);
+  // Nothing fades in on scroll: every section is fully opaque the moment it arrives.
+  const translucent = await page
+    .locator('main section, main section > *')
+    .evaluateAll((elements) => elements.filter((element) => Number(getComputedStyle(element).opacity) < 1).length);
+  expect(translucent).toBe(0);
 });
 
 test('published HTML protects contact details and retires the stale CV route', async ({ request }) => {

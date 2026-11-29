@@ -35,11 +35,15 @@ const profile = z.object({
   email: z.string().email(),
   avatar: z.string(),
   resumePdf: z.string(),
-  /** Big serif hero line. One word may be wrapped in *asterisks* to highlight it. */
+  /** Large hero claim. Plain text. */
   headline: z.string(),
   /** Paragraph under the hero headline. */
   intro: z.string(),
-  /** Evidence signals shown between the hero and experience. */
+  /**
+   * Three published figures. On the homepage they sit on the raised card beside
+   * the hero claim; on the detailed résumé they form the strip above experience.
+   * Only figures already on the published résumé.
+   */
   signals: z.array(z.object({
     value: z.string(),
     label: z.string(),

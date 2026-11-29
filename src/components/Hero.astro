@@ -1,19 +1,35 @@
 ---
-import Icon from './Icon.astro';
 import { withBase } from '../lib/url';
-import { inlineMarkup } from '../lib/text';
 import type { Resume } from '../data/schema';
 
 interface Props {
   profile: Resume['profile'];
+  /** Show the raised highlights card beside the claim (homepage only). */
+  showHighlights?: boolean;
 }
 
-const { profile } = Astro.props;
+const { profile, showHighlights = false } = Astro.props;
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">{profile.name}</h1>
-  <p class="hero-headline" set:html={inlineMarkup(profile.headline)} />
+<section class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
+  <h1 id="hero-title" class="sr-only">{profile.name}</h1>
+  <p class="hero-headline">{profile.headline.replace(/\*/g, "")}</p>
+
+  {
+    showHighlights && (
+      <div class="hero-stage">
+        <ul class="hero-card" aria-label="Highlights">
+          {profile.signals.map((signal) => (
+            <li>
+              <strong>{signal.value}</strong>
+              <span>{signal.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
   <div class="hero-bottom">
     <div class="hero-identity">
       <img src={profile.avatar} alt={`Portrait of ${profile.name}`} width="72" height="90" loading="eager" decoding="async" />
@@ -21,35 +37,85 @@ const { profile } = Astro.props;
     </div>
     <div class="hero-copy">
       <p class="hero-intro">{profile.intro}</p>
-      <a class="method-signal" href={withBase('/method.html')}>Engineering notes <Icon name="arrow-up-right" size={16} /></a>
+      <a class="method-signal" href={withBase('/method.html')}>Engineering notes</a>
     </div>
   </div>
 </section>
 
 <style>
-  .hero { width: var(--content); margin: 0 auto; padding: 48px 0 36px; }
-  .method-signal { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 8px; font-size: 16px; color: var(--accent-strong); text-underline-offset: 4px; }
-  h1 { font-family: var(--display); font-size: 80px; font-weight: 580; line-height: 1.08; letter-spacing: 0; }
-  .hero-headline { max-width: 30ch; margin-top: 16px; font: 500 30px/1.25 var(--display); color: var(--ink-soft); }
-  .hero-headline em { font-style: normal; color: var(--ink); }
-  .hero-bottom { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; margin-top: 28px; }
+  .hero { width: var(--content); margin: 0 auto; padding: 52px 0 56px; }
+
+  /* Three planes: the lit paper (far), the raised card (middle), the claim (near, and largest). */
+  .hero.has-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 80px; align-items: center;
+    grid-template-areas: 'headline stage' 'bottom stage';
+  }
+  .has-card .hero-headline { grid-area: headline; align-self: end; }
+  .has-card .hero-stage { grid-area: stage; }
+  .has-card .hero-bottom { grid-area: bottom; min-width: 0; align-self: start; }
+
+  .hero-headline {
+    max-width: 17ch; font: 600 64px/1.07 var(--display); letter-spacing: -0.028em; color: var(--ink);
+    text-wrap: balance; font-optical-sizing: auto;
+  }
+
+  .hero-bottom { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; margin-top: 36px; }
   .hero-identity { display: flex; align-items: flex-start; gap: 16px; }
-  .hero-identity img { width: 72px; height: 90px; object-fit: cover; filter: grayscale(1); }
-  .hero-identity p { font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+  .hero-identity img {
+    width: 72px; height: 90px; object-fit: cover; border-radius: 8px;
+  }
+  .hero-identity p { font-size: 15px; line-height: 1.45; color: var(--ink-soft); letter-spacing: -0.005em; }
   .hero-identity strong { color: var(--ink); font-weight: 600; }
   .hero-identity span { display: block; margin-top: 12px; font-size: 14px; }
   .hero-copy { min-width: 0; }
-  .hero-intro { max-width: 52ch; font-size: 21px; line-height: 1.5; }
-  @media (max-width: 1000px) { h1 { font-size: 64px; } .hero-bottom { grid-template-columns: 180px minmax(0, 1fr); } .hero-intro { font-size: 19px; } .hero-headline { font-size: 26px; } }
+  .hero-intro { max-width: 50ch; font-size: 19px; line-height: 1.44; color: var(--ink-soft); }
+  .method-signal {
+    display: inline-flex; gap: 6px; align-items: center; min-height: 44px; margin-top: 10px;
+    font-size: 17px; color: var(--accent); text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+  .method-signal:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .method-signal:active { transform: scale(0.97); }
+
+  /* The featured object: the only element in the system that casts a shadow. */
+  .hero-card {
+    list-style: none; margin: 0; padding: 8px 32px;
+    background: var(--surface); border-radius: var(--radius-card);
+    box-shadow: var(--shadow-object);
+    animation: card-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-card li { display: grid; gap: 6px; padding: 24px 0; }
+  .hero-card li + li { border-top: 1px solid var(--hairline); }
+  .hero-card strong { font: 600 40px/1.1 var(--display); letter-spacing: -0.022em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hero-card span { font-size: 17px; line-height: 1.35; color: var(--ink-soft); text-wrap: pretty; }
+
+  /* The hero enters once on load. Nothing on the page moves with scrolling. */
+  @keyframes card-rise { from { transform: translateY(24px); } to { transform: none; } }
+
+  @media (max-width: 1100px) {
+    .hero.has-card { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }
+    .hero-headline { font-size: 52px; }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .hero-card { padding: 8px 26px; }
+    .hero-card strong { font-size: 34px; }
+  }
+  @media (max-width: 900px) {
+    .hero.has-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'headline' 'stage' 'bottom'; }
+    .has-card .hero-stage { margin-top: 40px; }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  }
   @media (max-width: 700px) {
-    .hero { padding: 26px 0 16px; }
-    h1 { font-size: 44px; }
-    .hero-headline { margin-top: 10px; font-size: 21px; }
-    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
-    .hero-identity img { width: 48px; height: 60px; }
+    .hero { padding: 32px 0 20px; }
+    .hero-headline { font-size: 44px; letter-spacing: -0.022em; }
+    .has-card .hero-stage { margin-top: 28px; }
+    .hero-card { padding: 4px 22px; }
+    .hero-card li { padding: 18px 0; }
+    .hero-card strong { font-size: 34px; }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 32px; }
+    .hero-identity img { width: 48px; height: 60px; border-radius: 12px; }
     .hero-identity p { font-size: 14px; }
     .hero-identity span { margin-top: 3px; }
-    .hero-intro { font-size: 18px; line-height: 1.5; }
+    .hero-intro { font-size: 17px; }
   }
-  @media (max-width: 370px) { h1 { font-size: 39px; } }
+  @media (max-width: 370px) { .hero-headline { font-size: 38px; } }
 </style>

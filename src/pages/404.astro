@@ -16,14 +16,14 @@ const resumePdf = withBase(profile.resumePdf);
 >
   <main class="notfound" id="main">
     <p class="mono-label">Error 404</p>
-    <h1>That page doesn't exist.</h1>
+    <h1>That page doesn’t exist.</h1>
     <p class="notfound-body">
       The previous version of this site published a few paths that are gone now.
       Everything lives on one page.
     </p>
     <div class="notfound-actions">
       <a class="button button-primary" href={home}>
-        Home <Icon name="arrow-up-right" size={16} />
+        Home
       </a>
       <a class="button" href={resumePdf}>
         Résumé <Icon name="download" size={16} />
@@ -39,19 +39,21 @@ const resumePdf = withBase(profile.resumePdf);
     justify-items: start;
     gap: 10px;
     min-height: 100svh;
-    max-width: 46ch;
+    max-width: 720px;
     margin: 0 auto;
     padding: 2rem var(--gutter);
   }
 
   .notfound .mono-label {
-    color: var(--coral);
+    color: var(--ink-soft);
   }
 
   .notfound h1 {
-    font-family: var(--serif);
-    font-size: clamp(38px, 8vw, 64px);
-    line-height: 1;
+    font-family: var(--display);
+    font-size: clamp(40px, 7vw, 64px);
+    line-height: 1.07;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
   }
 
   .notfound-body {
@@ -66,28 +68,34 @@ const resumePdf = withBase(profile.resumePdf);
     margin-top: 28px;
   }
 
+  /* Pills are reserved for actions: primary is solid accent, secondary is a ghost pill. */
   .button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 46px;
-    padding: 0 18px;
-    border: 1px solid var(--ink);
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
     text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   }
 
   .button-primary {
-    background: var(--ink);
-    color: var(--paper-bright);
+    background: var(--accent);
+    color: #fff;
   }
 
   .button-primary:hover {
-    background: var(--teal-dark);
+    background: var(--accent-focus);
   }
 
   .button:not(.button-primary):hover {
-    background: var(--ink);
-    color: var(--paper-bright);
+    background: var(--accent-tint);
+  }
+
+  .button:active {
+    transform: scale(0.95);
   }
 </style>

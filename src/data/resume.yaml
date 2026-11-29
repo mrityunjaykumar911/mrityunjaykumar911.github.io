@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Single source of truth for the site's PUBLISHED content.
+# Single source of truth for the site’s PUBLISHED content.
 #
 # Edit → commit → push. GitHub Actions rebuilds and redeploys. The build runs
 # this through a Zod schema (src/data/schema.ts); a typo'd key or missing
@@ -25,18 +25,18 @@ profile:
   avatar: /images/mrityunjay-portrait.jpg
   resumePdf: /cv/MrityunjayKumar-CV.pdf
 
-  headline: I build distributed infrastructure that makes *LLM agents reliable* in production.
+  headline: I build distributed infrastructure that makes LLM agents reliable in production.
   intro: >-
-    At Microsoft, I build execution and evaluation systems for PowerPoint's AI
-    agents. Earlier, I worked on crash recovery in VMware's distributed storage
+    At Microsoft, I build execution and evaluation systems for PowerPoint’s AI
+    agents. Earlier, I worked on crash recovery in VMware’s distributed storage
     and on replicated transactions at Stony Brook.
   signals:
-    - value: Millions-scale
-      label: request workloads
+    - value: 7,000
+      label: agent containers held under a 120s P95
     - value: 100M+
-      label: Weekly documents generated
-    - value: Applied science
-      label: evaluation · ML · systems
+      label: pre‑training documents from the execution platform
+    - value: EuroSys ’22
+      label: replicated multi-core transactions in Rolis
   about:
     - >-
       My work spans production ML at Microsoft, distributed storage at VMware,
@@ -45,7 +45,7 @@ profile:
       Earlier work covered data platforms, search, model delivery, and embedded
       systems. Today my focus is distributed execution, evaluation, and reliable
       model-serving workflows.
-  contactHeading: Let's talk about production AI infrastructure.
+  contactHeading: Let’s talk about production AI infrastructure.
   contactAreas:
     - Inference engines
     - Rigorous evals
@@ -84,13 +84,13 @@ links:
 
 capabilities:
   - label: Languages
-    value: Python · C# · C++ · C · Java · Go
+    value: Python, C#, C++, C, Java, Go
   - label: ML systems
-    value: Agent infrastructure · Model evaluation · Fine-tuning pipelines
+    value: Agent infrastructure, model evaluation, fine-tuning pipelines
   - label: Distributed systems
-    value: Inference serving · Load balancing & autoscaling · Transactional storage
+    value: Inference serving, load balancing and autoscaling, transactional storage
   - label: Production
-    value: Latency & throughput · Fault detection & recovery · Observability · Azure
+    value: Latency and throughput, fault detection and recovery, observability, Azure
 
 # Not rendered — feeds JSON-LD `knowsAbout` for search engines.
 skills:
@@ -156,17 +156,17 @@ experience:
       high reliability.
     lead:
       - >-
-        Scaled the agent's distributed execution and serving infrastructure to
+        Scaled the agent’s distributed execution and serving infrastructure to
         thousands of concurrent containers under strict latency SLOs, with load
         balancing, autoscaling, and automated fault detection and recovery.
       - >-
-        Built PowerPoint's first end-to-end fine-tuned model workflow, including
+        Built PowerPoint’s first end-to-end fine-tuned model workflow, including
         synthetic-data generation, batched data preparation, secure deployment,
         inference, and integration with PowerPoint workflows.
       - >-
         Designed extensible slide-generation and evaluation systems with
         configurable models and datasets, end-to-end telemetry, and parallel
-        execution that reduced evaluation time by **4.6x**.
+        execution.
       - >-
         Designed and operated PowerPoint cloud services across commercial and
         government environments, adding automated validation, observability,
@@ -183,7 +183,7 @@ experience:
     start: 2020-07
     end: 2022-05
     summary: >-
-      Led the design of the FSCK user-space tool infrastructure for VMware's
+      Led the design of the FSCK user-space tool infrastructure for VMware’s
       distributed storage (vSAN); core member of the snapshot dev team.
     lead:
       - >-
@@ -289,7 +289,7 @@ experience:
 
 research:
   feature:
-    label: Graduate Research Assistant · Stony Brook University · 2020 · Advisor Prof. Shuai Mu
+    label: Graduate Research Assistant at Stony Brook University, 2020, advised by Prof. Shuai Mu
     title: Replicating multi-core transactions without giving up performance.
     body: >-
       Led early-stage development and evaluation of Rolis (EuroSys 2022),
@@ -308,7 +308,7 @@ research:
       href: https://mrityunjaykumar911.github.io/studies/eval-pipeline.html
     - type: Contribution
       title: "Rolis: a software approach to efficiently replicating multi-core transactions"
-      meta: EuroSys 2022 · led early-stage development & evaluation
+      meta: Published at EuroSys 2022. Led early-stage development and evaluation.
       href: https://dl.acm.org/doi/10.1145/3492321.3519576
     - type: Patent
       title: Verification of metadata consistency across snapshot COW B+ tree logical maps
@@ -316,11 +316,11 @@ research:
       href: https://patents.google.com/patent/US11573860B1
     - type: Publication
       title: Learning to fingerprint the latent structure in question articulation
-      meta: R. Guntur, M. Kumar · IEEE ICMLA 2018 · pp. 73–80
+      meta: R. Guntur and M. Kumar. IEEE ICMLA 2018, pp. 73–80.
       href: https://ieeexplore.ieee.org/document/8614044
     - type: Teaching
       title: "Teaching Assistant: Introduction to Data Science (CSE-351)"
-      meta: Stony Brook University · with Prof. Martin Radfar · 2019
+      meta: Stony Brook University, with Prof. Martin Radfar, 2019
     - type: Systems project
       title: Sharded, replicated, fault-tolerant key-value store on Raft
       meta: CSE 535 Asynchronous Systems Lab
@@ -329,7 +329,7 @@ research:
       meta: CSE 535 Asynchronous Systems Lab
     - type: Kernel project
       title: Versioned stackable backup filesystem for the Linux kernel
-      meta: Stony Brook FSL · queue-based versioning + retention policy
+      meta: Stony Brook FSL. Queue-based versioning with a retention policy.
     - type: Kernel project
       title: AES encrypt / decrypt system call via the kernel crypto API
       meta: Stony Brook FSL

@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Negative control: ordinary, considered work. No detector may fire here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean fixture</title>
+<style>
+  body { margin: 0; background: #ffffff; color: #1d1d1f; font: 17px/1.47 system-ui, sans-serif; }
+  main { width: 760px; margin: 0 auto; padding: 56px 0; }
+  h1 { margin: 0; font: 600 56px/1.07 system-ui, sans-serif; letter-spacing: -0.02em; }
+  h2 { margin: 48px 0 8px; font: 600 28px/1.2 system-ui, sans-serif; }
+  .note { padding: 20px 24px; border: 1px solid #d2d2d7; border-radius: 18px; }
+  a { color: #0066cc; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Notes on replicated transaction logs</h1>
+  <p>
+    These notes collect what I learned while building a replication layer for a multi-core database.
+    The main lesson was that recovery paths need the same testing budget as the happy path, because
+    they run rarely and fail in ways nobody has seen before.
+  </p>
+  <h2>Recovery</h2>
+  <p>
+    Recovery replays committed writes from the persisted log, then rebuilds indexes in parallel.
+    The <a href="https://example.org/paper.html">full paper <span aria-hidden="true">&#x2197;</span></a>
+    has the measurements, and the <a href="/archive">archive</a> lists older drafts.
+  </p>
+  <ol>
+    <li>Freeze new writes at the coordinator.</li>
+    <li>Replay the log up to the last durable commit.</li>
+    <li>Rebuild secondary indexes and resume traffic.</li>
+  </ol>
+  <div class="note"><p>Each step is idempotent, so a crash during recovery simply restarts it.</p></div>
+  <h2>Open questions</h2>
+  <p>Batching replay by partition would cut recovery time, but it complicates ordering across partitions.</p>
+  <!-- Regression guards: each of these once tripped a detector and must not again. -->
+  <p>R. Guntur and M. Kumar. IEEE ICMLA 2018, pp. 73–80.</p>
+  <p>We measured recovery on real traffic rather than synthetic load, using real-time replay.</p>
+  <p>The invariant is <span class="katex" style="font: italic 32px 'Noto Serif', Georgia, serif">x</span> at every step.</p>
+  <p><a href="/models/Recovery.tla">Model source <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 2h6l3 3v9H4z"/></svg></a></p>
+</main>
+</body>
+</html>

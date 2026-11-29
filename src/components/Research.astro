@@ -43,8 +43,8 @@ const notes = featuredHref
 
     {featuredStudy?.href && (
       <article class="featured-study" aria-labelledby="featured-study-title">
-        <p class="note-type">Architecture study · Proposed design</p>
         <h3 id="featured-study-title"><a href={featuredStudy.href}>{featuredStudy.title}</a></h3>
+        <p class="note-type">Proposed architecture study</p>
         <p class="featured-summary">A timed-out model call leaves the grader nothing to score. This proposal reports accuracy and coverage separately, and retries a failed grade on the stored answer instead of generating a new one.</p>
       </article>
     )}
@@ -73,7 +73,7 @@ const notes = featuredHref
 
   .research-section > h2 {
     margin-bottom: 28px;
-    font: 580 30px/1.2 var(--display);
+    font: 600 30px/1.2 var(--display); letter-spacing: -0.03em;
   }
 
   .research-grid {
@@ -101,7 +101,7 @@ const notes = featuredHref
 
   .featured-study h3 {
     margin-top: 6px;
-    font: 580 32px/1.15 var(--display);
+    font: 600 32px/1.15 var(--display); letter-spacing: -0.028em;
   }
 
   .featured-study h3 a {
@@ -132,12 +132,12 @@ const notes = featuredHref
   .story-label,
   .note-type {
     color: var(--ink-soft);
-    font: 500 15px/1.45 var(--sans);
+    font: 400 15px/1.45 var(--sans);
   }
 
   .feature-story h3 {
     margin: 10px 0 12px;
-    font: 560 26px/1.22 var(--display);
+    font: 600 26px/1.22 var(--display);
   }
 
   .feature-story .prose {
@@ -172,7 +172,7 @@ const notes = featuredHref
 
   .research-note h3 {
     margin: 4px 0 4px;
-    font: 560 20px/1.3 var(--display);
+    font: 600 20px/1.3 var(--display);
   }
 
   .research-note a {
@@ -198,4 +198,8 @@ const notes = featuredHref
       grid-template-columns: 1fr;
     }
   }
+</style>
+
+<style>
+  .featured-study .note-type { margin-top: 8px; }
 </style>
