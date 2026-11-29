@@ -30,13 +30,23 @@ profile:
     At Microsoft, I build execution and evaluation systems for PowerPoint's AI
     agents. Earlier, I worked on crash recovery in VMware's distributed storage
     and on replicated transactions at Stony Brook.
+  proof:
+    context: Microsoft · RL tool execution
+    title: SLOs held at 7,000 concurrent containers
+    rows:
+      - { label: P50, bound: 60, unit: s }
+      - { label: P95, bound: 120, unit: s }
+      - { label: P99, bound: 180, unit: s }
+    highlight: P95
+    note: per-trajectory VM provisioning, async multimodal pipeline
+    source: Latency ceilings as stated on the published résumé
   signals:
-    - value: Millions-scale
-      label: request workloads
+    - value: 7,000
+      label: containers under SLO
     - value: 100M+
-      label: Weekly documents generated
-    - value: Applied science
-      label: evaluation · ML · systems
+      label: documents generated for pre-training
+    - value: 4.6x
+      label: reduction in evaluation time
   about:
     - >-
       My work spans production ML at Microsoft, distributed storage at VMware,

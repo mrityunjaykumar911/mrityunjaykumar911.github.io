@@ -30,7 +30,7 @@
   --blue: var(--accent);
   --fog: var(--panel);
 
-  --display: 'Bricolage Grotesque Variable', sans-serif;
+  --display: 'IBM Plex Sans Variable', sans-serif;
   --sans: 'Source Sans 3 Variable', sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --serif: var(--display);

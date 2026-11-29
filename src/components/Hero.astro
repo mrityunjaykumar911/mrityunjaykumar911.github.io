@@ -9,47 +9,104 @@ interface Props {
 }
 
 const { profile } = Astro.props;
+const proof = profile.proof;
+const scale = proof ? Math.max(...proof.rows.map((row) => row.bound)) : 1;
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">{profile.name}</h1>
-  <p class="hero-headline" set:html={inlineMarkup(profile.headline)} />
-  <div class="hero-bottom">
-    <div class="hero-identity">
-      <img src={profile.avatar} alt={`Portrait of ${profile.name}`} width="72" height="90" loading="eager" decoding="async" />
-      <p>{profile.role}<br /><strong>{profile.company}</strong><span>{profile.location}</span></p>
-    </div>
-    <div class="hero-copy">
-      <p class="hero-intro">{profile.intro}</p>
-      <a class="method-signal" href={withBase('/method.html')}>Engineering notes <Icon name="arrow-up-right" size={16} /></a>
+<section class={proof ? 'hero has-proof' : 'hero'} aria-labelledby="hero-title">
+  <div class="hero-main">
+    <h1 id="hero-title" class="sr-only">{profile.name}</h1>
+    <p class="hero-headline" set:html={inlineMarkup(profile.headline)} />
+    <div class="hero-bottom">
+      <div class="hero-identity">
+        <img src={profile.avatar} alt={`Portrait of ${profile.name}`} width="72" height="90" loading="eager" decoding="async" />
+        <p>{profile.role}<br /><strong>{profile.company}</strong><span>{profile.location}</span></p>
+      </div>
+      <div class="hero-copy">
+        <p class="hero-intro">{profile.intro}</p>
+        <a class="method-signal" href={withBase('/method.html')}>Engineering notes <Icon name="arrow-up-right" size={16} /></a>
+      </div>
     </div>
   </div>
+
+  {
+    proof && (
+      <figure class="hero-proof" aria-labelledby="proof-title">
+        <p class="proof-context">{proof.context}</p>
+        <p class="proof-title" id="proof-title">{proof.title}</p>
+        <ol class="proof-rows">
+          {proof.rows.map((row) => (
+            <li class={row.label === proof.highlight ? 'is-highlight' : undefined}>
+              <span class="proof-label">{row.label}</span>
+              <span class="proof-track" aria-hidden="true">
+                <span class="proof-bar" style={`--w: ${(row.bound / scale) * 100}%`} />
+              </span>
+              <span class="proof-value">&lt; {row.bound}{row.unit}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="proof-note">{proof.note}</p>
+        <figcaption>{proof.source}</figcaption>
+      </figure>
+    )
+  }
 </section>
 
 <style>
-  .hero { width: var(--content); margin: 0 auto; padding: 48px 0 36px; }
+  .hero { width: var(--content); margin: 0 auto; padding: 56px 0 48px; }
+  .hero.has-proof { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: end; }
+  .hero-main { min-width: 0; }
+
+  /* The name stays the h1 for search and screen readers (the site bar already shows it); the claim carries the visual weight. */
+  .hero-headline { max-width: 20ch; font: 620 66px/1.04 var(--display); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
+  .hero-headline :global(em) { font-style: normal; color: var(--accent); }
+
   .method-signal { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 8px; font-size: 16px; color: var(--accent-strong); text-underline-offset: 4px; }
-  h1 { font-family: var(--display); font-size: 80px; font-weight: 580; line-height: 1.08; letter-spacing: 0; }
-  .hero-headline { max-width: 30ch; margin-top: 16px; font: 500 30px/1.25 var(--display); color: var(--ink-soft); }
-  .hero-headline em { font-style: normal; color: var(--ink); }
-  .hero-bottom { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; margin-top: 28px; }
+  .hero-bottom { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-top: 36px; }
   .hero-identity { display: flex; align-items: flex-start; gap: 16px; }
   .hero-identity img { width: 72px; height: 90px; object-fit: cover; filter: grayscale(1); }
   .hero-identity p { font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
   .hero-identity strong { color: var(--ink); font-weight: 600; }
   .hero-identity span { display: block; margin-top: 12px; font-size: 14px; }
   .hero-copy { min-width: 0; }
-  .hero-intro { max-width: 52ch; font-size: 21px; line-height: 1.5; }
-  @media (max-width: 1000px) { h1 { font-size: 64px; } .hero-bottom { grid-template-columns: 180px minmax(0, 1fr); } .hero-intro { font-size: 19px; } .hero-headline { font-size: 26px; } }
+  .hero-intro { max-width: 52ch; font-size: 19px; line-height: 1.5; }
+
+  /* One published detail, set like a figure in a paper rather than a dashboard tile. */
+  .hero-proof { margin: 0; padding: 20px 0 0; border-top: 2px solid var(--ink); }
+  .proof-context { font: 500 15px/1.4 var(--sans); color: var(--ink-soft); }
+  .proof-title { margin-top: 6px; font: 600 22px/1.2 var(--display); color: var(--ink); }
+  .proof-rows { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; }
+  .proof-rows li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 64px; align-items: center; gap: 12px; font: 500 16px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .proof-track { position: relative; height: 10px; background: var(--panel-2); }
+  .proof-bar { position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--line-strong); transform-origin: left; animation: proof-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .proof-rows li:nth-child(2) .proof-bar { animation-delay: 0.08s; }
+  .proof-rows li:nth-child(3) .proof-bar { animation-delay: 0.16s; }
+  .proof-value { text-align: right; }
+  .proof-rows li.is-highlight { color: var(--ink); font-weight: 650; }
+  .proof-rows li.is-highlight .proof-bar { background: var(--accent); }
+  .proof-note { margin-top: 20px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+  .hero-proof figcaption { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-faint); }
+
+  @keyframes proof-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  @media (max-width: 1100px) {
+    .hero.has-proof { grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; }
+    .hero-headline { font-size: 56px; }
+  }
+  @media (max-width: 900px) {
+    .hero.has-proof { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .hero-bottom { grid-template-columns: 180px minmax(0, 1fr); }
+    .hero-proof { max-width: 520px; }
+  }
   @media (max-width: 700px) {
     .hero { padding: 26px 0 16px; }
-    h1 { font-size: 44px; }
-    .hero-headline { margin-top: 10px; font-size: 21px; }
-    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+    .hero-headline { font-size: 40px; }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 22px; }
     .hero-identity img { width: 48px; height: 60px; }
     .hero-identity p { font-size: 14px; }
     .hero-identity span { margin-top: 3px; }
     .hero-intro { font-size: 18px; line-height: 1.5; }
+    .proof-title { font-size: 20px; }
   }
-  @media (max-width: 370px) { h1 { font-size: 39px; } }
+  @media (max-width: 370px) { .hero-headline { font-size: 34px; } }
 </style>

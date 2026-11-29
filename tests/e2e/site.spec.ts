@@ -156,8 +156,17 @@ test('homepage leads with the author and features the design proposal under Rese
   await expect(study).toHaveAttribute('href', '/studies/eval-pipeline.html');
   await expect(page.locator('#research .research-note a[href="/studies/eval-pipeline.html"]')).toHaveCount(0);
   expect(await heroHeading.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
-    'Bricolage Grotesque'
+    'Source Sans 3'
   );
+  expect(await page.locator('.hero-headline').evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
+    'IBM Plex Sans'
+  );
+  // One published detail sits beside the claim, and every figure in it is on the résumé.
+  const proof = page.locator('.hero-proof');
+  await expect(proof).toBeInViewport();
+  await expect(proof).toContainText('7,000 concurrent containers');
+  await expect(proof.locator('li')).toHaveText([/P50\s*< 60s/, /P95\s*< 120s/, /P99\s*< 180s/]);
+  await expect(proof.locator('li.is-highlight')).toHaveText(/P95\s*< 120s/);
 
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
@@ -181,8 +190,9 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
 
   const hero = await page.locator('.hero').boundingBox();
   const portrait = await page.locator('.hero-identity img').boundingBox();
-  const headingSize = await page
-    .getByRole('heading', { level: 1 })
+  // The name stays the h1 for search and screen readers; the claim carries the visual weight.
+  const headlineSize = await page
+    .locator('.hero-headline')
     .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
 
   expect(hero).not.toBeNull();
@@ -190,7 +200,7 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
   expect(hero!.width).toBeGreaterThanOrEqual(1120);
   expect(hero!.width).toBeLessThanOrEqual(1440);
   expect(portrait!.width).toBe(72);
-  expect(headingSize).toBeGreaterThanOrEqual(76);
+  expect(headlineSize).toBeGreaterThanOrEqual(64);
 
   for (const [selector, minimum] of [
     ['.site-nav', 14],
@@ -264,7 +274,7 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
         .map((element) => getComputedStyle(element).fontFamily.split(',')[0].replace(/["']/g, '').trim())
     ),
   ].sort());
-  expect(families).toEqual(['Bricolage Grotesque Variable', 'Source Sans 3 Variable']);
+  expect(families).toEqual(['IBM Plex Sans Variable', 'Source Sans 3 Variable']);
 });
 
 test('production accounts cite their sources and writing links to the studies and publications', async ({ page }) => {
