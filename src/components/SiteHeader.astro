@@ -24,7 +24,7 @@ const {
 ---
 
 <header class="site-header" id="top">
-  <a class="wordmark" href={homeHref}>{name}</a>
+  <a class="wordmark" href={homeHref} translate="no">{name}</a>
 
   <button
     class="menu-button"
@@ -75,17 +75,31 @@ const {
 </script>
 
 <style>
+  /* Frosted sticky bar: content scrolls underneath it, which is the page's main depth cue.
+     The glass is a full-bleed layer behind the bar so the bar itself stays transparent. */
   .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 40;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px 24px;
     width: var(--content);
-    min-height: 72px;
+    min-height: 64px;
     margin: 0 auto;
-    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    background: var(--frost);
+    border-bottom: 1px solid var(--hairline);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
   }
 
   .wordmark {
@@ -101,7 +115,7 @@ const {
     display: flex;
     align-items: center;
     gap: 28px;
-    font: 500 15px/1.4 var(--sans);
+    font: 400 15px/1.4 var(--sans);
   }
 
   .site-nav a {

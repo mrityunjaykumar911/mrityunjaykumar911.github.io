@@ -19,7 +19,7 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
     <h2 id={`${id}-title`}>Background</h2>
     <div>
       <p>I have worked across the stack for more than ten years. At MediaTek I wrote embedded audio and Bluetooth software for feature phones. At Talentica I built data and ML systems: a C++ delta-sync service, a financial-document search engine, and real-time ML pipelines on Storm and Kafka.</p>
-      <p>A master's at Stony Brook turned that into distributed systems research. That led to storage recovery at VMware, and now to infrastructure for AI agents at Microsoft.</p>
+      <p>A master’s at Stony Brook turned that into distributed systems research. That led to storage recovery at VMware, and now to infrastructure for AI agents at Microsoft.</p>
       <a href={withBase('/latest.html')}>Detailed résumé</a>
     </div>
   </section>
@@ -71,7 +71,7 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
 
 <style>
   .backstory { width: var(--content); margin: 0 auto; padding: 48px 0; border-top: 1px solid var(--line-strong); display: grid; grid-template-columns: minmax(160px, .42fr) minmax(0, 1fr); gap: var(--grid-gap); }
-  .backstory h2 { font: 680 30px/1.2 var(--display); letter-spacing: -0.03em; }
+  .backstory h2 { font: 600 30px/1.2 var(--display); letter-spacing: -0.03em; }
   .backstory p { max-width: 62ch; font-size: 19px; line-height: 1.5; }
   .backstory p + p { margin-top: 12px; }
   .backstory a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--accent-strong); text-underline-offset: 4px; }
@@ -88,7 +88,7 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
     max-width: 60ch;
     font-family: var(--display);
     font-size: 23px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.42;
     letter-spacing: 0;
     color: var(--ink);
@@ -104,7 +104,7 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
 
   .about-copy strong {
     color: var(--accent);
-    font-weight: 620;
+    font-weight: 600;
   }
 
   .capabilities {
@@ -160,7 +160,7 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
     margin: 0;
     font-family: var(--display);
     font-size: 18px;
-    font-weight: 620;
+    font-weight: 600;
     letter-spacing: 0;
   }
 

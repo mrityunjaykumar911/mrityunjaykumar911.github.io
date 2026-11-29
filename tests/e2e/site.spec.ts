@@ -96,7 +96,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
     researchAssistantRole.getByText('led early-stage development and evaluation of Rolis', { exact: false })
   ).toBeVisible();
   await expect(researchAssistantRole).toContainText('EuroSys 2022');
-  await expect(researchAssistantRole.getByRole('link', { name: "Prof. Shuai Mu's group" })).toHaveAttribute(
+  await expect(researchAssistantRole.getByRole('link', { name: 'Prof. Shuai Mu’s group' })).toHaveAttribute(
     'href',
     'https://mpaxos.com/'
   );
@@ -165,14 +165,19 @@ test('homepage leads with the author and features the design proposal under Rese
   await expect(card).toBeInViewport();
   await expect(card.locator('li')).toHaveCount(3);
   await expect(card.locator('li').first()).toContainText('7,000');
+  // DESIGN.md: one card radius everywhere, and the featured card is the only element that casts a shadow.
   expect(await card.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
-  // Elevation is ordered: the hero card's corners are softer than the work tiles'.
-  const cardRadius = await card.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius));
-  const tileRadius = await page.locator('.work-entry').first().evaluate((element) =>
-    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
-  );
-  expect(cardRadius).toBeGreaterThan(tileRadius);
-  expect(tileRadius).toBeGreaterThan(0);
+  const tile = page.locator('.work-entry').first();
+  expect(await tile.evaluate((element) => getComputedStyle(element).boxShadow)).toBe('none');
+  const radius = (element: Element) => getComputedStyle(element).borderTopLeftRadius;
+  expect(await card.evaluate(radius)).toBe('18px');
+  expect(await tile.evaluate(radius)).toBe('18px');
+  // The sticky bar floats over content on frosted glass.
+  const header = page.locator('.site-header');
+  expect(await header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
+  expect(
+    await header.evaluate((element) => getComputedStyle(element, '::before').backdropFilter)
+  ).toContain('blur');
 
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
@@ -304,7 +309,10 @@ test('production accounts cite their sources and writing links to the studies an
   expect(await page.locator('.site-header').evaluate((element) =>
     getComputedStyle(element).backgroundColor
   )).toBe('rgba(0, 0, 0, 0)');
-  await expect.poll(async () => (await page.locator('#research').boundingBox())!.y).toBeLessThanOrEqual(30);
+  // The section lands just below the sticky bar, never underneath it.
+  const barBottom = (await page.locator('.site-header').boundingBox())!.height;
+  await expect.poll(async () => (await page.locator('#research').boundingBox())!.y).toBeGreaterThanOrEqual(barBottom);
+  await expect.poll(async () => (await page.locator('#research').boundingBox())!.y).toBeLessThanOrEqual(110);
 });
 
 test('fast navigation never leaves content hidden', async ({ page }) => {

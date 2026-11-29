@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Single source of truth for the site's PUBLISHED content.
+# Single source of truth for the site’s PUBLISHED content.
 #
 # Edit → commit → push. GitHub Actions rebuilds and redeploys. The build runs
 # this through a Zod schema (src/data/schema.ts); a typo'd key or missing
@@ -27,15 +27,15 @@ profile:
 
   headline: I build distributed infrastructure that makes LLM agents reliable in production.
   intro: >-
-    At Microsoft, I build execution and evaluation systems for PowerPoint's AI
-    agents. Earlier, I worked on crash recovery in VMware's distributed storage
+    At Microsoft, I build execution and evaluation systems for PowerPoint’s AI
+    agents. Earlier, I worked on crash recovery in VMware’s distributed storage
     and on replicated transactions at Stony Brook.
   signals:
     - value: 7,000
       label: agent containers held under a 120s P95
     - value: 100M+
       label: pre‑training documents from the execution platform
-    - value: EuroSys '22
+    - value: EuroSys ’22
       label: replicated multi-core transactions in Rolis
   about:
     - >-
@@ -45,7 +45,7 @@ profile:
       Earlier work covered data platforms, search, model delivery, and embedded
       systems. Today my focus is distributed execution, evaluation, and reliable
       model-serving workflows.
-  contactHeading: Let's talk about production AI infrastructure.
+  contactHeading: Let’s talk about production AI infrastructure.
   contactAreas:
     - Inference engines
     - Rigorous evals
@@ -156,11 +156,11 @@ experience:
       high reliability.
     lead:
       - >-
-        Scaled the agent's distributed execution and serving infrastructure to
+        Scaled the agent’s distributed execution and serving infrastructure to
         thousands of concurrent containers under strict latency SLOs, with load
         balancing, autoscaling, and automated fault detection and recovery.
       - >-
-        Built PowerPoint's first end-to-end fine-tuned model workflow, including
+        Built PowerPoint’s first end-to-end fine-tuned model workflow, including
         synthetic-data generation, batched data preparation, secure deployment,
         inference, and integration with PowerPoint workflows.
       - >-
@@ -183,7 +183,7 @@ experience:
     start: 2020-07
     end: 2022-05
     summary: >-
-      Led the design of the FSCK user-space tool infrastructure for VMware's
+      Led the design of the FSCK user-space tool infrastructure for VMware’s
       distributed storage (vSAN); core member of the snapshot dev team.
     lead:
       - >-
