@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Positive control: commits every indicator once, the way it appears in the wild. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slop fixture</title>
+<style>
+  body { margin: 0; background: #f4f1ea; color: #1c1917; font: 17px/1.5 system-ui, sans-serif; }
+  main { position: relative; width: 1000px; margin: 0 auto; padding: 40px 0; }
+  .glow { position: absolute; top: -80px; left: 200px; width: 420px; height: 420px; z-index: -1;
+          background: radial-gradient(circle, rgba(217, 119, 87, 0.6), transparent 70%); filter: blur(80px); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #e8dcc8; font-size: 13px; }
+  h1 { margin: 16px 0 0; font: 400 64px/1.05 'Noto Serif', 'DejaVu Serif', Georgia, 'Times New Roman', serif; }
+  h1 em { font-style: italic; color: #d97757; }
+  h2 { margin: 6px 0 12px; font-size: 36px; }
+  .eyebrow { margin: 48px 0 0; font-size: 12px; letter-spacing: 0.12em; }
+  .card { padding: 24px; margin: 16px 0; background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; transform: scale(1.6); } }
+  blockquote { margin: 24px 0; padding: 8px 16px; border-left: 4px solid #16a34a; }
+  .dither { width: 240px; height: 80px; image-rendering: pixelated; background: #ccc; }
+  .fade { margin-top: 1600px; padding: 40px; background: #fff; border-radius: 16px; }
+  .fade.in { animation: rise 0.8s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+  a { color: #d97757; }
+</style>
+</head>
+<body>
+<main>
+  <div class="glow"></div>
+  <span class="pill">New: AI agents</span>
+  <h1>Build <em>faster</em> with AI</h1>
+  <p>Fast · Simple · Secure</p>
+  <p>Ship faster. Sleep better.</p>
+  <p><span class="dot"></span> All systems operational ✨</p>
+  <p><a href="/features">Learn more →</a> <a href="/pricing">See pricing →</a> <a href="/docs">Read the docs →</a></p>
+  <p><button>Get started <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></p>
+
+  <p class="eyebrow">01 / Features</p>
+  <h2>A quiet workspace for loud teams</h2>
+  <div class="grid">
+    <div class="card"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg><p>Real results for real teams, delivered in minutes with automated pipelines.</p></div>
+    <div class="card"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg><p>10x faster deploys and 99.9% uptime across every region we serve.</p></div>
+    <div class="card"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/></svg><p>Enterprise security that scales with you from day one onward.</p></div>
+  </div>
+
+  <p class="eyebrow">02 / Proof</p>
+  <h2>Loved by builders</h2>
+  <div class="card"><blockquote>This changed how our whole team ships product every single week.</blockquote></div>
+  <div class="card"><p>Join thousands of teams who have already moved their workflows to the platform and never looked back since.</p></div>
+
+  <p class="eyebrow">03 / Craft</p>
+  <h2>Details matter</h2>
+  <div class="card"><div class="dither"></div><svg width="0" height="0"><filter id="grain"><feTurbulence baseFrequency="0.9"/></filter></svg></div>
+
+  <section class="fade"><p>Everything you need, in one place, arriving as you scroll.</p></section>
+</main>
+<script>
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('in')));
+  document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

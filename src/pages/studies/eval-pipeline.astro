@@ -345,10 +345,10 @@ const claims = [
 ];
 
 const sketchApis = [
-  { call: 'Ingestion · POST', req: 'Headers {effort, ctx_len}; body data: binary', res: 'IID' },
-  { call: 'Eval · POST', req: 'ArtifactLink, GraderIID, ttl', res: 'Job_UUID' },
-  { call: 'Eval · POST /Requeue', req: 'Job_UUID_1', res: 'Job_UUID_1 (same ID)' },
-  { call: 'Eval · GET /status', req: 'Job_UUID', res: 'Job status' },
+  { call: 'Ingestion (POST)', req: 'Headers {effort, ctx_len}; body data: binary', res: 'IID' },
+  { call: 'Eval (POST)', req: 'ArtifactLink, GraderIID, ttl', res: 'Job_UUID' },
+  { call: 'Eval (POST /Requeue)', req: 'Job_UUID_1', res: 'Job_UUID_1 (same ID)' },
+  { call: 'Eval (GET /status)', req: 'Job_UUID', res: 'Job status' },
 ];
 
 const evolution = [
@@ -618,7 +618,7 @@ const decisions = [
 
   <main id="main" class="study-page">
     <section class="study-hero" aria-labelledby="study-title">
-      <p class="article-label">Architecture study · Proposed design</p>
+      <p class="article-label">Proposed architecture study</p>
       <h1 id="study-title">Scaling out an LLM evaluation pipeline</h1>
       <p class="article-byline">By <a href={homeHref}>Mrityunjay Kumar</a></p>
       <p class="hero-lede">
@@ -769,7 +769,7 @@ const decisions = [
 
       <figure class="diagram fit" id="sketch-1">
         <div class="diagram-scroll"><pre class="mermaid">{sketchArchitecture}</pre></div>
-        <figcaption><span class="mono-label">Baseline v0 · architecture</span> <span>Generation and grading as two pipelines inside one eval pipeline, sharing one metadata table.</span></figcaption>
+        <figcaption><span class="mono-label">Baseline v0 architecture</span> <span>Generation and grading as two pipelines inside one eval pipeline, sharing one metadata table.</span></figcaption>
       </figure>
 
       <div class="two-col">
@@ -807,7 +807,7 @@ const decisions = [
 
       <figure class="diagram fit" id="sketch-2">
         <div class="diagram-scroll"><pre class="mermaid">{sketchSchema}</pre></div>
-        <figcaption><span class="mono-label">Baseline v0 · schema</span> <span>Rows flow through grading into <code>(JobUUID, RowID, GraderOutput)</code>, where GraderOutput is the 0/1 verdict. Types are illustrative.</span></figcaption>
+        <figcaption><span class="mono-label">Baseline v0 schema</span> <span>Rows flow through grading into <code>(JobUUID, RowID, GraderOutput)</code>, where GraderOutput is the 0/1 verdict. Types are illustrative.</span></figcaption>
       </figure>
 
       <h3 class="evolution-title">From baseline to scaled design</h3>
@@ -1891,7 +1891,7 @@ const decisions = [
 
   .design-doc :global(.doc-figure-ref) {
     padding: 12px 16px;
-    border-left: 3px solid var(--accent);
+    border-radius: 12px;
     background: var(--panel);
   }
 
@@ -2135,8 +2135,9 @@ const decisions = [
   .definition-band {
     margin-top: 48px;
     padding: 24px 28px;
-    border-left: 4px solid var(--accent);
-    background: var(--paper);
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    background: var(--surface);
   }
 
   .definition-band p:not(.mono-label) { margin: 10px 0 0; max-width: 80ch; font-size: 18px; line-height: 1.6; }

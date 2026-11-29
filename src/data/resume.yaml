@@ -84,13 +84,13 @@ links:
 
 capabilities:
   - label: Languages
-    value: Python · C# · C++ · C · Java · Go
+    value: Python, C#, C++, C, Java, Go
   - label: ML systems
-    value: Agent infrastructure · Model evaluation · Fine-tuning pipelines
+    value: Agent infrastructure, model evaluation, fine-tuning pipelines
   - label: Distributed systems
-    value: Inference serving · Load balancing & autoscaling · Transactional storage
+    value: Inference serving, load balancing and autoscaling, transactional storage
   - label: Production
-    value: Latency & throughput · Fault detection & recovery · Observability · Azure
+    value: Latency and throughput, fault detection and recovery, observability, Azure
 
 # Not rendered — feeds JSON-LD `knowsAbout` for search engines.
 skills:
@@ -289,7 +289,7 @@ experience:
 
 research:
   feature:
-    label: Graduate Research Assistant · Stony Brook University · 2020 · Advisor Prof. Shuai Mu
+    label: Graduate Research Assistant at Stony Brook University, 2020, advised by Prof. Shuai Mu
     title: Replicating multi-core transactions without giving up performance.
     body: >-
       Led early-stage development and evaluation of Rolis (EuroSys 2022),
@@ -308,7 +308,7 @@ research:
       href: https://mrityunjaykumar911.github.io/studies/eval-pipeline.html
     - type: Contribution
       title: "Rolis: a software approach to efficiently replicating multi-core transactions"
-      meta: EuroSys 2022 · led early-stage development & evaluation
+      meta: Published at EuroSys 2022. Led early-stage development and evaluation.
       href: https://dl.acm.org/doi/10.1145/3492321.3519576
     - type: Patent
       title: Verification of metadata consistency across snapshot COW B+ tree logical maps
@@ -316,11 +316,11 @@ research:
       href: https://patents.google.com/patent/US11573860B1
     - type: Publication
       title: Learning to fingerprint the latent structure in question articulation
-      meta: R. Guntur, M. Kumar · IEEE ICMLA 2018 · pp. 73–80
+      meta: R. Guntur and M. Kumar. IEEE ICMLA 2018, pp. 73–80.
       href: https://ieeexplore.ieee.org/document/8614044
     - type: Teaching
       title: "Teaching Assistant: Introduction to Data Science (CSE-351)"
-      meta: Stony Brook University · with Prof. Martin Radfar · 2019
+      meta: Stony Brook University, with Prof. Martin Radfar, 2019
     - type: Systems project
       title: Sharded, replicated, fault-tolerant key-value store on Raft
       meta: CSE 535 Asynchronous Systems Lab
@@ -329,7 +329,7 @@ research:
       meta: CSE 535 Asynchronous Systems Lab
     - type: Kernel project
       title: Versioned stackable backup filesystem for the Linux kernel
-      meta: Stony Brook FSL · queue-based versioning + retention policy
+      meta: Stony Brook FSL. Queue-based versioning with a retention policy.
     - type: Kernel project
       title: AES encrypt / decrypt system call via the kernel crypto API
       meta: Stony Brook FSL

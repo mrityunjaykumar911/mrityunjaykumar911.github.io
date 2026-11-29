@@ -43,8 +43,8 @@ const notes = featuredHref
 
     {featuredStudy?.href && (
       <article class="featured-study" aria-labelledby="featured-study-title">
-        <p class="note-type">Architecture study · Proposed design</p>
         <h3 id="featured-study-title"><a href={featuredStudy.href}>{featuredStudy.title}</a></h3>
+        <p class="note-type">Proposed architecture study</p>
         <p class="featured-summary">A timed-out model call leaves the grader nothing to score. This proposal reports accuracy and coverage separately, and retries a failed grade on the stored answer instead of generating a new one.</p>
       </article>
     )}
@@ -198,4 +198,8 @@ const notes = featuredHref
       grid-template-columns: 1fr;
     }
   }
+</style>
+
+<style>
+  .featured-study .note-type { margin-top: 8px; }
 </style>

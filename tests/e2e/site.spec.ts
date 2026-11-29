@@ -91,7 +91,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
 
   // Distributed-systems research with Prof. Shuai Mu leads alongside the industry work.
   const researchAssistantRole = page.getByRole('article', { name: /Replicating multi-core transactions/ });
-  await expect(researchAssistantRole).toContainText('Stony Brook University / 2020');
+  await expect(researchAssistantRole).toContainText('Stony Brook University, 2020');
   await expect(
     researchAssistantRole.getByText('led early-stage development and evaluation of Rolis', { exact: false })
   ).toBeVisible();
@@ -150,7 +150,7 @@ test('homepage leads with the author and features the design proposal under Rese
   const feature = page.locator('#research').getByRole('article', {
     name: 'Scaling out a distributed LLM evaluation pipeline',
   });
-  await expect(feature).toContainText('Architecture study · Proposed design');
+  await expect(feature).toContainText('Proposed architecture study');
   await expect(feature).toContainText('stored answer');
   const study = feature.getByRole('link', { name: 'Scaling out a distributed LLM evaluation pipeline' });
   await expect(study).toHaveAttribute('href', '/studies/eval-pipeline.html');
@@ -323,11 +323,11 @@ test('fast navigation never leaves content hidden', async ({ page }) => {
   }
   await page.locator('.contact-section').scrollIntoViewIfNeeded();
 
-  await expect
-    .poll(() =>
-      page.locator('.reveal:not(.is-visible)').evaluateAll((elements) => elements.length)
-    )
-    .toBe(0);
+  // Nothing fades in on scroll: every section is fully opaque the moment it arrives.
+  const translucent = await page
+    .locator('main section, main section > *')
+    .evaluateAll((elements) => elements.filter((element) => Number(getComputedStyle(element).opacity) < 1).length);
+  expect(translucent).toBe(0);
 });
 
 test('published HTML protects contact details and retires the stale CV route', async ({ request }) => {

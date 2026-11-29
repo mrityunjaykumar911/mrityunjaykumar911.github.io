@@ -6,25 +6,25 @@ import { withBase } from '../lib/url';
 <section class="selected-work" id="work" aria-labelledby="work-title">
   <header class="work-intro">
     <h2 id="work-title">Selected engineering work</h2>
-    <a class="text-link" href={withBase('/latest.html')}>Full experience <Icon name="arrow-up-right" size={17} /></a>
+    <a class="text-link" href={withBase('/latest.html')}>Full experience</a>
   </header>
 
   <div class="work-spread">
     <article class="work-entry" aria-labelledby="execution-title">
-      <p class="work-context">Microsoft / 2022 to present</p>
       <h3 id="execution-title">Running and evaluating PowerPoint agents</h3>
+      <p class="work-context">Microsoft, 2022 to present</p>
       <p class="work-summary">On the PowerPoint team, I scaled agent execution to thousands of concurrent containers. I also designed parallel evaluations with configurable models and datasets. My published résumé reports a <strong>4.6x reduction in evaluation time</strong>; the benchmark methodology is not public.</p>
-      <a class="text-link" href={withBase('/latest.html#work')}>PowerPoint experience <Icon name="arrow-up-right" size={16} /></a>
+      <a class="text-link" href={withBase('/latest.html#work')}>PowerPoint experience</a>
     </article>
     <article class="work-entry" aria-labelledby="storage-title">
-      <p class="work-context">VMware / 2020 to 2022</p>
       <h3 id="storage-title">Metadata repair and crash recovery in vSAN</h3>
+      <p class="work-context">VMware, 2020 to 2022</p>
       <p class="work-summary">A valid B+ tree can still disagree with an allocation bitmap. I led the design of vSAN’s filesystem checker infrastructure to find and repair inconsistencies across metadata structures. For snapshot recovery, I implemented replay of committed writes from persisted logs.</p>
       <a class="text-link" href="https://patents.google.com/patent/US11573860B1" target="_blank" rel="noreferrer">Snapshot verification patent <Icon name="arrow-up-right" size={16} /></a>
     </article>
     <article class="work-entry" aria-labelledby="rolis-title">
-      <p class="work-context">Stony Brook University / 2020</p>
       <h3 id="rolis-title">Replicating multi-core transactions with Rolis</h3>
+      <p class="work-context">Stony Brook University, 2020</p>
       <p class="work-summary">As a graduate research assistant in <a href="https://mpaxos.com/" target="_blank" rel="noreferrer">Prof. Shuai Mu’s group</a>, I led early-stage development and evaluation of Rolis. I implemented core mechanisms of its replicated transaction engine: asynchronous multi-process Paxos, checkpoint log truncation, and serializable replay. The work was published at <strong>EuroSys 2022</strong>.</p>
       <a class="text-link" href="https://dl.acm.org/doi/10.1145/3492321.3519576" target="_blank" rel="noreferrer">Rolis paper <Icon name="arrow-up-right" size={16} /></a>
     </article>
@@ -45,8 +45,8 @@ import { withBase } from '../lib/url';
     border: 1px solid var(--hairline);
   }
   .work-entry > :global(a.text-link) { margin-top: auto; }
-  .work-context { color: var(--ink-soft); font-size: 15px; }
-  h3 { margin-top: 10px; font: 600 26px/1.15 var(--display); letter-spacing: -0.025em; max-width: 28ch; }
+  .work-context { margin-top: 6px; color: var(--ink-soft); font-size: 15px; }
+  h3 { margin-top: 0; font: 600 26px/1.15 var(--display); letter-spacing: -0.025em; max-width: 28ch; }
   .work-summary { margin: 12px 0 4px; font-size: 18px; line-height: 1.5; max-width: 58ch; }
   .work-summary a { color: var(--accent-strong); text-underline-offset: 4px; }
   @media (max-width: 1100px) { .work-spread { gap: 18px; } .work-entry { padding: 24px 22px 14px; } h3 { font-size: 23px; } }

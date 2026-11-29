@@ -186,28 +186,6 @@ const consoleHint = `
 </Base>
 
 <script>
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const reveals = document.querySelectorAll('.reveal');
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    reveals.forEach((element) => element.classList.add('is-visible'));
-  } else {
-    const revealReachedElements = () => {
-      reveals.forEach((element) => {
-        if (element.getBoundingClientRect().top <= window.innerHeight) {
-          element.classList.add('is-visible');
-          revealObserver.unobserve(element);
-        }
-      });
-    };
-    const revealObserver = new IntersectionObserver(
-      revealReachedElements,
-      { threshold: 0 }
-    );
-    reveals.forEach((element) => revealObserver.observe(element));
-    window.addEventListener('scroll', revealReachedElements, { passive: true });
-    revealReachedElements();
-  }
-
   const spy = new Map<string, HTMLAnchorElement>();
   document
     .querySelectorAll<HTMLAnchorElement>('[data-site-nav] a[href^="#"]')

@@ -11,10 +11,10 @@ const { id, roles } = Astro.props;
 ---
 
 <section class="section work-section" id={id} aria-labelledby={`${id}-title`}>
-  <div class="section-heading reveal">
+  <div class="section-heading">
     <p class="eyebrow">Selected experience</p>
     <div class="heading-body">
-      <h2 id={`${id}-title`}>Production systems. Measurable outcomes.</h2>
+      <h2 id={`${id}-title`}>Production systems with measurable outcomes</h2>
       <p class="section-lede">
         12+ years across ML infrastructure, distributed storage, and data platforms
         at Microsoft, VMware, Talentica, and MediaTek.
@@ -25,14 +25,12 @@ const { id, roles } = Astro.props;
   <ol class="experience-list">
     {
       roles.map((role) => (
-        <li class="experience reveal">
+        <li class="experience">
           <div class="experience-head">
             <p class="company">{role.company}</p>
             <h3 class="role">{role.role}</h3>
             <p class="org">
-              <time datetime={role.start}>{formatRange(role.start, role.end)}</time>
-              <span class="org-sep" aria-hidden="true">·</span>
-              <span>{role.location}</span>
+              <time datetime={role.start}>{formatRange(role.start, role.end)}</time><span>, {role.location}</span>
             </p>
           </div>
 
@@ -136,10 +134,6 @@ const { id, roles } = Astro.props;
     font-size: 15px;
   }
 
-  .experience-head .org-sep {
-    margin: 0 8px;
-    color: var(--ink-faint);
-  }
 
   .experience-body {
     max-width: 68ch;

@@ -1,5 +1,4 @@
 ---
-import Icon from './Icon.astro';
 import { withBase } from '../lib/url';
 import type { Resume } from '../data/schema';
 
@@ -38,7 +37,7 @@ const { profile, showHighlights = false } = Astro.props;
     </div>
     <div class="hero-copy">
       <p class="hero-intro">{profile.intro}</p>
-      <a class="method-signal" href={withBase('/method.html')}>Engineering notes <Icon name="arrow-up-right" size={16} /></a>
+      <a class="method-signal" href={withBase('/method.html')}>Engineering notes</a>
     </div>
   </div>
 </section>
