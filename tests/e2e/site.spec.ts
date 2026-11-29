@@ -155,23 +155,24 @@ test('homepage leads with the author and features the design proposal under Rese
   const study = feature.getByRole('link', { name: 'Scaling out a distributed LLM evaluation pipeline' });
   await expect(study).toHaveAttribute('href', '/studies/eval-pipeline.html');
   await expect(page.locator('#research .research-note a[href="/studies/eval-pipeline.html"]')).toHaveCount(0);
-  // The name stays the h1 for search and screen readers; the condensed claim carries the visual weight.
+  // The name stays the h1 for search and screen readers; the claim carries the visual weight.
   await expect(heroHeading).toHaveClass(/sr-only/);
   expect(await page.locator('.hero-headline').evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
-    'IBM Plex Sans Condensed'
+    'Inter Variable'
   );
-  // Receipts: every proof line beside the claim links to where it is published.
-  const receipts = page.locator('.receipts li');
-  await expect(receipts).toHaveCount(4);
-  await expect(receipts.first()).toBeInViewport();
-  await expect(receipts.first()).toContainText('P95 under 120s across 7,000');
-  for (const receipt of await receipts.all()) {
-    await expect(receipt.locator('a.receipt-source')).toHaveAttribute('href', /^(https:\/\/|\/latest\.html)/);
-  }
-  // The verified colour is reserved for source markers.
-  expect(await page.locator('.receipt-source').first().evaluate((element) => getComputedStyle(element).color)).toBe(
-    'rgb(14, 110, 85)'
+  // Depth: the highlights card is the raised layer beside the claim, holding three published figures.
+  const card = page.locator('.hero-card');
+  await expect(card).toBeInViewport();
+  await expect(card.locator('li')).toHaveCount(3);
+  await expect(card.locator('li').first()).toContainText('7,000');
+  expect(await card.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
+  // Elevation is ordered: the hero card's corners are softer than the work tiles'.
+  const cardRadius = await card.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius));
+  const tileRadius = await page.locator('.work-entry').first().evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
   );
+  expect(cardRadius).toBeGreaterThan(tileRadius);
+  expect(tileRadius).toBeGreaterThan(0);
 
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
@@ -279,7 +280,8 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
         .map((element) => getComputedStyle(element).fontFamily.split(',')[0].replace(/["']/g, '').trim())
     ),
   ].sort());
-  expect(families).toEqual(['IBM Plex Sans Condensed', 'IBM Plex Sans Variable']);
+  // One system stack: SF Pro on Apple devices, Inter elsewhere.
+  expect(families).toEqual(['-apple-system']);
 });
 
 test('production accounts cite their sources and writing links to the studies and publications', async ({ page }) => {

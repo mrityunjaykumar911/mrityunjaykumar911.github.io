@@ -34,21 +34,28 @@ import { withBase } from '../lib/url';
 <style>
   .selected-work { width: var(--content); margin: 0 auto; padding: 0 0 56px; border-top: 1px solid var(--line-strong); }
   .work-intro { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 20px; padding: 24px 0 12px; }
-  h2 { font-family: var(--display); font-size: 30px; line-height: 1.2; font-weight: 580; }
+  h2 { font-family: var(--display); font-size: 30px; line-height: 1.2; font-weight: 680; letter-spacing: -0.03em; }
   .text-link { display: inline-flex; gap: 12px; align-items: center; min-height: 44px; color: var(--accent-strong); text-underline-offset: 5px; font-size: 16px; }
   .text-link :global(svg) { flex-shrink: 0; }
-  .work-spread { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); }
-  .work-entry { padding-top: 18px; border-top: 1px solid var(--line-strong); }
+  .work-spread { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 12px; }
+  /* Middle plane: raised tiles, one step lower than the hero card. */
+  .work-entry {
+    display: flex; flex-direction: column; padding: 28px 28px 18px;
+    background: var(--surface); border-radius: var(--radius-tile);
+    box-shadow: var(--edge-light), var(--elev-1);
+  }
+  .work-entry > :global(a.text-link) { margin-top: auto; }
   .work-context { color: var(--ink-soft); font-size: 15px; }
-  h3 { margin-top: 10px; font: 560 28px/1.18 var(--display); max-width: 28ch; }
+  h3 { margin-top: 10px; font: 650 26px/1.15 var(--display); letter-spacing: -0.025em; max-width: 28ch; }
   .work-summary { margin: 12px 0 4px; font-size: 18px; line-height: 1.5; max-width: 58ch; }
   .work-summary a { color: var(--accent-strong); text-underline-offset: 4px; }
-  @media (max-width: 1100px) { .work-spread { gap: 40px; } h3 { font-size: 24px; } }
+  @media (max-width: 1100px) { .work-spread { gap: 18px; } .work-entry { padding: 24px 22px 14px; } h3 { font-size: 23px; } }
   @media (max-width: 900px) { .work-spread { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
   @media (max-width: 700px) {
     .selected-work { padding-bottom: 48px; }
-    .work-spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .work-spread { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .work-entry { padding: 22px 20px 12px; }
     h2 { font-size: 20px; }
-    h3 { font-size: 26px; }
+    h3 { font-size: 24px; }
   }
 </style>

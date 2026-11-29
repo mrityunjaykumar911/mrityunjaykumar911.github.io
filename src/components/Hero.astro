@@ -5,40 +5,29 @@ import type { Resume } from '../data/schema';
 
 interface Props {
   profile: Resume['profile'];
+  /** Show the raised highlights card beside the claim (homepage only). */
+  showHighlights?: boolean;
 }
 
-const { profile } = Astro.props;
-const receipts = profile.receipts ?? [];
-const isExternal = (href: string) => /^https?:\/\//.test(href);
+const { profile, showHighlights = false } = Astro.props;
 ---
 
-<section class={receipts.length ? 'hero has-receipts' : 'hero'} aria-labelledby="hero-title">
+<section class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
   <h1 id="hero-title" class="sr-only">{profile.name}</h1>
   <p class="hero-headline">{profile.headline}</p>
 
   {
-    receipts.length > 0 && (
-      <aside class="receipts" aria-labelledby="receipts-note">
-        <ul>
-          {receipts.map((receipt, index) => (
-            <li style={`--i: ${index}`}>
-              <p class="receipt-claim">{receipt.claim}</p>
-              <a
-                class="receipt-source"
-                href={isExternal(receipt.source.href) ? receipt.source.href : withBase(receipt.source.href)}
-                {...(isExternal(receipt.source.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
-              >
-                <svg class="receipt-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                  <circle cx="8" cy="8" r="8" />
-                  <path d="M4.6 8.3 7 10.6l4.4-5" />
-                </svg>
-                {receipt.source.label}
-              </a>
+    showHighlights && (
+      <div class="hero-stage">
+        <ul class="hero-card" aria-label="Highlights">
+          {profile.signals.map((signal) => (
+            <li>
+              <strong>{signal.value}</strong>
+              <span>{signal.label}</span>
             </li>
           ))}
         </ul>
-        <p class="receipts-note" id="receipts-note">Each line links to where it is published.</p>
-      </aside>
+      </div>
     )
   }
 
@@ -55,72 +44,83 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 </section>
 
 <style>
-  .hero { width: var(--content); margin: 0 auto; padding: 64px 0 56px; }
-  /* Source order is claim, evidence, bio. On wide screens the evidence sits beside the claim. */
-  .hero.has-receipts {
-    display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 72px; align-items: start;
-    grid-template-areas: 'headline receipts' 'bottom receipts';
+  .hero { width: var(--content); margin: 0 auto; padding: 52px 0 56px; }
+
+  /* Three planes: the lit paper (far), the raised card (middle), the claim (near, and largest). */
+  .hero.has-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 80px; align-items: center;
+    grid-template-areas: 'headline stage' 'bottom stage';
   }
-  .has-receipts .hero-headline { grid-area: headline; }
-  .has-receipts .receipts { grid-area: receipts; }
-  .has-receipts .hero-bottom { grid-area: bottom; min-width: 0; }
+  .has-card .hero-headline { grid-area: headline; align-self: end; }
+  .has-card .hero-stage { grid-area: stage; }
+  .has-card .hero-bottom { grid-area: bottom; min-width: 0; align-self: start; }
 
-  /* The claim is the type moment: condensed, tight, set large. Nothing inside it is highlighted. */
-  .hero-headline { max-width: 19ch; font: 600 70px/0.98 var(--display); letter-spacing: -0.012em; color: var(--ink); text-wrap: balance; }
+  .hero-headline {
+    max-width: 16ch; font: 680 70px/1.02 var(--display); letter-spacing: -0.038em; color: var(--ink);
+    text-wrap: balance; font-optical-sizing: auto;
+  }
 
-  .hero-bottom { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; margin-top: 44px; }
+  .hero-bottom { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; margin-top: 36px; }
   .hero-identity { display: flex; align-items: flex-start; gap: 16px; }
-  .hero-identity img { width: 72px; height: 90px; object-fit: cover; filter: grayscale(1) contrast(1.05); }
-  .hero-identity p { font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+  .hero-identity img {
+    width: 72px; height: 90px; object-fit: cover; border-radius: 14px;
+    box-shadow: var(--elev-1);
+  }
+  .hero-identity p { font-size: 15px; line-height: 1.45; color: var(--ink-soft); letter-spacing: -0.005em; }
   .hero-identity strong { color: var(--ink); font-weight: 600; }
   .hero-identity span { display: block; margin-top: 12px; font-size: 14px; }
   .hero-copy { min-width: 0; }
-  .hero-intro { max-width: 52ch; font-size: 18px; line-height: 1.6; }
-  .method-signal { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 8px; font-size: 16px; color: var(--ink); text-underline-offset: 4px; }
+  .hero-intro { max-width: 52ch; font-size: 18px; line-height: 1.55; letter-spacing: -0.011em; color: var(--ink-soft); }
+  .method-signal { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; margin-top: 10px; font-size: 16px; font-weight: 500; color: var(--ink); text-underline-offset: 4px; }
 
-  /* Receipts: claims on the left read as ink; the only colour on the page marks where each is published. */
-  .receipts { padding-top: 10px; }
-  .receipts ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-  .receipts li { padding: 16px 0 14px; border-bottom: 1px solid var(--line); }
-  .receipt-claim { font-size: 17px; line-height: 1.4; font-weight: 500; color: var(--ink); }
-  .receipt-source {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 4px;
-    font-size: 15px; font-weight: 500; color: var(--verified);
-    text-decoration-color: color-mix(in srgb, var(--verified) 45%, transparent); text-underline-offset: 4px;
+  /* The raised card: the closest surface, so the softest corners and the deepest shadow. */
+  .hero-card {
+    list-style: none; margin: 0; padding: 12px 32px;
+    background: var(--surface); border-radius: var(--radius-card);
+    box-shadow: var(--edge-light), var(--elev-3);
+    animation: card-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  .receipt-source:hover { text-decoration-color: var(--verified); }
-  .receipt-mark { flex-shrink: 0; transform-box: fill-box; transform-origin: center; }
-  .receipt-mark circle { fill: var(--verified); }
-  .receipt-mark path { fill: none; stroke: var(--paper); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .receipts-note { margin-top: 14px; font-size: 14px; color: var(--ink-soft); }
+  .hero-card li { display: grid; gap: 4px; padding: 24px 0; }
+  .hero-card li + li { border-top: 1px solid var(--line); }
+  .hero-card strong { font: 680 44px/1 var(--display); letter-spacing: -0.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hero-card span { font-size: 16px; line-height: 1.4; color: var(--ink-soft); letter-spacing: -0.006em; }
 
-  /* The page's one motion moment: each mark is checked off in order. Text never moves or hides. */
-  .receipt-mark { animation: receipt-check 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.35s + var(--i) * 0.16s); }
-  .receipt-mark path { stroke-dasharray: 12; animation: receipt-tick 0.36s ease-out both; animation-delay: calc(0.5s + var(--i) * 0.16s); }
-  @keyframes receipt-check { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
-  @keyframes receipt-tick { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+  /* One orchestrated moment on load. The card is never hidden: it only settles into place. */
+  @keyframes card-rise { from { transform: translateY(28px) scale(0.97); } to { transform: none; } }
+
+  /* Depth through motion: on scroll the card drifts slower than the page, like a nearer layer. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .hero-stage { animation: stage-drift linear both; animation-timeline: scroll(root); animation-range: 0 640px; }
+      @keyframes stage-drift { to { transform: translateY(-56px); } }
+    }
+  }
 
   @media (max-width: 1100px) {
-    .hero.has-receipts { grid-template-columns: minmax(0, 1fr) 300px; column-gap: 48px; }
-    .hero-headline { font-size: 58px; }
+    .hero.has-card { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }
+    .hero-headline { font-size: 62px; }
     .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .hero-card { padding: 8px 26px; }
+    .hero-card strong { font-size: 38px; }
   }
   @media (max-width: 900px) {
-    .hero.has-receipts { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'headline' 'receipts' 'bottom'; }
+    .hero.has-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'headline' 'stage' 'bottom'; }
+    .has-card .hero-stage { margin-top: 40px; }
+    .hero-card { max-width: 520px; }
     .hero-bottom { grid-template-columns: 180px minmax(0, 1fr); }
-    .receipts { max-width: 560px; padding-top: 32px; }
   }
   @media (max-width: 700px) {
-    .hero { padding: 28px 0 16px; }
-    .hero-headline { font-size: 44px; line-height: 1; }
-    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 24px; }
-    .hero-identity img { width: 48px; height: 60px; }
+    .hero { padding: 32px 0 20px; }
+    .hero-headline { font-size: 44px; letter-spacing: -0.032em; }
+    .has-card .hero-stage { margin-top: 28px; }
+    .hero-card { padding: 4px 22px; border-radius: 22px; }
+    .hero-card li { padding: 18px 0; }
+    .hero-card strong { font-size: 34px; }
+    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 32px; }
+    .hero-identity img { width: 48px; height: 60px; border-radius: 12px; }
     .hero-identity p { font-size: 14px; }
     .hero-identity span { margin-top: 3px; }
     .hero-intro { font-size: 17px; }
-    .receipts { padding-top: 24px; }
-    .receipts li { padding: 12px 0 10px; }
-    .receipt-claim { font-size: 16px; }
   }
   @media (max-width: 370px) { .hero-headline { font-size: 38px; } }
 </style>

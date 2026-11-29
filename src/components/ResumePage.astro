@@ -175,7 +175,7 @@ const consoleHint = `
   <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} />
 
   <main id="main">
-    <Hero profile={profile} />
+    <Hero profile={profile} showHighlights={isPublicationHome} />
     {isPublicationHome ? <SelectedWork /> : <><SignalStrip signals={profile.signals} /><Work id="work" roles={experience} /></>}
     <Research id="research" research={research} featuredStudy={featuredStudy} />
     <About id="about" paragraphs={profile.about} capabilities={capabilities} education={education} compact={isPublicationHome} />
