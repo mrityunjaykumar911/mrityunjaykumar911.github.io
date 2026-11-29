@@ -43,10 +43,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
   }
 
   const microsoftRole = page.locator('.work-entry').filter({ hasText: 'Microsoft' }).first();
-  await expect(
-    microsoftRole.getByText('4.6x reduction in evaluation time', { exact: false })
-  ).toBeVisible();
-  await expect(microsoftRole).toContainText('benchmark methodology is not public');
+  await expect(microsoftRole).toContainText('parallel evaluations with configurable models and datasets');
   const contact = page.getByRole('region', { name: 'Contact' });
   await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/mrkumar20/');
   await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mrityunjaykumar911');

@@ -166,7 +166,7 @@ experience:
       - >-
         Designed extensible slide-generation and evaluation systems with
         configurable models and datasets, end-to-end telemetry, and parallel
-        execution that reduced evaluation time by **4.6x**.
+        execution.
       - >-
         Designed and operated PowerPoint cloud services across commercial and
         government environments, adding automated validation, observability,
