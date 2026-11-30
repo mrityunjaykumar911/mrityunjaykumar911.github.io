@@ -54,6 +54,19 @@
   <h2>Details matter</h2>
   <div class="card"><div class="dither"></div><svg width="0" height="0"><filter id="grain"><feTurbulence baseFrequency="0.9"/></filter></svg></div>
 
+  <div style="width: 320px; overflow-x: auto">
+    <table style="width: 900px"><thead><tr><th>Before</th><th>After</th><th>Why</th></tr></thead>
+      <tbody><tr><td>One table</td><td>Three services</td><td>Each owns its data and scales on its own.</td></tr></tbody></table>
+  </div>
+  <div class="card"><table style="width: 600px"><tbody><tr>
+    <th style="width: 70px; text-align: left">Generation throughput grows linearly with workers</th>
+    <td>Per-question tasks on a shared queue.</td></tr></tbody></table></div>
+  <figure style="width: 320px; margin: 24px 0">
+    <svg viewBox="0 0 1600 400" width="100%"><g font-size="22">
+      <text x="20" y="60">Ingestion pipeline</text><text x="520" y="60">Execution workers</text><text x="1020" y="60">Aggregation</text>
+    </g></svg>
+  </figure>
+
   <section class="fade"><p>Everything you need, in one place, arriving as you scroll.</p></section>
 </main>
 <script>
