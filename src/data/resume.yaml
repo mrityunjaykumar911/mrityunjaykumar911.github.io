@@ -321,21 +321,27 @@ research:
     - type: Teaching
       title: "Teaching Assistant: Introduction to Data Science (CSE-351)"
       meta: Stony Brook University, with Prof. Martin Radfar, 2019
-    - type: Systems project
-      title: Sharded, replicated, fault-tolerant key-value store on Raft
-      meta: CSE 535 Asynchronous Systems Lab
-    - type: Systems project
-      title: Distributed MapReduce library with worker-failure recovery
-      meta: CSE 535 Asynchronous Systems Lab
-    - type: Kernel project
-      title: Versioned stackable backup filesystem for the Linux kernel
-      meta: Stony Brook FSL. Queue-based versioning with a retention policy.
-    - type: Kernel project
-      title: AES encrypt / decrypt system call via the kernel crypto API
-      meta: Stony Brook FSL
-    - type: Project
-      title: Mood- and activity-based music recommendation
-      meta: Data Visualization Lab
+
+projects:
+  # Coursework and lab projects from the M.S. Copy restates the old Stony Brook
+  # profile (www3.cs.stonybrook.edu/~mrkumar); no claims beyond it.
+  - title: Fault-tolerant key-value store on Raft
+    summary: A sharded, replicated key-value store built on the Raft consensus protocol.
+    context: CSE 535 Asynchronous Systems Lab, Stony Brook
+  - title: Distributed MapReduce library
+    summary: A MapReduce library modeled on the original paper that recovers from worker failures.
+    context: CSE 535 Asynchronous Systems Lab, Stony Brook
+  - title: Versioned backup filesystem for the Linux kernel
+    summary: >-
+      A stackable filesystem that saves a backup on each successful write,
+      delete, and rename, with queue-based versioning and a retention policy.
+    context: FSL, Stony Brook
+  - title: File encryption system call
+    summary: A Linux system call that encrypts and decrypts files with AES through the kernel crypto API.
+    context: FSL, Stony Brook
+  - title: Mood- and activity-based music recommender
+    summary: Recommends music from the listener’s mood and current activity.
+    context: Data Visualization Lab, Stony Brook
 
 education:
   - school: Stony Brook University

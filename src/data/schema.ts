@@ -132,6 +132,13 @@ const research = z.object({
   notes: z.array(researchNote).min(1),
 });
 
+/** A graduate coursework or lab project: title, one sentence, then course or lab. */
+const project = z.object({
+  title: z.string(),
+  summary: z.string(),
+  context: z.string(),
+});
+
 export const resumeSchema = z
   .object({
     profile,
@@ -141,6 +148,7 @@ export const resumeSchema = z
     skills: z.array(skillGroup),
     experience: z.array(role).min(1),
     research,
+    projects: z.array(project).default([]),
     education: z.array(school),
   })
   .strict();
@@ -180,6 +188,7 @@ export type Role = z.infer<typeof role>;
 export type BulletGroup = z.infer<typeof bulletGroup>;
 export type ResearchNote = z.infer<typeof researchNote>;
 export type Research = z.infer<typeof research>;
+export type Project = z.infer<typeof project>;
 export type Link = z.infer<typeof link>;
 export type Capability = z.infer<typeof capability>;
 export type SkillGroup = z.infer<typeof skillGroup>;

@@ -80,6 +80,12 @@ export function renderResumeMarkdown(resume: Resume, site: URL): string {
     ] : []),
     ...resume.research.notes.map((note) => `- **${clean(note.type)}:** ${link(note.title, note.href)} - ${clean(note.meta)}`),
     ``,
+    ...(resume.projects.length ? [
+      `## Graduate Projects`,
+      ``,
+      ...resume.projects.map((project) => `- **${clean(project.title)}:** ${clean(project.summary)} (${clean(project.context)})`),
+      ``,
+    ] : []),
     `## Education`,
     ``,
     ...resume.education.flatMap((school) => [
