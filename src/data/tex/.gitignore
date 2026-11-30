@@ -6,3 +6,6 @@
 *.fdb_latexmk
 *.synctex.gz
 main.pdf
+
+# Private contact details for local CV builds.
+contact.local.tex

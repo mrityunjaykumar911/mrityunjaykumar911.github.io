@@ -88,12 +88,18 @@
 \newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
 
 %-------------------------------------------
+% The phone number stays out of the public repo and the site PDF.
+% For the CV you send directly, put \newcommand*{\phonenumber}{...}
+% in contact.local.tex next to this file (git-ignored).
+\IfFileExists{contact.local.tex}{\input{contact.local.tex}}{}
+\providecommand*{\phonenumber}{}
+
 \begin{document}
 
 %----------HEADING-----------------
 \begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
   \textbf{\href{https://www.cs.stonybrook.edu/~mrkumar}{\Large Mrityunjay Kumar}} & Email : \href{mailto:mjay.cse@gmail.com}{mjay.cse@gmail.com}\vspace{0.5mm}\\
-  \href{https://www.linkedin.com/in/mrkumar20}{linkedin.com/in/mrkumar20} \href{https://github.com/mrityunjaykumar911}{github.com/mrityunjaykumar911} & Mobile : +1-631-710-1058 \\
+  \href{https://www.linkedin.com/in/mrkumar20}{linkedin.com/in/mrkumar20} \href{https://github.com/mrityunjaykumar911}{github.com/mrityunjaykumar911} & \ifx\phonenumber\empty\else Mobile : \phonenumber\fi \\
 \end{tabular*}\\
 
 %-------SUMMARY------------
