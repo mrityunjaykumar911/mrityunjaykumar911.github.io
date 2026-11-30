@@ -1,4 +1,4 @@
-# Mrityunjay Kumar — Personal Site
+# Mrityunjay Kumar: Personal Site
 
 [![Deploy to GitHub Pages](https://github.com/mrityunjaykumar911/mrityunjaykumar911.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/mrityunjaykumar911/mrityunjaykumar911.github.io/actions/workflows/deploy.yml)
 
@@ -31,7 +31,7 @@ Astro preserves the important constraint of a fully static GitHub Pages deployme
 | Content errors discovered after publishing | Zod schema failures during build |
 | External fonts and icon scripts | Self-hosted fonts and inline SVG icons |
 | Limited SEO and social metadata | Canonical, OpenGraph, Twitter, and JSON-LD metadata |
-| No automated tests | Seven Playwright browser tests |
+| No automated tests | Playwright suite with a semantic design-slop audit |
 | Branch output deployed directly | Test-gated GitHub Actions deployment |
 
 ## Architecture
@@ -46,24 +46,53 @@ src/
 │   ├── resume.local.yaml
 │   │                    Optional git-ignored development override
 │   ├── resume.ts        Loading, validation, filtering, and overlay merge
-│   └── schema.ts        Zod content schemas
+│   ├── schema.ts        Zod content schemas
+│   └── tex/main.tex     LaTeX source of the résumé PDF
 ├── layouts/Base.astro   Metadata, fonts, and document shell
-├── lib/                 Preview, URL, and text helpers
+├── lib/                 Preview, URL, text, math, and Markdown export helpers
 ├── pages/
 │   ├── index.astro      Default route
 │   ├── latest/          Prebuilt detailed route
+│   ├── method.astro     Engineering method and case studies
+│   ├── studies/         Long-form design studies
+│   ├── research/        Research artifacts (TLA+ source, paper PDF)
+│   ├── resume.md.ts     Markdown export of the résumé
+│   ├── llms.txt.ts      Machine-readable summary for LLM crawlers
 │   └── 404.astro        GitHub Pages-compatible error page
 └── styles/global.css    Design tokens and shared styles
 
 public/                  Images, fonts, favicon, and résumé PDF
-tests/e2e/               Playwright browser tests
+tests/e2e/               Playwright browser tests (see below)
+tests/e2e/slop/          Semantic design-slop detectors and fixtures
+formal/                  TLA+ models and research scripts
+docs/                    Design specs and implementation plans
+DESIGN.md                Design system: tokens and rules
 ```
 
 The site uses no server at runtime. Astro produces static files in `dist/`, and GitHub Pages serves those files directly.
 
+## Design System
+
+[`DESIGN.md`](DESIGN.md) records the visual system: one light palette with a single blue accent, system-font typography at weights 400 and 600, one 18px card radius, one shadow (on the hero card only), a frosted sticky header, and no scroll-linked motion. It follows Apple's design language from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md), the [Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines), and the anti-slop rules of [taste-skill](https://github.com/Leonxlnx/taste-skill). [`.claude/commands/web-interface-guidelines.md`](.claude/commands/web-interface-guidelines.md) carries Vercel's review command (MIT).
+
+These rules are enforced, not just written down. [`tests/e2e/slop/detectors.ts`](tests/e2e/slop/detectors.ts) audits each rendered page for common signs of AI-generated design: arrows on internal links, dot separators, eyebrow labels, cream backgrounds, everything-in-cards, numbered section markers, hero glows, scroll fades, illegible diagram text, and more. The detectors read meaning rather than matching strings: color in OKLCH, serif glyph shape, sentences segmented with `Intl.Segmenter`, link destinations, and animations that start on scroll. A positive fixture must trip every detector and a clean fixture must trip none.
+
 ## Content Model
 
 Most content changes belong in [`src/data/resume.yaml`](src/data/resume.yaml). The build validates this file against [`src/data/schema.ts`](src/data/schema.ts); malformed URLs, missing fields, invalid dates, and unknown top-level keys fail the build.
+
+| Key | Renders as |
+| --- | --- |
+| `profile` | Hero, headline, intro, figures card (`signals`), and the pronunciation line in Background |
+| `experience` | Work history on the detailed résumé |
+| `research` | Research and writing index: papers, patent, studies, teaching |
+| `projects` | Graduate projects on the detailed résumé only |
+| `education` | Education list in Background |
+
+Two content rules are tested:
+
+- Every figure shown on the homepage must also appear in the detailed work history, so a number cannot be published without its source.
+- No phone number is published anywhere, PDFs included. Email appears only as an obfuscated link.
 
 The inline prose renderer supports a deliberately small markup subset:
 
@@ -99,35 +128,19 @@ installation is not sufficient. Install or select the recorded version with your
 Node version manager before running the commands below.
 
 Run all website commands from the repository root, not the nested deck project.
-The committed lockfile uses public npm tarball URLs so GitHub-hosted runners work
-without a Microsoft-only package feed. Microsoft proxy routing is a local
-machine environment choice, not a repository-wide CI setting.
 
 ```powershell
 node --version
-npm --version
-npm config get registry
-npm config get replace-registry-host
 Copy-Item .env.example .env
 npm ci
 npx playwright install chromium
 npm run dev
 ```
 
-On a Microsoft-proxy-enabled workstation, set both variables for the current
-PowerShell session before dependency commands:
-
-```powershell
-$env:NPM_CONFIG_REGISTRY = 'https://packagefeedproxy.microsoft.io/npm/'
-$env:NPM_CONFIG_REPLACE_REGISTRY_HOST = 'always'
-npm config get registry
-npm config get replace-registry-host
-```
-
-Do not add a repository `.npmrc` for the proxy. The proxy is intentionally
-machine-local, and GitHub Actions must use `https://registry.npmjs.org/`.
-A clean local install should still pass with `npm ci` after the two environment
-variables are set.
+The committed lockfile uses public npm URLs, and CI installs from
+`https://registry.npmjs.org/`. If your machine routes npm through a private
+proxy, set `NPM_CONFIG_REGISTRY` and `NPM_CONFIG_REPLACE_REGISTRY_HOST` in your
+shell only. Never add a repository `.npmrc`.
 
 Create `.env` only on initial setup; do not overwrite an existing local file.
 `npm ci` installs the committed dependency graph without re-resolving versions.
@@ -171,15 +184,18 @@ Run with Playwright's interactive UI:
 npm run test:e2e:ui
 ```
 
-The suite builds and serves the production site, then verifies:
+The suite builds and serves the production site, then runs these files:
 
-1. The default page remains generic and includes complete metadata.
-2. The normal URL never requests or renders the detailed résumé.
-3. The console greeting and preview link appear, including after DevTools-style resizing.
-4. `?flags=latest` loads the detailed résumé.
-5. `?preview` loads the detailed résumé.
-6. Mobile navigation works without horizontal overflow.
-7. The portrait badge remains inside the photo and clear of its caption.
+| File | Guards |
+| --- | --- |
+| `site.spec.ts` | Metadata, routes and preview flags, contact obfuscation, no em dashes, mobile layout, the study page, and claim sourcing |
+| `slop.spec.ts` | The design-slop audit on every page at 1440px and 390px, its fixtures, and figure provenance |
+| `profile-port.spec.ts` | Pronunciation line, graduate projects, and education formatting |
+| `contact-privacy.spec.ts` | No phone number in any published file, PDFs included |
+| `analytics.spec.ts` | The GA4 snippet loads and a page view is sent |
+| `visual.spec.ts` | Pixel baselines; runs on Windows only |
+
+A pre-push hook in [`.githooks/`](.githooks/pre-push) runs the whole suite, and `npm ci` enables it. If Chromium is installed somewhere other than the default, set `PLAYWRIGHT_BROWSERS_PATH` before pushing. After an intended visual change, refresh the Windows baselines with `npx playwright test --update-snapshots`.
 
 Playwright uses a visible list reporter locally. Astro build and preview output is piped to the terminal so startup progress is never silent. On failure, screenshots, traces, and an HTML report are generated; CI uploads the report as an artifact.
 
@@ -197,7 +213,7 @@ Remove-Item Env:METHOD_VQA_KEY_FILE
 
 The command first runs offline parser and one-call safety tests. Screenshots, measurements, and structured evidence are written under `test-results/vqa-artifacts`; the HTML report is written under `test-results/vqa-report`. Raw model output is not persisted. Deterministic preflight blocks horizontal overflow, substantive text below 14px, and a mobile hero longer than 1.1 viewports before any provider call. A passing generative verdict is a fallible visual-review signal, not proof of usability or design quality.
 
-To validate browser capture without a provider call, set `METHOD_VQA_CAPTURE_ONLY=1` and run Playwright directly with `playwright.vqa.config.ts`. Capture-only mode attaches all four screenshots and measurements but does not produce a VQA verdict. It still fails when deterministic preflight finds a visual defect; that failure is evidence that the gate is working, not a provider error.
+To validate browser capture without a provider call, set `METHOD_VQA_CAPTURE_ONLY=1` and run Playwright directly with `playwright.vqa.config.ts`. Capture-only mode attaches all five screenshots and measurements but does not produce a VQA verdict. It still fails when deterministic preflight finds a visual defect; that failure is evidence that the gate is working, not a provider error.
 
 ## CI and Deployment
 
@@ -219,8 +235,8 @@ A deployment cannot start unless the browser tests pass. Failed runs retain the 
 ### Build Environment Contract
 
 Both CI installation jobs use [`.node-version`](.node-version), `npm ci`, and
-the public npm registry. GitHub-hosted runners must not use the Microsoft
-employee/package-feed proxy. The test job also installs Temurin Java 21 for the
+the public npm registry. GitHub-hosted runners must not use a private package
+proxy. The test job also installs Temurin Java 21 for the
 TLA+ checks and Chromium with its Linux dependencies. A runner must be able to
 reach npmjs, the Playwright browser CDN, and the sources used by the existing
 TLA+ checks. A warm dependency cache is not a substitute for network access.
@@ -250,7 +266,7 @@ Do not publish the source workspace, `.env`, or local resume overlays.
 | `SITE_URL` | `.env`, using `.env.example` | Optional GitHub Actions repository variable `SITE_URL`; the workflow defaults to the current public URL |
 | `PUBLIC_GA_ID` | `.env`; an empty value disables the existing analytics | Optional workflow environment setting; unset uses the existing code default, explicitly empty disables analytics |
 | `DEV_ALLOWED_HOST` | Optional hostname in `.env` for a remote dev preview | Not needed for static build or Pages deployment |
-| `NPM_CONFIG_REGISTRY` | Microsoft proxy shell override; public registry otherwise | Explicitly set to `https://registry.npmjs.org/` in the workflow |
+| `NPM_CONFIG_REGISTRY` | Private proxy shell override; public registry otherwise | Explicitly set to `https://registry.npmjs.org/` in the workflow |
 | `NPM_CONFIG_REPLACE_REGISTRY_HOST` | `always` for proxy routing | Explicitly set to `npmjs` in the workflow |
 
 Vite's `PUBLIC_*` values are public, not a secret store. Credentials for optional
@@ -265,14 +281,13 @@ unlisted URLs are not access controls.
     `npm view <package> versions --json`; do not delete the lockfile or change
     registries. Choose a compatible available version only as an intentional,
     reviewed dependency update.
-- A tarball 404 containing `/_packaging/` or an internal Azure Feed hostname
-    in CI means a private feed URL leaked into the lockfile or environment.
+- A tarball 404 containing a private feed hostname in CI means a private feed URL leaked into the lockfile or environment.
     Remove that URL and restore `https://registry.npmjs.org/<package>/-/<tarball>.tgz`
     for GitHub Actions. Keep integrity hashes intact and verify with public
     `npm ci`. Local proxy installs may rewrite these public hosts at runtime.
 - A 404 at a canonical proxy URL can also mean the locked version is unavailable.
     Do not assume every tarball 404 is a routing defect.
-- The repository tracks current public npm releases. If the Microsoft proxy
+- The repository tracks current public npm releases. If a private proxy
     lacks a locked version, install locally against the public registry instead
     of pinning older versions or adding `overrides`; older pins can drop
     security fixes (for example a DOMPurify sanitizer fix) and conflict with
@@ -312,11 +327,24 @@ Update public detailed content:
 src/data/resume.latest.yaml
 ```
 
-Replace the résumé PDF while keeping its stable URL:
+Rebuild the résumé PDF from [`src/data/tex/main.tex`](src/data/tex/main.tex) and copy it over the published file, which keeps its stable URL:
 
-```text
-public/cv/MrityunjayKumar-CV.pdf
+```powershell
+cd src/data/tex
+latexmk -pdf main.tex
+Copy-Item main.pdf ..\..\..\public\cv\MrityunjayKumar-CV.pdf
 ```
+
+The published PDF never includes a phone number. `main.tex` reads the number
+from `src/data/tex/contact.local.tex`, which git ignores:
+
+```tex
+\newcommand*{\phonenumber}{+1-...}
+```
+
+With that file present, the build is the full CV to send directly. Without it,
+the build is the public CV. Remove or rename the file before building the copy
+for `public/cv/`; the pre-push suite fails if a phone number reaches the site.
 
 Before pushing:
 
