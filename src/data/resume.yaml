@@ -329,16 +329,16 @@ projects:
     summary: A sharded, replicated key-value store built on the Raft consensus protocol.
     context: CSE 535 Asynchronous Systems Lab, Stony Brook
   - title: Distributed MapReduce library
-    summary: A MapReduce library modeled on the original paper that recovers from worker failures.
+    summary: A MapReduce library, based on the original paper, that recovers from worker failures.
     context: CSE 535 Asynchronous Systems Lab, Stony Brook
   - title: Versioned backup filesystem for the Linux kernel
     summary: >-
       A stackable filesystem that saves a backup on each successful write,
       delete, and rename, with queue-based versioning and a retention policy.
-    context: FSL, Stony Brook
+    context: File Systems Lab (Prof. Erez Zadok), Stony Brook
   - title: File encryption system call
     summary: A Linux system call that encrypts and decrypts files with AES through the kernel crypto API.
-    context: FSL, Stony Brook
+    context: File Systems Lab (Prof. Erez Zadok), Stony Brook
   - title: Mood- and activity-based music recommender
     summary: Recommends music from the listener’s mood and current activity.
     context: Data Visualization Lab, Stony Brook

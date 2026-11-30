@@ -54,6 +54,12 @@ test('detailed resume lists graduate projects apart from publications', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await projects.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 
+  await expect(items.nth(1).locator('.project-summary')).toHaveText(
+    'A MapReduce library, based on the original paper, that recovers from worker failures.'
+  );
+  await expect(items.nth(2).locator('.project-context')).toHaveText('File Systems Lab (Prof. Erez Zadok), Stony Brook');
+  await expect(projects).not.toContainText(/\bFSL\b/);
+
   await page.goto('/');
   await expect(page.locator('#projects')).toHaveCount(0);
 
