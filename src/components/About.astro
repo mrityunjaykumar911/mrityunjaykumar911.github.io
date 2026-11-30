@@ -13,14 +13,13 @@ interface Props {
 }
 
 const { id, paragraphs, capabilities, education, compact = false, pronunciation } = Astro.props;
-const pronounced = pronunciation && `My name is pronounced ${pronunciation}.`;
 ---
 
 {compact ? (
   <section class="backstory" id={id} aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>Background</h2>
     <div>
-      {pronounced && <p class="pronunciation">{pronounced}</p>}
+      {pronunciation && <p class="pronunciation">My name is pronounced <span class="pronounced-name">{pronunciation}</span>.</p>}
       <p>I have worked across the stack for more than ten years. At MediaTek I wrote embedded audio and Bluetooth software for feature phones. At Talentica I built data and ML systems: a C++ delta-sync service, a financial-document search engine, and real-time ML pipelines on Storm and Kafka.</p>
       <p>A master’s at Stony Brook turned that into distributed systems research. That led to storage recovery at VMware, and now to infrastructure for AI agents at Microsoft.</p>
       <a href={withBase('/latest.html')}>Detailed résumé</a>
@@ -36,7 +35,7 @@ const pronounced = pronunciation && `My name is pronounced ${pronunciation}.`;
 
   <div class="about-grid">
     <div class="about-copy">
-      {pronounced && <p class="pronunciation">{pronounced}</p>}
+      {pronunciation && <p class="pronunciation">My name is pronounced <span class="pronounced-name">{pronunciation}</span>.</p>}
       {paragraphs.map((p) => <p set:html={inlineMarkup(p)} />)}
     </div>
 
@@ -61,8 +60,7 @@ const pronounced = pronunciation && `My name is pronounced ${pronunciation}.`;
             <p class="education-degree">{school.degree}</p>
             <p class="education-school">{school.school}</p>
             <p class="education-meta">
-              <time datetime={school.start}>{formatRange(school.start, school.end)}</time>
-              <span>, </span>{school.location}
+              <time datetime={school.start}>{formatRange(school.start, school.end)}</time>, {school.location}
             </p>
           </li>
         ))
@@ -225,5 +223,9 @@ const pronounced = pronunciation && `My name is pronounced ${pronunciation}.`;
       grid-template-columns: 1fr;
       gap: var(--s3);
     }
+  }
+
+  .pronounced-name {
+    white-space: nowrap;
   }
 </style>

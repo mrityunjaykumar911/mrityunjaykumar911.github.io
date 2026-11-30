@@ -11,6 +11,23 @@ test('pronunciation renders once, visibly, in Background', async ({ page }) => {
   await expect(page.locator('#about')).not.toContainText(/\d{2}\s*\/\s*Background/);
 });
 
+test('pronounced name stays on one line on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/', '/latest.html']) {
+    await page.goto(path);
+    const name = page.locator('#about .pronunciation .pronounced-name');
+    await expect(name, path).toHaveText('MRIT-yen-jay koo-MARR');
+    expect(await name.evaluate((el) => el.getClientRects().length), path).toBe(1);
+  }
+});
+
+test('education dates and places read without a space before the comma', async ({ page }) => {
+  await page.goto('/latest.html');
+  const text = (await page.locator('#about').innerText()).replace(/\s+/g, ' ');
+  expect(text).toContain('May 2020, Stony Brook');
+  expect(text).not.toMatch(/\s,/);
+});
+
 const projectTitles = [
   'Fault-tolerant key-value store on Raft',
   'Distributed MapReduce library',
