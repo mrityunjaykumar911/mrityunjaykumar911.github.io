@@ -1,0 +1,80 @@
+---
+import type { Project } from '../data/schema';
+
+interface Props {
+  id: string;
+  projects: Project[];
+}
+
+const { id, projects } = Astro.props;
+---
+
+{projects.length > 0 && (
+  <section class="projects-section" id={id} aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`}>Graduate projects</h2>
+    <p class="projects-intro">Coursework and lab projects from my master’s at Stony Brook.</p>
+    <ol class="project-list">
+      {projects.map((project) => (
+        <li class="project">
+          <h3>{project.title}</h3>
+          <p class="project-summary">{project.summary}</p>
+          <p class="project-context">{project.context}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  .projects-section {
+    width: var(--content);
+    margin: 0 auto;
+    padding: 48px 0 56px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .projects-section > h2 {
+    font: 600 30px/1.2 var(--display);
+    letter-spacing: -0.03em;
+  }
+
+  .projects-intro {
+    margin: 8px 0 28px;
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+
+  .project-list {
+    max-width: 680px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project {
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .project:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .project h3 {
+    margin: 0;
+    font: 600 20px/1.3 var(--display);
+    text-wrap: balance;
+  }
+
+  .project-summary {
+    margin: 6px 0 0;
+    text-wrap: pretty;
+  }
+
+  .project-context {
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+</style>

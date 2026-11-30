@@ -9,15 +9,17 @@ interface Props {
   capabilities: Capability[];
   education: Resume['education'];
   compact?: boolean;
+  pronunciation?: string;
 }
 
-const { id, paragraphs, capabilities, education, compact = false } = Astro.props;
+const { id, paragraphs, capabilities, education, compact = false, pronunciation } = Astro.props;
 ---
 
 {compact ? (
   <section class="backstory" id={id} aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>Background</h2>
     <div>
+      {pronunciation && <p class="pronunciation">My name is pronounced <span class="pronounced-name">{pronunciation}</span>.</p>}
       <p>I have worked across the stack for more than ten years. At MediaTek I wrote embedded audio and Bluetooth software for feature phones. At Talentica I built data and ML systems: a C++ delta-sync service, a financial-document search engine, and real-time ML pipelines on Storm and Kafka.</p>
       <p>A master’s at Stony Brook turned that into distributed systems research. That led to storage recovery at VMware, and now to infrastructure for AI agents at Microsoft.</p>
       <a href={withBase('/latest.html')}>Detailed résumé</a>
@@ -26,7 +28,6 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
 ) : (
 <section class="section about-section" id={id} aria-labelledby={`${id}-title`}>
   <div class="section-heading">
-    <p class="eyebrow">03 / Background</p>
     <div class="heading-body">
       <h2 id={`${id}-title`}>Across the systems stack.</h2>
     </div>
@@ -34,6 +35,7 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
 
   <div class="about-grid">
     <div class="about-copy">
+      {pronunciation && <p class="pronunciation">My name is pronounced <span class="pronounced-name">{pronunciation}</span>.</p>}
       {paragraphs.map((p) => <p set:html={inlineMarkup(p)} />)}
     </div>
 
@@ -58,8 +60,7 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
             <p class="education-degree">{school.degree}</p>
             <p class="education-school">{school.school}</p>
             <p class="education-meta">
-              <time datetime={school.start}>{formatRange(school.start, school.end)}</time>
-              <span>, </span>{school.location}
+              <time datetime={school.start}>{formatRange(school.start, school.end)}</time>, {school.location}
             </p>
           </li>
         ))
@@ -222,5 +223,9 @@ const { id, paragraphs, capabilities, education, compact = false } = Astro.props
       grid-template-columns: 1fr;
       gap: var(--s3);
     }
+  }
+
+  .pronounced-name {
+    white-space: nowrap;
   }
 </style>
