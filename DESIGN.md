@@ -1,7 +1,7 @@
 ---
 version: 1
 name: mrityunjaykumar911-site
-description: An engineering portfolio read in thirty seconds by people who build AI infrastructure. Apple-derived surfaces and type, one blue accent for links, and depth from surface change, a frosted sticky bar, and a single shadow under the one featured object. The claim is the largest thing on the page; published figures sit beside it.
+description: An engineering portfolio read in thirty seconds by people who build AI infrastructure. Apple-derived surfaces and type, one blue accent for links, and depth from surface change, an opaque sticky bar, and a single shadow under the one featured object. The claim is the largest thing on the page; published figures sit beside it.
 
 colors:
   paper: "#f5f5f7"        # page canvas (parchment)
@@ -13,7 +13,7 @@ colors:
   accent: "#0066cc"       # links and focus only; no second accent exists
   accent-focus: "#0071e3"
   accent-on-dark: "#2997ff"
-  frost: "rgba(245, 245, 247, 0.8)"
+  frost: "#f5f5f7"             # solid; the sticky bar is opaque so page text never shows through
 
 typography:
   family: "-apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif"  # SF Pro on Apple devices, Inter elsewhere
@@ -33,7 +33,7 @@ rounded:
 elevation:
   flat: "no shadow; sections, text, tiles"
   hairline: "1px solid {colors.hairline}; work tiles"
-  frosted: "{colors.frost} + backdrop-filter: saturate(180%) blur(20px); sticky bar only"
+  opaque: "{colors.frost} solid + backdrop-filter: saturate(180%) blur(20px); sticky bar only"
   object: "3px 5px 30px rgba(0, 0, 0, 0.22); the hero highlights card only"
 
 motion:
@@ -53,7 +53,8 @@ published on the résumé) rests on the page with the system's only shadow. Ever
 Depth comes from three things, in this order, and nothing else:
 
 1. **Surface change.** Parchment page, white cards. The colour change is the separation; no gradients.
-2. **The frosted sticky bar.** Content scrolls underneath it. Anchors land below it
+2. **The opaque sticky bar.** Content scrolls underneath it, but the bar is solid — no page
+   text shows through it. Anchors land below it
    (`scroll-padding-top: 96px`), so it never covers a heading or a focused element.
 3. **One shadow,** under the hero card, lit from the upper left. Tiles get a hairline, never a shadow.
 
@@ -66,7 +67,7 @@ Depth comes from three things, in this order, and nothing else:
 - Curly quotes and apostrophes in copy (`’`, `“ ”`), `…` not `...`.
 - Nothing moves because the page scrolled. The hero card settles once on load; reduced motion disables it.
 - Every figure on the page must already appear on the published résumé.
-- The e2e suite enforces these rules (`tests/e2e/site.spec.ts`): one family, sticky frosted bar,
+- The e2e suite enforces these rules (`tests/e2e/site.spec.ts`): one family, sticky opaque bar,
   one shadow, one radius, the hero claim's size and family.
 
 ## Sources

@@ -84,12 +84,24 @@ const orderedLinks = [...links].sort(
     align-items: center;
     gap: 9px;
     min-height: 44px;
+    padding-inline: 8px;
     color: var(--accent-strong);
     text-underline-offset: 4px;
   }
 
   .contact-links a:hover {
     text-decoration-thickness: 2px;
+  }
+
+  /* Narrow screens: two links per row, so no single link is stranded alone. */
+  @media (max-width: 620px) {
+    .contact-links {
+      gap: 8px;
+    }
+
+    .contact-links a {
+      flex: 1 1 calc(50% - 4px);
+    }
   }
 
   .contact-noscript {

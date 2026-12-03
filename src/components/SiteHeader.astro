@@ -75,8 +75,8 @@ const {
 </script>
 
 <style>
-  /* Frosted sticky bar: content scrolls underneath it, which is the page's main depth cue.
-     The glass is a full-bleed layer behind the bar so the bar itself stays transparent. */
+  /* Opaque sticky bar: content scrolls underneath it, which is the page's main depth cue.
+     The bar is a full-bleed solid layer so no page text shows through it while scrolling. */
   .site-header {
     position: sticky;
     top: 0;
@@ -107,7 +107,7 @@ const {
     align-items: center;
     min-height: 44px;
     color: var(--ink);
-    font: 600 18px/1.2 var(--display);
+    font: 600 20px/1.2 var(--display);
     text-decoration: none;
   }
 
@@ -163,6 +163,12 @@ const {
       padding: 8px 0 16px;
       border-bottom: 1px solid var(--line-strong);
       background: var(--paper);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .site-nav a {
+      color: var(--ink);
+      padding-inline: 20px;
     }
 
     .site-nav.is-open {

@@ -4,7 +4,7 @@
 
 :root {
   /* Surfaces. Depth comes from surface change (parchment page, white tiles), the
-     frosted sticky bar, and exactly one shadow on the one featured object. */
+     opaque sticky bar, and exactly one shadow on the one featured object. */
   --paper: #f5f5f7;
   --paper-bright: #fafafc;
   --surface: #ffffff;
@@ -19,7 +19,7 @@
 
   /* The single shadow: an object resting on a surface, lit from the upper left. */
   --shadow-object: 3px 5px 30px rgba(0, 0, 0, 0.22);
-  --frost: rgba(245, 245, 247, 0.8);
+  --frost: #f5f5f7;
 
   /* One accent, for links and focus only. */
   --accent: #0066cc;
