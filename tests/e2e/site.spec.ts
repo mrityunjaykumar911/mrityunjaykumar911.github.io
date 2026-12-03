@@ -169,12 +169,15 @@ test('homepage leads with the author and features the design proposal under Rese
   const radius = (element: Element) => getComputedStyle(element).borderTopLeftRadius;
   expect(await card.evaluate(radius)).toBe('18px');
   expect(await tile.evaluate(radius)).toBe('18px');
-  // The sticky bar floats over content on frosted glass.
+  // The sticky bar is opaque: content scrolls underneath it, but no page text shows through.
   const header = page.locator('.site-header');
   expect(await header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
   expect(
     await header.evaluate((element) => getComputedStyle(element, '::before').backdropFilter)
   ).toContain('blur');
+  expect(await header.evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe(
+    'rgb(245, 245, 247)'
+  );
 
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
@@ -207,7 +210,7 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
   expect(portrait).not.toBeNull();
   expect(hero!.width).toBeGreaterThanOrEqual(1120);
   expect(hero!.width).toBeLessThanOrEqual(1440);
-  expect(portrait!.width).toBe(72);
+  expect(portrait!.width).toBe(120);
   expect(headlineSize).toBeGreaterThanOrEqual(64);
 
   for (const [selector, minimum] of [
