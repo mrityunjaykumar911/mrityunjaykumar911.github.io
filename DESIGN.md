@@ -37,10 +37,10 @@ elevation:
   object: "3px 5px 30px rgba(0, 0, 0, 0.22); the hero highlights card only"
 
 motion:
-  load: "first landing only, CSS, ends by 600ms: headline rises out of a mask, portrait opens in a circle, details fade up, card fades in and rises 24px (cubic-bezier(0.16, 1, 0.3, 1))"
+  load: "every landing that is not a page transition, CSS, ends by 1.3s: the bar slides in, the claim rises out of per-word masks one word after another, the portrait opens in a circle, details fade up, the card lifts in and its figures follow one by one (cubic-bezier(0.16, 1, 0.3, 1))"
   navigate: "cross-document View Transitions: header and portrait are shared and morph; the new page opens in a circle from the tapped point (600ms, ease-in-out); no hero entrance on arrival"
   press: "links scale to 0.97 on :active"
-  scroll: none
+  scroll: "sections and cards rise in once (fade, 32px, slight scale) the first time any part is on screen; items that arrive together stagger by 80ms; anything scrolled past unseen is shown at once. A 2px ink bar under the sticky bar tracks reading progress (scroll-driven, CSS only). Targets are listed once in src/lib/reveal.ts"
 ---
 
 ## Overview
@@ -66,8 +66,11 @@ Depth comes from three things, in this order, and nothing else:
 - Two type weights in practice: 400 for reading, 600 for headings and figures.
 - Figures use `font-variant-numeric: tabular-nums`. Headings use `text-wrap: balance`.
 - Curly quotes and apostrophes in copy (`’`, `“ ”`), `…` not `...`.
-- Nothing moves because the page scrolled. Motion happens on first landing and on page change only;
-  reduced motion disables both (`tests/e2e/hero-motion.spec.ts`).
+- Motion happens on landing, on scroll (a one-time rise-in per section and card, plus the reading
+  bar) and on page change. Nothing loops and nothing moves once it has arrived; reduced motion
+  disables all of it (`tests/e2e/hero-motion.spec.ts`).
+- Content is never held back without a way out: without JavaScript, with reduced motion, or in
+  print, every section is simply there, and a jump past unseen content shows it at once.
 - Motion is opt-in: the static state is the default, and animations and movement transitions are
   declared inside `@media (prefers-reduced-motion: no-preference)`. No global 0.01ms override;
   color transitions stay on for everyone.
@@ -84,7 +87,7 @@ Depth comes from three things, in this order, and nothing else:
 - Interface details (focus, motion, typography, touch) are reviewed against
   [Vercel's Web Interface Guidelines](https://vercel.com/design/guidelines); run
   `/web-interface-guidelines src/components` in Claude Code (command in `.claude/commands/`).
-- Anti-template rules (one moment on load, no scroll-linked motion, quiet hover and press) come from
+- Anti-template rules (quiet hover and press) come from
   [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT). It is about 40 MB with its
   scripts, so it is not vendored here. Install it per machine:
   `npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"`.

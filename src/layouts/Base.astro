@@ -4,6 +4,7 @@ import '@fontsource-variable/inter/opsz.css';
 import '@fontsource-variable/inter/opsz-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import { withBase } from '../lib/url';
+import { REVEAL_STYLE, REVEAL_TARGETS, revealScript } from '../lib/reveal';
 
 interface Props {
   title: string;
@@ -91,6 +92,8 @@ const markdownResume = withBase('/resume.md');
         });
       })();
     </script>
+    <style is:inline set:html={REVEAL_STYLE} />
+    <script is:inline set:html={revealScript(REVEAL_TARGETS)} />
     <link rel="expect" href="#top" blocking="render" />
     {transitionAnchor && <link rel="expect" href={`#${transitionAnchor}`} blocking="render" />}
     {transitionImage && <link rel="preload" as="image" href={transitionImage} fetchpriority="high" />}

@@ -323,11 +323,14 @@ test('fast navigation never leaves content hidden', async ({ page }) => {
   }
   await page.locator('.contact-section').scrollIntoViewIfNeeded();
 
-  // Nothing fades in on scroll: every section is fully opaque the moment it arrives.
-  const translucent = await page
-    .locator('main section, main section > *')
-    .evaluateAll((elements) => elements.filter((element) => Number(getComputedStyle(element).opacity) < 1).length);
-  expect(translucent).toBe(0);
+  // Sections rise in as they arrive, but a fast jump never strands one half-shown.
+  await expect
+    .poll(() =>
+      page
+        .locator('main section, main section > *')
+        .evaluateAll((elements) => elements.filter((element) => Number(getComputedStyle(element).opacity) < 1).length)
+    )
+    .toBe(0);
 });
 
 test('published HTML protects contact details and retires the stale CV route', async ({ request }) => {

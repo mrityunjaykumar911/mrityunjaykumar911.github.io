@@ -9,11 +9,20 @@ interface Props {
 }
 
 const { profile, showHighlights = false } = Astro.props;
+// Each word sits in its own mask so the claim can rise in word by word on load.
+// The spaces stay real text, so copy, search and screen readers see one sentence.
+const headlineWords = profile.headline.replace(/\*/g, '').trim().split(/\s+/);
 ---
 
 <section id="hero" class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
   <h1 id="hero-title" class="sr-only">{profile.name}</h1>
-  <p class="hero-headline">{profile.headline.replace(/\*/g, "")}</p>
+  <p class="hero-headline">
+    {headlineWords.map((word, i) => (
+      <Fragment>
+        <span class="word" style={`--i: ${i}`}><span>{word}</span></span>{i < headlineWords.length - 1 ? ' ' : ''}
+      </Fragment>
+    ))}
+  </p>
 
   <div class="hero-bottom">
     <div class="hero-identity">
@@ -30,8 +39,8 @@ const { profile, showHighlights = false } = Astro.props;
     showHighlights && (
       <div class="hero-stage">
         <ul class="hero-card" aria-label="Highlights">
-          {profile.signals.map((signal) => (
-            <li>
+          {profile.signals.map((signal, i) => (
+            <li style={`--i: ${i}`}>
               <strong>{signal.value}</strong>
               <span>{signal.label}</span>
             </li>
@@ -91,25 +100,31 @@ const { profile, showHighlights = false } = Astro.props;
   .hero-card strong { font: 600 40px/1.1 var(--display); letter-spacing: -0.022em; color: var(--ink); font-variant-numeric: tabular-nums; }
   .hero-card span { font-size: 17px; line-height: 1.35; color: var(--ink-soft); text-wrap: pretty; }
 
-  /* The hero enters once on first landing, as one CSS sequence that ends by
-     600 ms: the headline rises out of a mask, the portrait opens in a circle,
-     details fade up, the card rises. Nothing on the page moves with scrolling.
-     The static state is the default; the entrance is opted into only when
-     motion is welcome and the page was not reached by a view transition
-     (then the transition moves the hero instead). */
+  /* Load sequence (about 1.2 s): the claim rises out of its masks word by
+     word, the portrait opens in a circle, the details fade up, and the card
+     lifts in with its figures following one by one. The static state is the
+     default; the sequence is opted into only when motion is welcome and the
+     page was not reached by a view transition (then the transition moves
+     the hero instead). */
   .hero { --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1); }
   .hero-identity img { view-transition-name: hero-portrait; }
+  /* Masks: a little room below for descenders, given back so lines do not move. */
+  .hero-headline .word { display: inline-block; overflow: clip; padding-bottom: 0.1em; margin-bottom: -0.1em; vertical-align: top; }
+  .hero-headline .word > span { display: inline-block; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-arrival='transition'])) .hero-headline { animation: headline-reveal 480ms var(--ease-entrance) backwards; }
-    :global(html:not([data-arrival='transition'])) .hero-identity img { animation: portrait-open 500ms var(--ease-entrance) 60ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-bottom > * { animation: detail-in 400ms var(--ease-entrance) 120ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 180ms; }
-    :global(html:not([data-arrival='transition'])) .hero-card { animation: card-rise 450ms var(--ease-entrance) 150ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-headline .word > span {
+      animation: word-rise 760ms var(--ease-entrance) calc(80ms + var(--i) * 45ms) both;
+    }
+    :global(html:not([data-arrival='transition'])) .hero-identity img { animation: portrait-open 720ms var(--ease-entrance) 360ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-bottom > * { animation: detail-in 620ms var(--ease-entrance) 460ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 560ms; }
+    :global(html:not([data-arrival='transition'])) .hero-card { animation: card-rise 820ms var(--ease-entrance) 260ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-card li { animation: detail-in 520ms var(--ease-entrance) calc(520ms + var(--i) * 90ms) both; }
   }
-  @keyframes headline-reveal { from { clip-path: inset(0 0 100% 0); transform: translateY(18px); } to { clip-path: inset(0 0 -0.25em 0); transform: none; } }
+  @keyframes word-rise { from { transform: translateY(110%); } to { transform: none; } }
   @keyframes portrait-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
-  @keyframes detail-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @keyframes card-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes detail-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes card-rise { from { opacity: 0; transform: translateY(48px) scale(0.97); } to { opacity: 1; transform: none; } }
 
   @media (max-width: 1100px) {
     .hero.has-card { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }
