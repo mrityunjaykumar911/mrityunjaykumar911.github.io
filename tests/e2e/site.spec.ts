@@ -323,10 +323,15 @@ test('fast navigation never leaves content hidden', async ({ page }) => {
   }
   await page.locator('.contact-section').scrollIntoViewIfNeeded();
 
-  // Nothing fades in on scroll: every section is fully opaque the moment it arrives.
+  // Nothing fades in on scroll: every section on screen is fully opaque the moment it arrives.
+  // (Content that has scrolled away above may dock or fade; it is not arriving.)
   const translucent = await page
     .locator('main section, main section > *')
-    .evaluateAll((elements) => elements.filter((element) => Number(getComputedStyle(element).opacity) < 1).length);
+    .evaluateAll((elements) => elements.filter((element) => {
+      const box = element.getBoundingClientRect();
+      const onScreen = box.bottom > 0 && box.top < innerHeight;
+      return onScreen && Number(getComputedStyle(element).opacity) < 1;
+    }).length);
   expect(translucent).toBe(0);
 });
 

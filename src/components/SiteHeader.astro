@@ -5,6 +5,10 @@ import { withBase } from '../lib/url';
 
 interface Props {
   name?: string;
+  /** Shown under the name once the hero has docked into the header. */
+  role?: string;
+  /** Show a reading-progress line along the bottom of the header (long pages). */
+  progress?: boolean;
   resumePdf?: string;
   nav?: { href: string; label: string }[];
   homeHref?: string;
@@ -12,6 +16,8 @@ interface Props {
 
 const {
   name = resume.profile.name,
+  role = resume.profile.role,
+  progress = false,
   resumePdf = withBase(resume.profile.resumePdf),
   nav = [
     { href: withBase('/#work'), label: 'Engineering' },
@@ -23,8 +29,11 @@ const {
 } = Astro.props;
 ---
 
-<header class="site-header" id="top">
-  <a class="wordmark" href={homeHref} translate="no">{name}</a>
+<header class="site-header" id="top" data-progress={progress ? '' : undefined}>
+  <div class="brand">
+    <a class="wordmark" href={homeHref} translate="no">{name}</a>
+    <span class="header-role" aria-hidden="true">{role}</span>
+  </div>
 
   <button
     class="menu-button"
@@ -103,6 +112,60 @@ const {
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
   }
+
+  .brand {
+    position: relative;
+  }
+
+  /* Hidden at the top of the page; scrolls in as the hero docks (see below). */
+  .header-role {
+    position: absolute;
+    left: 0;
+    bottom: 1px;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Reading progress on long pages: a full-bleed accent line along the bar's bottom edge. */
+  .site-header[data-progress]::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    scale: 0 1;
+  }
+
+  /* Scroll-linked: progress follows the scroll position and reverses with it. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+      .wordmark,
+      .header-role {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 240px 360px;
+      }
+      .wordmark { animation-name: wordmark-lift; }
+      .header-role { animation-name: role-in; }
+      .site-header[data-progress]::after {
+        animation-name: read-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes wordmark-lift { to { translate: 0 -7px; } }
+  @keyframes role-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes read-progress { to { scale: 1 1; } }
 
   .wordmark {
     display: inline-flex;

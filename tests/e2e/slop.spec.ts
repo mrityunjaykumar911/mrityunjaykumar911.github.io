@@ -46,11 +46,19 @@ async function scrollFades(page: Page): Promise<string[]> {
         const target = effect?.target;
         if (!(target instanceof Element) || anim.playState !== 'running') continue;
         if (effect!.getComputedTiming().iterations === Infinity) continue;
-        const moves = effect!.getKeyframes().some((k) => 'opacity' in k || 'transform' in k || 'translate' in k || 'filter' in k);
+        const frames = effect!.getKeyframes();
+        const moves = frames.some((k) => 'opacity' in k || 'transform' in k || 'translate' in k || 'filter' in k);
         const scrollLinked = !!anim.timeline && anim.timeline !== document.timeline;
-        if (!moves && !scrollLinked) continue;
+        if (scrollLinked) {
+          // Scroll-linked motion is allowed when it never hides content: the slop is
+          // content that stays invisible until it is scrolled into view.
+          const ViewTimelineCtor = (globalThis as unknown as { ViewTimeline?: new () => AnimationTimeline }).ViewTimeline;
+          const entering = !!ViewTimelineCtor && anim.timeline instanceof ViewTimelineCtor;
+          const startsHidden = 'opacity' in frames[0] && Number(frames[0].opacity) < 0.5;
+          if (!(entering && startsHidden)) continue;
+        } else if (!moves) continue;
         const cls = [...target.classList].filter((c) => !c.startsWith('astro-')).join('.');
-        found.add(`<${target.tagName.toLowerCase()}${cls ? '.' + cls : ''}> animates as it scrolls into view${scrollLinked ? ' (scroll-linked)' : ''}`);
+        found.add(`<${target.tagName.toLowerCase()}${cls ? '.' + cls : ''}> ${scrollLinked ? 'stays hidden until it scrolls into view (scroll-linked)' : 'animates as it scrolls into view'}`);
       }
     }
     scrollTo(0, 0);
@@ -66,7 +74,9 @@ test.describe('slop detectors are trustworthy', () => {
     await settle(page);
     const findings = await page.evaluate(auditPage);
     for (const rule of IN_PAGE_RULES) expect.soft(findings[rule]?.length ?? 0, `${rule} should fire`).toBeGreaterThan(0);
-    expect.soft((await scrollFades(page)).length, 'scroll-fade should fire').toBeGreaterThan(0);
+    const fades = await scrollFades(page);
+    expect.soft(fades.some((f) => f.includes('<section.fade')), 'scroll-fade should fire on a scroll-triggered fade').toBe(true);
+    expect.soft(fades.some((f) => f.includes('<section.view-fade>')), 'scroll-fade should fire on a scroll-linked fade-in').toBe(true);
 
     const copy = await page.locator('main').innerText();
     const unsupported = claimFigures(copy).filter((figure) => !normaliseFigures('7,000 containers').includes(figure));

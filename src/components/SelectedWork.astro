@@ -45,6 +45,21 @@ import { withBase } from '../lib/url';
     border: 1px solid var(--hairline);
   }
   .work-entry > :global(a.text-link) { margin-top: auto; }
+  /* Scroll-linked: each tile grows from slightly inset to full size as it
+     reaches the middle of the screen, and shrinks back if you scroll up.
+     Opacity never changes, so no content is hidden. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+      .work-entry {
+        animation-name: tile-grow;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+  @keyframes tile-grow { from { scale: 0.92; } to { scale: 1; } }
   .work-context { margin-top: 6px; color: var(--ink-soft); font-size: 15px; }
   h3 { margin-top: 0; font: 600 26px/1.15 var(--display); letter-spacing: -0.025em; max-width: 28ch; }
   .work-summary { margin: 12px 0 4px; font-size: 18px; line-height: 1.5; max-width: 58ch; }

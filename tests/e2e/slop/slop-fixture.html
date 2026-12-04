@@ -23,6 +23,9 @@
   .fade { margin-top: 1600px; padding: 40px; background: #fff; border-radius: 16px; }
   .fade.in { animation: rise 0.8s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+  /* The same slop, scroll-linked: content invisible until it scrolls into view. */
+  .view-fade { margin-top: 1200px; padding: 40px; animation-name: appear; animation-fill-mode: both; animation-timing-function: linear; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  @keyframes appear { from { opacity: 0; translate: 0 40px; } }
   a { color: #d97757; }
 </style>
 </head>
@@ -68,6 +71,7 @@
   </figure>
 
   <section class="fade"><p>Everything you need, in one place, arriving as you scroll.</p></section>
+  <section class="view-fade"><p>And more, fading in as you keep scrolling.</p></section>
 </main>
 <script>
   const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('in')));
