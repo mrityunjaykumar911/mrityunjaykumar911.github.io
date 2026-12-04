@@ -65,8 +65,14 @@ export const revealScript = (targets: string) => `(() => {
       }
     }, { threshold: 0 });
     for (const el of pending) {
+      // Read geometry only when it changes the outcome: on a normal load the observer's
+      // first callback reports what is on screen, without forcing a synchronous layout.
+      if (!arrivedByTransition) {
+        observer.observe(el);
+        continue;
+      }
       const box = el.getBoundingClientRect();
-      if (arrivedByTransition && box.top < innerHeight && box.bottom > 0) {
+      if (box.top < innerHeight && box.bottom > 0) {
         pending.delete(el);
         show(el, 0, true);
       } else {
