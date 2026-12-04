@@ -51,6 +51,38 @@ const markdownResume = withBase('/resume.md');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Page transitions (View Transitions API, CSS in global.css). Remember
+      // where a link was clicked, so the next page opens in a circle from there.
+      (() => {
+        const key = 'vt-origin';
+        addEventListener('click', (event) => {
+          if (event.detail === 0 || !event.target.closest || !event.target.closest('a[href]')) return;
+          try { sessionStorage.setItem(key, JSON.stringify([event.clientX, event.clientY])); } catch {}
+        }, { capture: true });
+        // A shared element scrolled off screen would fly in from nowhere: unshare it.
+        addEventListener('pageswap', (event) => {
+          if (!event.viewTransition) return;
+          for (const el of document.querySelectorAll('.hero-identity img')) {
+            const box = el.getBoundingClientRect();
+            if (box.bottom < 0 || box.top > innerHeight) el.style.viewTransitionName = 'none';
+          }
+        });
+        addEventListener('pagereveal', (event) => {
+          const transition = event.viewTransition;
+          if (!transition) return;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) { transition.skipTransition(); return; }
+          const root = document.documentElement;
+          root.dataset.arrival = 'transition';
+          let point = null;
+          try { point = JSON.parse(sessionStorage.getItem(key)); sessionStorage.removeItem(key); } catch {}
+          if (Array.isArray(point)) {
+            root.style.setProperty('--vt-x', `${point[0]}px`);
+            root.style.setProperty('--vt-y', `${point[1]}px`);
+          }
+        });
+      })();
+    </script>
 
     <title>{title}</title>
     <meta name="description" content={description} />

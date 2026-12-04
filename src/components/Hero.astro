@@ -63,6 +63,7 @@ const { profile, showHighlights = false } = Astro.props;
   .hero-identity { display: flex; align-items: flex-start; gap: 16px; }
   .hero-identity img {
     width: 120px; height: 150px; object-fit: cover; border-radius: 8px;
+    animation: portrait-open 500ms var(--ease-entrance) 60ms both;
   }
   /* The text takes the rest of the row, so the role never wraps early (Safari sizes a pretty-wrapped flex item tight). */
   .hero-identity p { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); letter-spacing: -0.005em; text-wrap: wrap; }
@@ -83,15 +84,33 @@ const { profile, showHighlights = false } = Astro.props;
     list-style: none; margin: 0; padding: 8px 32px;
     background: var(--surface); border-radius: var(--radius-card);
     box-shadow: var(--shadow-object);
-    animation: card-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: card-rise 450ms var(--ease-entrance) 150ms both;
   }
   .hero-card li { display: grid; gap: 6px; padding: 24px 0; }
   .hero-card li + li { border-top: 1px solid var(--hairline); }
   .hero-card strong { font: 600 40px/1.1 var(--display); letter-spacing: -0.022em; color: var(--ink); font-variant-numeric: tabular-nums; }
   .hero-card span { font-size: 17px; line-height: 1.35; color: var(--ink-soft); text-wrap: pretty; }
 
-  /* The hero enters once on load. Nothing on the page moves with scrolling. */
-  @keyframes card-rise { from { transform: translateY(24px); } to { transform: none; } }
+  /* The hero enters once on first landing, as one CSS sequence that ends by
+     600 ms: the headline rises out of a mask, the portrait opens in a circle,
+     details fade up, the card rises. Nothing on the page moves with scrolling. */
+  .hero { --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1); }
+  .hero-headline { animation: headline-reveal 480ms var(--ease-entrance) backwards; }
+  .hero-identity img { view-transition-name: hero-portrait; }
+  .hero-bottom > * { animation: detail-in 400ms var(--ease-entrance) 120ms both; }
+  .hero-bottom > * + * { animation-delay: 180ms; }
+  @keyframes headline-reveal { from { clip-path: inset(0 0 100% 0); transform: translateY(18px); } to { clip-path: inset(0 0 -0.25em 0); transform: none; } }
+  @keyframes portrait-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
+  @keyframes detail-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes card-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  /* Arriving from another page, the view transition moves the hero instead. */
+  :global(html[data-arrival='transition']) .hero-headline,
+  :global(html[data-arrival='transition']) .hero-identity img,
+  :global(html[data-arrival='transition']) .hero-bottom > *,
+  :global(html[data-arrival='transition']) .hero-card { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-headline, .hero-identity img, .hero-bottom > *, .hero-card { animation: none; }
+  }
 
   @media (max-width: 1100px) {
     .hero.has-card { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }

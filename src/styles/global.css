@@ -477,3 +477,38 @@ ol {
     margin: 14mm;
   }
 }
+
+/* Page transitions: cross-document View Transitions, opt-in on every page.
+   Elements with a view-transition-name (header, portrait) morph
+   between pages; the rest of the new page opens in a circle from the tapped
+   point (--vt-x/--vt-y, set in Base.astro). Unsupported browsers navigate
+   normally. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: circle-reveal 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes circle-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
