@@ -1,0 +1,93 @@
+// Scroll reveal: what rises in as it enters the viewport, and the script that does it.
+//
+// One list drives both halves, so the CSS that hides an element before first paint and the
+// script that later shows it can never disagree. The hero is never in the list (it has its own
+// load sequence) and neither is anything that holds other revealed items.
+
+export const REVEAL_TARGETS = [
+  // Section headings and intros
+  'main > section:not(.hero) > h2',
+  'main > section:not(.hero) > header',
+  'main > section:not(.hero) > .section-heading',
+  'main > section:not(.hero) > .projects-intro',
+  // Cards and list items, which stagger in a batch
+  '.work-entry',
+  '.featured-study',
+  '.feature-story',
+  '.research-note',
+  '.experience',
+  '.project',
+  '.signal',
+  '.capability',
+  '.education',
+  '.backstory > div > p',
+  '.about-copy > p',
+  '.contact-links > :not(noscript):not(.contact-noscript)',
+  '.case-studies > *',
+  '.related-study > *',
+  'main > .article-body > *',
+].join(', ');
+
+/** Hidden state, emitted inline in <head> so it applies before first paint. */
+export const REVEAL_STYLE = `
+:root[data-reveal] :is(${REVEAL_TARGETS}):not(.is-revealed) { opacity: 0; translate: 0 32px; scale: 0.985; }
+`;
+
+/**
+ * Runs inline in <head>. Opts the page in only when motion is welcome and the browser can
+ * observe intersections, then reveals each target once, the first time it comes into view.
+ * Targets that enter together stagger by 80 ms. Anything scrolled past without ever being
+ * seen (a jump to an anchor further down) is shown at once, so content is never left hidden.
+ */
+export const revealScript = (targets: string) => `(() => {
+  const root = document.documentElement;
+  if (!('IntersectionObserver' in window) || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  root.dataset.reveal = '';
+  const show = (el, delay, instant) => {
+    if (!instant) {
+      el.style.setProperty('--reveal-delay', delay + 'ms');
+      el.classList.add('is-revealing');
+    }
+    el.classList.add('is-revealed');
+  };
+  const start = () => {
+    const pending = new Set(document.querySelectorAll(${JSON.stringify(targets)}));
+    // Arriving through a page transition, what is already on screen is part of that
+    // transition's snapshot: show it without a second animation.
+    const arrivedByTransition = root.dataset.arrival === 'transition';
+    const observer = new IntersectionObserver((entries) => {
+      let batch = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !pending.has(entry.target)) continue;
+        pending.delete(entry.target);
+        observer.unobserve(entry.target);
+        show(entry.target, Math.min(batch++, 5) * 80, false);
+      }
+    }, { threshold: 0 });
+    for (const el of pending) {
+      const box = el.getBoundingClientRect();
+      if (arrivedByTransition && box.top < innerHeight && box.bottom > 0) {
+        pending.delete(el);
+        show(el, 0, true);
+      } else {
+        observer.observe(el);
+      }
+    }
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (queued || !pending.size) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        for (const el of pending) {
+          if (el.getBoundingClientRect().bottom > 0) continue;
+          pending.delete(el);
+          observer.unobserve(el);
+          show(el, 0, true);
+        }
+      });
+    }, { passive: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+})();`;

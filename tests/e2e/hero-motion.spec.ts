@@ -1,26 +1,36 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Two kinds of motion, both built on browser features rather than scripts:
-// 1. First landing: a CSS-only entrance that ends within 600 ms.
-// 2. Moving between pages: a cross-document view transition. Shared elements
-//    (header, portrait, headline) morph; the new page opens in a circle from
-//    the tapped point. Reduced motion skips both.
+// Three kinds of motion:
+// 1. Load: a CSS-only hero sequence that ends within 1.3 s (the claim rises in
+//    word by word, the portrait opens, details and the card follow).
+// 2. Scroll: sections and cards rise in once as they enter the viewport, and a
+//    thin bar under the sticky header tracks reading progress.
+// 3. Moving between pages: a cross-document view transition. Shared elements
+//    (header, portrait) morph; the new page opens in a circle from the tapped
+//    point. Reduced motion skips all three.
 
 const heroAnimationEnds = (page: Page) =>
   page.locator('.hero').evaluate((hero) =>
     hero.getAnimations({ subtree: true }).map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
 
-test('first landing: CSS-only entrance ends within 600 ms', async ({ page }) => {
+test('load: the claim rises in word by word and the sequence ends within 1.3 s', async ({ page }) => {
   await page.goto('/');
   const headline = page.locator('.hero-headline');
-  await expect(headline).toHaveCSS('animation-name', 'headline-reveal');
-  await expect(headline.locator('*')).toHaveCount(0);
+  const words = headline.locator('.word > span');
+  expect(await words.count()).toBeGreaterThan(3);
+  await expect(words.first()).toHaveCSS('animation-name', 'word-rise');
+  // Words enter one after another, and the sentence still reads as one line of text.
+  const delays = await words.evaluateAll((spans) => spans.map((s) => Number(s.getAnimations()[0].effect!.getTiming().delay)));
+  expect(delays).toEqual([...delays].sort((a, b) => a - b));
+  expect(delays.at(-1)!).toBeGreaterThan(delays[0]);
+  expect((await headline.innerText()).replace(/\s+/g, ' ').trim()).toMatch(/^\S+( \S+)+$/);
+  await expect(page.locator('.site-header')).toHaveCSS('animation-name', 'header-in');
   await expect(page.locator('.hero-identity img')).toHaveCSS('animation-name', 'portrait-open');
   await expect(page.locator('.hero-card')).toHaveCSS('animation-name', 'card-rise');
-  expect(Math.max(...(await heroAnimationEnds(page)))).toBeLessThanOrEqual(600);
+  expect(Math.max(...(await heroAnimationEnds(page)))).toBeLessThanOrEqual(1300);
 });
 
-test('first landing: portrait opens from a circle and the card fades in after the details', async ({ page }) => {
+test('load: portrait opens from a circle and the card fades in after the details', async ({ page }) => {
   await page.goto('/');
   const portraitStart = await page.locator('.hero-identity img').evaluate((el) =>
     String((el.getAnimations()[0].effect as KeyframeEffect).getKeyframes()[0].clipPath));
@@ -31,7 +41,7 @@ test('first landing: portrait opens from a circle and the card fades in after th
   });
   expect(card.opacity).toBe('0');
   expect(Number(card.delay)).toBeGreaterThan(0);
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(1500);
   const faded = await page.locator('.hero').evaluate((hero) =>
     [...hero.querySelectorAll('*')].filter((el) => Number(getComputedStyle(el).opacity) < 1).length);
   expect(faded).toBe(0);
@@ -146,4 +156,63 @@ test('reduced motion: no entrance and no page transition', async ({ page }) => {
   const rootAnimations = await page.evaluate(() => (window as unknown as { __rootAnimations?: string[] }).__rootAnimations ?? []);
   expect(rootAnimations).toEqual([]);
   expect(await heroAnimationEnds(page)).toEqual([]);
+});
+
+const hiddenInMain = (page: Page) =>
+  page.evaluate(() => [...document.querySelectorAll('main *')].filter((el) => getComputedStyle(el).opacity === '0').length);
+
+test('scroll: sections rise in once as they arrive, in a short stagger', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.waitForTimeout(1400);
+  const cards = page.locator('.research-note');
+  // Below the fold and not yet seen: held back.
+  await expect(cards.first()).toHaveCSS('opacity', '0');
+  await page.locator('.research-notes').scrollIntoViewIfNeeded();
+  await expect(cards.first()).toHaveClass(/is-revealed/);
+  const delays = await cards.evaluateAll((els) => els.map((el) => getComputedStyle(el).getPropertyValue('--reveal-delay').trim()));
+  expect(new Set(delays).size).toBeGreaterThan(1);
+  await expect.poll(() => cards.evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === '1'))).toBe(true);
+  // Once shown, an item stays shown when scrolled away and back.
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(cards.first()).toHaveCSS('opacity', '1');
+});
+
+test('scroll: jumping past content never leaves it hidden', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await expect.poll(() => hiddenInMain(page)).toBe(0);
+});
+
+test('scroll: a bar under the header tracks reading progress', async ({ page }) => {
+  await page.goto('/');
+  const progress = () => page.locator('.site-header').evaluate((el) => new DOMMatrix(getComputedStyle(el, '::after').transform).a);
+  expect(await progress()).toBe(0);
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2);
+  });
+  await expect.poll(progress).toBeGreaterThan(0.3);
+  await expect.poll(progress).toBeLessThan(0.7);
+});
+
+test('reduced motion: nothing is held back for scroll and there is no progress bar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-reveal');
+  await expect(page.locator('.work-entry').first()).toHaveCSS('opacity', '1');
+  expect(await page.locator('.site-header').evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+});
+
+test('without JavaScript every section is visible', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/');
+  // The CSS-only load sequence still plays; once it ends, nothing is held back.
+  await page.waitForTimeout(1500);
+  expect(await hiddenInMain(page)).toBe(0);
+  await context.close();
 });
