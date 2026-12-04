@@ -79,7 +79,7 @@ const resumePdf = withBase(profile.resumePdf);
     border-radius: 999px;
     color: var(--accent);
     text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   .button-primary {
@@ -95,7 +95,13 @@ const resumePdf = withBase(profile.resumePdf);
     background: var(--accent-tint);
   }
 
-  .button:active {
-    transform: scale(0.95);
+  @media (prefers-reduced-motion: no-preference) {
+    .button {
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .button:active {
+      transform: scale(0.95);
+    }
   }
 </style>

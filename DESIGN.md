@@ -68,6 +68,9 @@ Depth comes from three things, in this order, and nothing else:
 - Curly quotes and apostrophes in copy (`’`, `“ ”`), `…` not `...`.
 - Nothing moves because the page scrolled. Motion happens on first landing and on page change only;
   reduced motion disables both (`tests/e2e/hero-motion.spec.ts`).
+- Motion is opt-in: the static state is the default, and animations and movement transitions are
+  declared inside `@media (prefers-reduced-motion: no-preference)`. No global 0.01ms override;
+  color transitions stay on for everyone.
 - Only elements that look the same on both pages are shared in a page transition. The headline differs
   between pages, so it is not shared; a portrait scrolled off screen is unshared before leaving.
 - Every figure on the page must already appear on the published résumé.

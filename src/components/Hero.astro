@@ -11,7 +11,7 @@ interface Props {
 const { profile, showHighlights = false } = Astro.props;
 ---
 
-<section class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
+<section id="hero" class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
   <h1 id="hero-title" class="sr-only">{profile.name}</h1>
   <p class="hero-headline">{profile.headline.replace(/\*/g, "")}</p>
 
@@ -63,7 +63,6 @@ const { profile, showHighlights = false } = Astro.props;
   .hero-identity { display: flex; align-items: flex-start; gap: 16px; }
   .hero-identity img {
     width: 120px; height: 150px; object-fit: cover; border-radius: 8px;
-    animation: portrait-open 500ms var(--ease-entrance) 60ms both;
   }
   /* The text takes the rest of the row, so the role never wraps early (Safari sizes a pretty-wrapped flex item tight). */
   .hero-identity p { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); letter-spacing: -0.005em; text-wrap: wrap; }
@@ -74,17 +73,18 @@ const { profile, showHighlights = false } = Astro.props;
   .method-signal {
     display: inline-flex; gap: 6px; align-items: center; min-height: 44px; margin-top: 10px;
     font-size: 17px; color: var(--accent); text-decoration: none;
-    transition: transform 0.2s ease;
   }
   .method-signal:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .method-signal:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: no-preference) {
+    .method-signal { transition: transform 0.2s ease; }
+    .method-signal:active { transform: scale(0.97); }
+  }
 
   /* The featured object: the only element in the system that casts a shadow. */
   .hero-card {
     list-style: none; margin: 0; padding: 8px 32px;
     background: var(--surface); border-radius: var(--radius-card);
     box-shadow: var(--shadow-object);
-    animation: card-rise 450ms var(--ease-entrance) 150ms both;
   }
   .hero-card li { display: grid; gap: 6px; padding: 24px 0; }
   .hero-card li + li { border-top: 1px solid var(--hairline); }
@@ -93,24 +93,23 @@ const { profile, showHighlights = false } = Astro.props;
 
   /* The hero enters once on first landing, as one CSS sequence that ends by
      600 ms: the headline rises out of a mask, the portrait opens in a circle,
-     details fade up, the card rises. Nothing on the page moves with scrolling. */
+     details fade up, the card rises. Nothing on the page moves with scrolling.
+     The static state is the default; the entrance is opted into only when
+     motion is welcome and the page was not reached by a view transition
+     (then the transition moves the hero instead). */
   .hero { --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1); }
-  .hero-headline { animation: headline-reveal 480ms var(--ease-entrance) backwards; }
   .hero-identity img { view-transition-name: hero-portrait; }
-  .hero-bottom > * { animation: detail-in 400ms var(--ease-entrance) 120ms both; }
-  .hero-bottom > * + * { animation-delay: 180ms; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-arrival='transition'])) .hero-headline { animation: headline-reveal 480ms var(--ease-entrance) backwards; }
+    :global(html:not([data-arrival='transition'])) .hero-identity img { animation: portrait-open 500ms var(--ease-entrance) 60ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-bottom > * { animation: detail-in 400ms var(--ease-entrance) 120ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 180ms; }
+    :global(html:not([data-arrival='transition'])) .hero-card { animation: card-rise 450ms var(--ease-entrance) 150ms both; }
+  }
   @keyframes headline-reveal { from { clip-path: inset(0 0 100% 0); transform: translateY(18px); } to { clip-path: inset(0 0 -0.25em 0); transform: none; } }
   @keyframes portrait-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
   @keyframes detail-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @keyframes card-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-  /* Arriving from another page, the view transition moves the hero instead. */
-  :global(html[data-arrival='transition']) .hero-headline,
-  :global(html[data-arrival='transition']) .hero-identity img,
-  :global(html[data-arrival='transition']) .hero-bottom > *,
-  :global(html[data-arrival='transition']) .hero-card { animation: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-headline, .hero-identity img, .hero-bottom > *, .hero-card { animation: none; }
-  }
 
   @media (max-width: 1100px) {
     .hero.has-card { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }

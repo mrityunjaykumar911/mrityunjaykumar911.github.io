@@ -19,6 +19,10 @@ interface Props {
   jsonLd?: unknown;
   noindex?: boolean;
   canonicalPath?: string;
+  /** Id of the last above-the-fold element; a page transition waits until it is parsed. */
+  transitionAnchor?: string;
+  /** Image shared by a page transition (preloaded so its snapshot is never blank). */
+  transitionImage?: string;
 }
 
 const {
@@ -31,6 +35,8 @@ const {
   jsonLd,
   noindex = false,
   canonicalPath,
+  transitionAnchor,
+  transitionImage,
 } = Astro.props;
 
 // Google Analytics 4. Override or disable via PUBLIC_GA_ID in the environment
@@ -65,13 +71,15 @@ const markdownResume = withBase('/resume.md');
           if (!event.viewTransition) return;
           for (const el of document.querySelectorAll('.hero-identity img')) {
             const box = el.getBoundingClientRect();
-            if (box.bottom < 0 || box.top > innerHeight) el.style.viewTransitionName = 'none';
+            if (box.bottom >= 0 && box.top <= innerHeight) continue;
+            el.style.viewTransitionName = 'none';
+            // Restore it, so a page restored from the back/forward cache shares it again.
+            event.viewTransition.finished.finally(() => { el.style.viewTransitionName = ''; });
           }
         });
         addEventListener('pagereveal', (event) => {
           const transition = event.viewTransition;
           if (!transition) return;
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) { transition.skipTransition(); return; }
           const root = document.documentElement;
           root.dataset.arrival = 'transition';
           let point = null;
@@ -83,6 +91,9 @@ const markdownResume = withBase('/resume.md');
         });
       })();
     </script>
+    <link rel="expect" href="#top" blocking="render" />
+    {transitionAnchor && <link rel="expect" href={`#${transitionAnchor}`} blocking="render" />}
+    {transitionImage && <link rel="preload" as="image" href={transitionImage} fetchpriority="high" />}
 
     <title>{title}</title>
     <meta name="description" content={description} />

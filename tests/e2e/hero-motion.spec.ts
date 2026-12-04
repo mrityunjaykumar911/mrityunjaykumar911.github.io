@@ -112,6 +112,29 @@ test('moving between pages: a shared element scrolled off screen does not fly in
   expect(groups.some((g) => g.includes('hero-portrait'))).toBe(false);
 });
 
+test('new page waits for its above-the-fold content before the transition snapshot', async ({ page }) => {
+  for (const [path, anchors] of [['/', ['#top', '#hero']], ['/latest.html', ['#top', '#hero']], ['/method.html', ['#top']]] as const) {
+    await page.goto(path);
+    const expects = await page.locator('head link[rel="expect"][blocking="render"]').evaluateAll((links) => links.map((l) => l.getAttribute('href')));
+    expect(expects, path).toEqual(anchors);
+    for (const anchor of anchors) await expect(page.locator(anchor), path).toHaveCount(1);
+  }
+  await page.goto('/');
+  const portrait = await page.locator('.hero-identity img').getAttribute('src');
+  await expect(page.locator(`head link[rel="preload"][as="image"][href="${portrait}"]`)).toHaveCount(1);
+});
+
+test('reduced motion keeps color transitions and drops movement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/404.html');
+  const button = page.locator('.button').first();
+  const props = (await button.evaluate((el) => getComputedStyle(el).transitionProperty)).split(', ');
+  const durations = (await button.evaluate((el) => getComputedStyle(el).transitionDuration)).split(', ');
+  expect(props).toContain('background-color');
+  expect(props).not.toContain('transform');
+  expect(durations[props.indexOf('background-color')]).toBe('0.2s');
+});
+
 test('reduced motion: no entrance and no page transition', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordArrival(page);

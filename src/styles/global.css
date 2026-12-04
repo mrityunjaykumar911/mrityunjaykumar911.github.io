@@ -165,14 +165,6 @@ ol {
   html {
     scroll-behavior: auto;
   }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
 /* ===========================================================================
@@ -211,7 +203,12 @@ ol {
   color: #fff;
   text-decoration: none;
   transform: translateY(-150%);
-  transition: transform 0.15s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skip-link {
+    transition: transform 0.15s ease;
+  }
 }
 
 .skip-link:focus {
@@ -482,9 +479,11 @@ ol {
    Elements with a view-transition-name (header, portrait) morph
    between pages; the rest of the new page opens in a circle from the tapped
    point (--vt-x/--vt-y, set in Base.astro). Unsupported browsers navigate
-   normally. */
-@view-transition {
-  navigation: auto;
+   normally; with reduced motion there is no transition at all. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 ::view-transition-group(*) {
@@ -503,12 +502,4 @@ ol {
 @keyframes circle-reveal {
   from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }
   to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
 }
