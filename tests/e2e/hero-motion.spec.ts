@@ -8,7 +8,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const heroAnimationEnds = (page: Page) =>
   page.locator('.hero').evaluate((hero) =>
-    hero.getAnimations({ subtree: true }).map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
+    hero.getAnimations({ subtree: true })
+      // The entrance is time-based; scroll-linked motion (the dock) has no end time.
+      .filter((a) => a.timeline === document.timeline)
+      .map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
 
 test('first landing: CSS-only entrance ends within 600 ms', async ({ page }) => {
   await page.goto('/');

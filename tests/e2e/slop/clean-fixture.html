@@ -11,6 +11,11 @@
   h2 { margin: 48px 0 8px; font: 600 28px/1.2 system-ui, sans-serif; }
   .note { padding: 20px 24px; border: 1px solid #d2d2d7; border-radius: 18px; }
   a { color: #0066cc; }
+  /* Allowed: scroll-linked motion that never hides content. */
+  .grow { margin-top: 1200px; padding: 24px; animation-name: grow; animation-fill-mode: both; animation-timing-function: linear; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  @keyframes grow { from { scale: 0.92; } }
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: #0066cc; transform-origin: 0 50%; animation-name: progress; animation-fill-mode: both; animation-timing-function: linear; animation-timeline: scroll(root); }
+  @keyframes progress { from { scale: 0 1; } }
 </style>
 </head>
 <body>
@@ -56,6 +61,8 @@
     <h2>3. References</h2><p>Sources for the estimates and the judge-agreement analysis.</p>
   </article>
   <p><a href="/models/Recovery.tla">Model source <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 2h6l3 3v9H4z"/></svg></a></p>
+  <div class="progress" aria-hidden="true"></div>
+  <section class="grow"><p>A tile that grows to full size as it reaches the middle of the screen.</p></section>
 </main>
 </body>
 </html>

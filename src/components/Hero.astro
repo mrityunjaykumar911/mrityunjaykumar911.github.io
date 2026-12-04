@@ -13,7 +13,9 @@ const { profile, showHighlights = false } = Astro.props;
 
 <section id="hero" class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
   <h1 id="hero-title" class="sr-only">{profile.name}</h1>
-  <p class="hero-headline">{profile.headline.replace(/\*/g, "")}</p>
+  <div class="hero-dock">
+    <p class="hero-headline">{profile.headline.replace(/\*/g, "")}</p>
+  </div>
 
   <div class="hero-bottom">
     <div class="hero-identity">
@@ -50,7 +52,7 @@ const { profile, showHighlights = false } = Astro.props;
     display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 80px; align-items: center;
     grid-template-areas: 'headline stage' 'bottom stage';
   }
-  .has-card .hero-headline { grid-area: headline; align-self: end; }
+  .has-card .hero-dock { grid-area: headline; align-self: end; }
   .has-card .hero-stage { grid-area: stage; }
   .has-card .hero-bottom { grid-area: bottom; min-width: 0; align-self: start; }
 
@@ -106,6 +108,23 @@ const { profile, showHighlights = false } = Astro.props;
     :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 180ms; }
     :global(html:not([data-arrival='transition'])) .hero-card { animation: card-rise 450ms var(--ease-entrance) 150ms both; }
   }
+
+  /* Scroll-linked (progress follows the scroll position, so it reverses):
+     over the first 360px the headline shrinks, lifts and fades as the header
+     takes over the identity line. Unsupported browsers keep a still hero. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+      .hero-dock {
+        transform-origin: 0 100%;
+        animation-name: hero-dock;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0px 360px;
+      }
+    }
+  }
+  @keyframes hero-dock { to { opacity: 0; scale: 0.82; translate: 0 -56px; } }
   @keyframes headline-reveal { from { clip-path: inset(0 0 100% 0); transform: translateY(18px); } to { clip-path: inset(0 0 -0.25em 0); transform: none; } }
   @keyframes portrait-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
   @keyframes detail-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
