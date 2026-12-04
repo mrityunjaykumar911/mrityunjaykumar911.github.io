@@ -80,6 +80,10 @@ export default defineConfig({
     }),
   },
   build: {
+    // The page CSS is small (~11 KiB), so inline it rather than make the first
+    // paint wait on two extra stylesheet round trips (PageSpeed flagged both
+    // as render-blocking on mobile).
+    inlineStylesheets: 'always',
     // Emit /404.html rather than /404/index.html — GitHub Pages only serves
     // a custom 404 from the former.
     format: 'file',

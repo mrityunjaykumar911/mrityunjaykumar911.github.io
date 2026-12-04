@@ -4,6 +4,7 @@ import '@fontsource-variable/inter/opsz.css';
 import '@fontsource-variable/inter/opsz-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import { withBase } from '../lib/url';
+import { PORTRAIT_SIZES, portraitSrc, portraitSrcset } from '../lib/portrait';
 import { REVEAL_STYLE, REVEAL_TARGETS, revealScript } from '../lib/reveal';
 
 interface Props {
@@ -96,7 +97,17 @@ const markdownResume = withBase('/resume.md');
     <script is:inline set:html={revealScript(REVEAL_TARGETS)} />
     <link rel="expect" href="#top" blocking="render" />
     {transitionAnchor && <link rel="expect" href={`#${transitionAnchor}`} blocking="render" />}
-    {transitionImage && <link rel="preload" as="image" href={transitionImage} fetchpriority="high" />}
+    {/* Preload the same responsive candidate the <img> will pick, not the full-size JPG. */}
+    {transitionImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={portraitSrc(transitionImage)}
+        imagesrcset={portraitSrcset(transitionImage)}
+        imagesizes={PORTRAIT_SIZES}
+        fetchpriority="high"
+      />
+    )}
 
     <title>{title}</title>
     <meta name="description" content={description} />

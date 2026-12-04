@@ -1,6 +1,7 @@
 ---
 import { withBase } from '../lib/url';
 import type { Resume } from '../data/schema';
+import { PORTRAIT_SIZES, portraitSrc, portraitSrcset } from '../lib/portrait';
 
 interface Props {
   profile: Resume['profile'];
@@ -26,7 +27,16 @@ const headlineWords = profile.headline.replace(/\*/g, '').trim().split(/\s+/);
 
   <div class="hero-bottom">
     <div class="hero-identity">
-      <img src={profile.avatar} alt={`Portrait of ${profile.name}`} width="120" height="150" loading="eager" decoding="async" />
+      <img
+        src={portraitSrc(profile.avatar)}
+        srcset={portraitSrcset(profile.avatar)}
+        sizes={PORTRAIT_SIZES}
+        alt={`Portrait of ${profile.name}`}
+        width="120"
+        height="150"
+        loading="eager"
+        decoding="async"
+      />
       <p>{profile.role}<br /><strong>{profile.company}</strong><span>{profile.location}</span></p>
     </div>
     <div class="hero-copy">

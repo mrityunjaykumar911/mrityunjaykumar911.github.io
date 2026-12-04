@@ -2,6 +2,20 @@
   System: see DESIGN.md. Apple-derived surfaces, one accent, one object shadow.
    ========================================================================= */
 
+/* Metric-matched stand-in for Inter while the web font loads. Without it,
+   non-Apple browsers paint in system-ui (often a much wider face), then
+   reflow when Inter arrives: PageSpeed measured CLS 0.19 on desktop.
+   Overrides were computed from inter-latin-opsz-normal.woff2 against
+   Liberation Sans (metric-compatible with Arial). */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo');
+  size-adjust: 104.68%;
+  ascent-override: 92.54%;
+  descent-override: 23.04%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Surfaces. Depth comes from surface change (parchment page, white tiles), the
      opaque sticky bar, and exactly one shadow on the one featured object. */
@@ -40,8 +54,8 @@
   --fog: var(--panel);
 
   /* SF Pro on Apple devices; Inter (with optical sizes) everywhere else. */
-  --display: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
-  --sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --serif: var(--display);
 
