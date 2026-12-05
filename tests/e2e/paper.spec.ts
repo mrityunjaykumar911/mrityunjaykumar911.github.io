@@ -17,7 +17,7 @@ test('the method page is divided into dated parts, newest first', async ({ page 
     await expect(page.locator(`nav.method-contents a[href="#${id}"]`)).toHaveCount(1);
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
-  await expect(page.locator('#latest time')).toHaveText('December 2026');
+  for (const id of ['#latest', '#architecture', '#notes']) await expect(page.locator(`${id} time`)).toHaveText('December 2026');
   for (const id of ['#study-a', '#study-b', '#study-c']) {
     await expect(page.locator(`${id} .study-status time`).first()).toHaveText('September 2026');
   }
