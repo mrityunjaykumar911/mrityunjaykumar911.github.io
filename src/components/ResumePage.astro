@@ -22,6 +22,8 @@ interface Props {
   redirectFlaggedRequests?: boolean;
   canonicalPath?: string;
   indexable?: boolean;
+  /** Ship the preview banner hidden; the `?preview` loader un-hides it. */
+  hideBanner?: boolean;
 }
 
 const {
@@ -29,6 +31,7 @@ const {
   redirectFlaggedRequests = false,
   canonicalPath,
   indexable = !preview.active,
+  hideBanner = false,
 } = Astro.props;
 const resolved = resolveResume(preview);
 const profile = {
@@ -107,6 +110,7 @@ const flaggedResumeLoader = `
         parsed.head.appendChild(robots);
       }
       robots.setAttribute('content', 'noindex, follow');
+      parsed.querySelector('.preview-banner')?.removeAttribute('hidden');
       document.open();
       document.write('<!doctype html>' + parsed.documentElement.outerHTML);
       document.close();
@@ -173,7 +177,7 @@ const consoleHint = `
     )
   }
 
-  {preview.active && <PreviewBanner flags={[...preview.flags]} />}
+  {preview.active && <PreviewBanner flags={[...preview.flags]} hidden={hideBanner} />}
 
   <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} />
 
@@ -198,21 +202,34 @@ const consoleHint = `
     .map((id) => document.getElementById(id))
     .filter((element): element is HTMLElement => element !== null);
   if (targets.length) {
-    const seen = new Set<string>();
-    const spyObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) seen.add(entry.target.id);
-          else seen.delete(entry.target.id);
-        }
-        const active = targets.find((target) => seen.has(target.id))?.id;
-        spy.forEach((link, id) => {
-          if (id === active) link.setAttribute('aria-current', 'true');
-          else link.removeAttribute('aria-current');
-        });
-      },
-      { rootMargin: '-20% 0px -70% 0px' }
-    );
-    targets.forEach((target) => spyObserver.observe(target));
+    // The section that has crossed a line a quarter of the way below the bar is current.
+    // At the very bottom the last sections can never reach that line, so there the
+    // clicked section wins if it is on screen, otherwise the last one (Contact).
+    const header = document.querySelector('.site-header');
+    const pick = () => {
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+        const clicked = targets.find((target) => `#${target.id}` === location.hash);
+        if (clicked && clicked.getBoundingClientRect().top < innerHeight) return clicked.id;
+        return targets[targets.length - 1].id;
+      }
+      const line = (header?.getBoundingClientRect().bottom ?? 0) + innerHeight * 0.25;
+      return targets.filter((target) => target.getBoundingClientRect().top <= line).pop()?.id;
+    };
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const active = pick();
+      spy.forEach((link, id) => {
+        if (id === active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    addEventListener('hashchange', schedule);
+    update();
   }
 </script>

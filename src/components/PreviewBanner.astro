@@ -1,13 +1,14 @@
 ---
 interface Props {
   flags: string[];
+  hidden?: boolean;
 }
 
-const { flags } = Astro.props;
+const { flags, hidden = false } = Astro.props;
 const label = flags.includes('*') ? 'all hidden content' : flags.join(', ');
 ---
 
-<div class="preview-banner" role="status">
+<div class="preview-banner" role="status" hidden={hidden}>
   <strong>Preview</strong>: showing {label}, not the published view
 </div>
 
