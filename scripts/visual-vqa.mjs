@@ -53,27 +53,22 @@ export function parseVisualVqa(textResponse) {
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+// Deterministic gate. Keys are "<view> <path>"; values come from tests/vqa/measure.ts.
+// Rules are layout-agnostic so a redesign cannot silently disable them (the previous rules
+// read hero class names that a redesign removed, and the check crashed instead of failing).
 export function deterministicVisualIssues(measurements) {
   const issues = [];
   for (const [view, record] of Object.entries(measurements ?? {})) {
     if (!record || typeof record !== 'object') throw new Error('invalid_visual_measurements');
     if (record.horizontalOverflow > 1) issues.push({ severity: 'critical', view, evidence: `${record.horizontalOverflow}px horizontal overflow` });
     if (record.substantiveTextBelow14Px > 0) issues.push({ severity: 'major', view,
-      evidence: `${record.substantiveTextBelow14Px} substantive text elements render below 14px` });
-    if (view === 'ultrawide' && record.hero?.contentShare < 0.7) issues.push({ severity: 'major', view,
-      evidence: `hero content uses only ${record.hero.contentShare} of the viewport width` });
-    if (view === 'ultrawide' && record.hero?.columnGapShare > 0.16) issues.push({ severity: 'major', view,
-      evidence: `empty space between hero columns consumes ${record.hero.columnGapShare} of the viewport width` });
-    if (view === 'ultrawide' && record.hero?.titlePx > 96) issues.push({ severity: 'major', view,
-      evidence: `${record.hero.titlePx}px hero title overwhelms the supporting hierarchy` });
-    if (view === 'ultrawide' && record.hero?.ledePx < 20) issues.push({ severity: 'major', view,
-      evidence: `${record.hero.ledePx}px hero lede is undersized for the canvas` });
-    if (view === 'ultrawide' && record.hero?.systemCopyPx < 16) issues.push({ severity: 'major', view,
-      evidence: `${record.hero.systemCopyPx}px technical descriptions are undersized for the canvas` });
-    if (view === 'ultrawide' && record.headerBorderBottomPx > 0) issues.push({ severity: 'minor', view,
-      evidence: `${record.headerBorderBottomPx}px decorative rule spans the top header` });
-    if (view === 'mobile' && record.hero?.viewportShare > 1.1) issues.push({ severity: 'major', view,
-      evidence: `hero occupies ${record.hero.viewportShare} mobile viewports before the next section` });
+      evidence: `${record.substantiveTextBelow14Px} substantive text elements render below 14px` +
+        (record.smallTextSamples?.length ? `: ${record.smallTextSamples.join('; ')}` : '') });
+    if (record.titlePx == null) issues.push({ severity: 'major', view, evidence: 'page has no <h1> in <main>' });
+    else if (record.titlePx < 28 || record.titlePx > 96) issues.push({ severity: 'major', view,
+      evidence: `${record.titlePx}px page title is outside the 28-96px range` });
+    if (record.ledePx != null && record.ledePx < 16) issues.push({ severity: 'major', view,
+      evidence: `${record.ledePx}px lede is below 16px` });
   }
   return issues;
 }

@@ -183,11 +183,13 @@ The suite builds and serves the production site, then verifies:
 
 Playwright uses a visible list reporter locally. Astro build and preview output is piped to the terminal so startup progress is never silent. On failure, screenshots, traces, and an HTML report are generated; CI uploads the report as an artifact.
 
-### Opt-in generative visual-quality test
+### Visual QA gate
 
-The method page has a separate multimodal VQA gate. It captures five actual Chromium views (`3440x1440`, `1920x768`, `1440x900`, `390x844`, and the studies section), records layout measurements, and submits them in one no-retry xAI request. The response must satisfy a strict JSON schema, review every view, score every criterion at least 4/5, and report no critical or major issue.
+`npm run test:method:vqa` has two layers.
 
-This test is intentionally excluded from normal CI because it makes a potentially billable provider call. Supply the credential through an external file; the path and credential are not persisted in the report.
+**Deterministic preflight (gated in CI).** `tests/vqa/preflight.spec.ts` measures every page at four viewports (`3440x1440`, `1920x768`, `1440x900`, `390x844`), 24 checks in all, with no model call. It fails on horizontal overflow, substantive text below 14px (labels, captions, code and chrome are exempt; see `tests/vqa/measure.ts`), a missing `<h1>` or one outside 28-96px, and a lede below 16px. The rules are layout-agnostic: the previous version read class names from a method-page layout that a redesign removed, so it crashed instead of checking anything.
+
+**Generative judge (opt-in).** `tests/vqa/method.spec.ts` captures the method page in five views (the four above plus the studies section) and submits them in one no-retry xAI request. The response must satisfy a strict JSON schema, review every view, score every criterion at least 4/5, and report no critical or major issue. It runs only when `METHOD_VQA_KEY_FILE` is set; otherwise it is reported as skipped. In CI it runs when the `METHOD_VQA_KEY` repository secret exists. A model verdict can differ between runs on the same screenshots, so treat it as a fallible review signal, not proof of design quality.
 
 ```powershell
 $env:METHOD_VQA_KEY_FILE='C:\path\to\xai-key.txt'
@@ -195,9 +197,7 @@ npm run test:method:vqa
 Remove-Item Env:METHOD_VQA_KEY_FILE
 ```
 
-The command first runs offline parser and one-call safety tests. Screenshots, measurements, and structured evidence are written under `test-results/vqa-artifacts`; the HTML report is written under `test-results/vqa-report`. Raw model output is not persisted. Deterministic preflight blocks horizontal overflow, substantive text below 14px, and a mobile hero longer than 1.1 viewports before any provider call. A passing generative verdict is a fallible visual-review signal, not proof of usability or design quality.
-
-To validate browser capture without a provider call, set `METHOD_VQA_CAPTURE_ONLY=1` and run Playwright directly with `playwright.vqa.config.ts`. Capture-only mode attaches all four screenshots and measurements but does not produce a VQA verdict. It still fails when deterministic preflight finds a visual defect; that failure is evidence that the gate is working, not a provider error.
+The command first runs offline parser and one-call safety tests. Screenshots, measurements, and structured evidence are written under `test-results/vqa-artifacts`; the HTML report is written under `test-results/vqa-report`. Raw model output is not persisted.
 
 ## CI and Deployment
 
@@ -208,10 +208,11 @@ flowchart LR
     A[Push or pull request] --> B[npm ci]
     B --> C[Install Chromium]
     C --> D[Playwright tests]
-    D -->|push to master| E[Astro static build]
+    D --> V[Visual QA gate]
+    V -->|push to master| E[Astro static build]
     E --> F[Upload Pages artifact]
     F --> G[Deploy to GitHub Pages]
-    D -->|pull request| H[Stop after validation]
+    V -->|pull request| H[Stop after validation]
 ```
 
 A deployment cannot start unless the browser tests pass. Failed runs retain the Playwright HTML report for seven days.

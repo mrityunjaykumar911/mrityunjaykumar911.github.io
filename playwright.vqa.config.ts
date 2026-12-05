@@ -15,7 +15,9 @@ export default defineConfig({
     screenshot: 'on',
   },
   webServer: {
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173',
+    // --ignore-lock keeps astro preview in the foreground (see playwright.config.ts); without it
+    // Astro 7 backgrounds the server under an agent and Playwright sees the command exit.
+    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --ignore-lock',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
     timeout: 180_000,

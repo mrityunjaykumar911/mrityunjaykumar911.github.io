@@ -42,23 +42,18 @@ test('fixture VQA client is invoked exactly once and raw output is never persist
   await assert.rejects(evaluateVisualVqa({ images, measurements: {}, outputDir, client }), /EEXIST/);
 });
 
-test('deterministic preflight blocks tiny substantive text, overflow, and an overlong mobile hero', () => {
-  assert.deepEqual(deterministicVisualIssues({ ultrawide: { horizontalOverflow: 0, substantiveTextBelow14Px: 0,
-    headerBorderBottomPx: 0, hero: { viewportShare: 0.8, contentShare: 0.75, columnGapShare: 0.12,
-      titlePx: 88, ledePx: 21, systemCopyPx: 17 } } }), []);
-  assert.deepEqual(deterministicVisualIssues({ ultrawide: { horizontalOverflow: 0, substantiveTextBelow14Px: 0,
-    headerBorderBottomPx: 1, hero: { viewportShare: 0.8, contentShare: 0.6, columnGapShare: 0.2,
-      titlePx: 108, ledePx: 17, systemCopyPx: 13 } } }), [
-    { severity: 'major', view: 'ultrawide', evidence: 'hero content uses only 0.6 of the viewport width' },
-    { severity: 'major', view: 'ultrawide', evidence: 'empty space between hero columns consumes 0.2 of the viewport width' },
-    { severity: 'major', view: 'ultrawide', evidence: '108px hero title overwhelms the supporting hierarchy' },
-    { severity: 'major', view: 'ultrawide', evidence: '17px hero lede is undersized for the canvas' },
-    { severity: 'major', view: 'ultrawide', evidence: '13px technical descriptions are undersized for the canvas' },
-    { severity: 'minor', view: 'ultrawide', evidence: '1px decorative rule spans the top header' },
+test('deterministic preflight blocks overflow, tiny text, a missing or extreme title, and a small lede', () => {
+  const ok = { horizontalOverflow: 0, substantiveTextBelow14Px: 0, smallTextSamples: [], titlePx: 52, ledePx: 16 };
+  assert.deepEqual(deterministicVisualIssues({ 'desktop /': ok, 'mobile /method.html': { ...ok, ledePx: null } }), []);
+  assert.deepEqual(deterministicVisualIssues({ 'mobile /x.html': { horizontalOverflow: 3, substantiveTextBelow14Px: 1,
+    smallTextSamples: ['p 12px "tiny body copy"'], titlePx: 108, ledePx: 13 } }), [
+    { severity: 'critical', view: 'mobile /x.html', evidence: '3px horizontal overflow' },
+    { severity: 'major', view: 'mobile /x.html', evidence: '1 substantive text elements render below 14px: p 12px "tiny body copy"' },
+    { severity: 'major', view: 'mobile /x.html', evidence: '108px page title is outside the 28-96px range' },
+    { severity: 'major', view: 'mobile /x.html', evidence: '13px lede is below 16px' },
   ]);
-  assert.deepEqual(deterministicVisualIssues({ mobile: { horizontalOverflow: 3, substantiveTextBelow14Px: 2, hero: { viewportShare: 1.4 } } }), [
-    { severity: 'critical', view: 'mobile', evidence: '3px horizontal overflow' },
-    { severity: 'major', view: 'mobile', evidence: '2 substantive text elements render below 14px' },
-    { severity: 'major', view: 'mobile', evidence: 'hero occupies 1.4 mobile viewports before the next section' },
+  assert.deepEqual(deterministicVisualIssues({ 'desktop /y.html': { ...ok, titlePx: null } }), [
+    { severity: 'major', view: 'desktop /y.html', evidence: 'page has no <h1> in <main>' },
   ]);
+  assert.throws(() => deterministicVisualIssues({ 'desktop /': null }), /invalid_visual_measurements/);
 });
