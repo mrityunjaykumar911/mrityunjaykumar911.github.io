@@ -65,6 +65,17 @@ def encodings_of(value, kinds):
     return out
 
 
+def detect(src, text, low, detectors, secrets):
+    """True when PII source `src` is present in `text` in any listed encoding."""
+    det = detectors.get(src, {"kind": "literal", "encodings": ["literal"]})
+    if src in secrets:
+        return any(form.lower() in low
+                   for form in encodings_of(secrets[src], det["encodings"]).values())
+    if det["kind"] == "phone":
+        return bool(PHONE_RE.search(text))
+    return False
+
+
 def extract_text(path):
     ext = os.path.splitext(path)[1].lower()
     if ext in TEXT_EXT:
@@ -118,7 +129,7 @@ def main():
 
     by_path = {os.path.normpath(v["path"]): k for k, v in sinks.items()}
     findings = {"c1_unenumerated": [], "c2_pii": [], "c3_dishonest_declass": [],
-                "unreadable": []}
+                "c4_undeclared": [], "missing": [], "unreadable": []}
 
     # ---------------- C1: sink enumeration ----------------
     on_disk = []
@@ -137,6 +148,8 @@ def main():
     for name, meta in sinks.items():
         path = os.path.join(a.repo, meta["path"])
         if not os.path.exists(path):
+            # A declared sink that is not built is a stale policy, not a pass.
+            findings["missing"].append({"sink": name, "path": meta["path"]})
             continue
         text = extract_text(path)
         if text is None:
@@ -147,6 +160,14 @@ def main():
         low = text.lower()
         allows_pii = overrides.get(name, {}).get("allows_pii", meta["allows_pii"])
         dec = set(declassed.get(name, []))
+
+        # C4: PII the sink does NOT declare. Checking only declared flows would
+        # miss a phone number that starts appearing on a page that never listed it.
+        for src, srcmeta in sources.items():
+            if not srcmeta["pii"] or src in meta["flows"]:
+                continue
+            if detect(src, text, low, detectors, secrets):
+                findings["c4_undeclared"].append({"sink": name, "path": meta["path"], "source": src})
 
         for src in meta["flows"]:
             if not sources[src]["pii"]:
@@ -194,8 +215,19 @@ def main():
         print(f"    DISHONEST  {f['path']}  claims {f['source']} declassified, "
               f"still present as {', '.join(f['encodings'])}")
 
+    print("\n--- C4  PII present at a sink that does not declare that flow ---")
+    if not findings["c4_undeclared"]:
+        print("    none")
+    for f in findings["c4_undeclared"]:
+        print(f"    UNDECLARED  {f['path']}  carries {f['source']}")
+
+    if findings["missing"]:
+        print("\n--- declared sinks that were not built (stale policy) ---")
+        for f in findings["missing"]:
+            print(f"    MISSING  {f['path']}  ({f['sink']})")
+
     if findings["unreadable"]:
-        print("\n--- sinks that could not be read (cannot be certified) ---")
+        print("\n--- sinks that could not be read (cannot be certified, so this FAILS) ---")
         for f in findings["unreadable"]:
             print(f"    {f['sink']}: {f['why']}")
 
@@ -203,8 +235,10 @@ def main():
     print("\n--- declared sinks outside the audited set ---")
     print("    " + (", ".join(unaudited_published) if unaudited_published else "none"))
 
+    # Unreadable and missing sinks fail: a sink that was not examined is not certified.
     bad = (findings["c1_unenumerated"] or findings["c2_pii"]
-           or findings["c3_dishonest_declass"] or unaudited_published)
+           or findings["c3_dishonest_declass"] or findings["c4_undeclared"]
+           or findings["missing"] or findings["unreadable"] or unaudited_published)
     print(f"\nRESULT: {'FAIL' if bad else 'PASS'}")
     if a.json_out:
         json.dump({"variant": a.variant, "findings": findings,

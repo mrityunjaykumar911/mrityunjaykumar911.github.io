@@ -137,8 +137,14 @@ def build_mutants(P):
 
     # M1: forget one sink. Finding F2 as a mutant.
     P["audited"]["mutunaudited"] = [k for k in P["audited"]["fixed"] if k != "cv_pdf"]
-    # M2: stop declassifying the email, i.e. believe the reversal hid it. Finding F1.
+    # M2: the email reaches pages that forbid PII, i.e. believe the reversal hid it.
+    # Finding F1. The owner's Dec 4 2026 decision lives in overrides (an encoding is
+    # not a declassifier), so the mutant drops those permissions AND any email
+    # declassification; mutating only `declassified` became a no-op, which the
+    # surviving mutant exposed.
     P["declassified"]["mutpiiblind"] = {}
+    for sink in ("index_html", "latest_html"):
+        P["overrides"]["mutpiiblind"].pop(sink, None)
     # M3: delete the `import.meta.env.DEV &&` guard in resume.ts, so a prod build
     # keeps the local overlay. This is the mutation that makes ProdCarriesNoLocal
     # falsifiable at all; with the strip hard-coded it was a tautology.

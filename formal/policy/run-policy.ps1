@@ -46,7 +46,7 @@ try {
     Write-Host ("-" * 62)
     foreach ($v in $expect.Keys) {
         $mod = "Policy" + $v.Substring(0,1).ToUpper() + $v.Substring(1)
-        $out = & $java "-Xmx$Heap" -cp $jar tlc2.TLC -deadlock -config "policy$v-safe.cfg" $mod 2>&1 | Out-String
+        $out = & $java "-Xmx$Heap" -cp $jar tlc2.TLC -config "policy$v-safe.cfg" $mod 2>&1 | Out-String
         $actual = if ($out -match "Model checking completed") { "PASS" } else { "VIOLATION" }
         $ok = ($actual -eq $expect[$v])
         if (-not $ok) { $failed++ }
