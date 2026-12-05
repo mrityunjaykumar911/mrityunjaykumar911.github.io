@@ -146,16 +146,16 @@ const markdownResume = withBase('/resume.md');
       )
     }
 
-    {/* Google Analytics (gtag.js). The queue is set up at once, so the page_view
-        keeps its real start time, but the ~177 KiB loader is fetched only after
-        `load` plus idle time (capped at 2 s). Parsed early, its two long tasks
-        landed inside the Total Blocking Time window: PageSpeed mobile TBT 230 ms. */}
+    {/* Google Analytics (gtag.js). */}
     {
       gaId && (
-        <script
-          is:inline
-          set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');(function(){var go=function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${gaId}';document.head.appendChild(s);};var idle=function(){'requestIdleCallback' in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,1);};document.readyState==='complete'?idle():addEventListener('load',idle,{once:true});})();`}
-        />
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+          <script
+            is:inline
+            set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+          />
+        </>
       )
     }
   </head>

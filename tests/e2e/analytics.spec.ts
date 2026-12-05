@@ -16,11 +16,10 @@ test('gtag.js snippet is present and initialised on every page', async ({ page }
     // /does-not-exist should serve the 404 page (status 404) but still have GA.
     expect(response, `no response for ${path}`).not.toBeNull();
 
-    // The loader is injected after `load` + idle, so wait for it to appear.
-    await expect(
-      page.locator(`script[src*="googletagmanager.com/gtag/js"]`),
-      `loader missing on ${path}`
-    ).toHaveAttribute('src', new RegExp(`id=${MEASUREMENT_ID}`), { timeout: 10_000 });
+    const loaderSrc = await page
+      .locator(`script[src*="googletagmanager.com/gtag/js"]`)
+      .getAttribute('src');
+    expect(loaderSrc, `loader missing on ${path}`).toContain(`id=${MEASUREMENT_ID}`);
 
     const dataLayer = await page.evaluate(() =>
       (window as unknown as { dataLayer?: unknown[] }).dataLayer?.map((entry) =>
@@ -38,18 +37,6 @@ test('gtag.js snippet is present and initialised on every page', async ({ page }
       'function'
     );
   }
-});
-
-test('gtag.js is not fetched before the page has loaded', async ({ page }) => {
-  let loadAt = 0;
-  let loaderAt = 0;
-  page.on('load', () => { loadAt ||= Date.now(); });
-  page.on('request', (r) => {
-    if (r.url().includes('googletagmanager.com/gtag/js')) loaderAt ||= Date.now();
-  });
-  await page.goto('/');
-  await expect.poll(() => loaderAt, { timeout: 10_000, message: 'loader never requested' }).toBeGreaterThan(0);
-  expect(loaderAt, 'gtag.js was requested before the load event').toBeGreaterThanOrEqual(loadAt);
 });
 
 test('a page_view measurement hit is actually sent to Google', async ({ page }) => {
