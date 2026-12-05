@@ -57,7 +57,7 @@ export default defineConfig({
         !page.endsWith('.txt'),
       serialize: (item) => ({
         ...item,
-        url: ['/latest', '/method', '/studies/eval-pipeline', '/notes/ten-prs'].some((route) => item.url.endsWith(route))
+        url: ['/latest', '/method', '/studies/eval-pipeline', '/studies/run-broke-not-model', '/notes/ten-prs'].some((route) => item.url.endsWith(route))
           ? `${item.url}.html`
           : item.url,
       }),

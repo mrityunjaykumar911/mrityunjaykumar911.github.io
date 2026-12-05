@@ -16,6 +16,20 @@ Run `node paper/review-evidence.mjs` from the repository root to reproduce the o
 
 The canonical PDF remains [verifiable-web-artifacts.pdf](verifiable-web-artifacts.pdf), compiled from [verifiable-web-artifacts.tex](verifiable-web-artifacts.tex). Astro prerenders it through the existing research route; do not maintain another copy in the public asset tree. Rebuild the site after rebuilding the paper to refresh the static output.
 
+## Build "The Run Broke, Not the Model"
+
+[run-broke-not-model.tex](run-broke-not-model.tex) is the single source for both the PDF and the web page. One command rebuilds both:
+
+```bash
+node paper/build-run-broke.mjs
+```
+
+The paper uses the official ICML 2026 author kit (`icml2026.sty`, `icml2026.bst` and `fancyhdr.sty` in [icml2026/](icml2026/)) with the `preprint` option, because the ICML 2027 kit is not yet published; swap in the 2027 files when they are. References live in [run-broke-not-model.bib](run-broke-not-model.bib).
+
+The build needs `pdflatex`, `bibtex`, `pandoc` and `rsvg-convert`. It converts the figure ([figures/run-verdict-pipeline.svg](figures/run-verdict-pipeline.svg)) to PDF for LaTeX, compiles [run-broke-not-model.pdf](run-broke-not-model.pdf) with BibTeX, and writes the HTML body to `src/data/papers/run-broke-not-model.html` with numbered sections, numbered table and figure captions, and column labels for the phone layout. Both outputs are committed, so the site build needs none of these tools. Never edit the generated HTML. Citations use natbib `\citep`; pandoc renders them with citeproc from the same `.bib`. The LaTeX avoids `\ref` because pandoc cannot number it, so section, table and figure numbers are written out. The HTML build drops the ICML title block and preamble, which pandoc cannot read.
+
+The page is `/studies/run-broke-not-model.html` and the PDF is served at `/research/run-broke-not-model.pdf`.
+
 ## Build the visual-TDD paper
 
 ```powershell
