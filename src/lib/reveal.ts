@@ -22,7 +22,7 @@ export const REVEAL_TARGETS = [
   '.education',
   '.backstory > div > p',
   '.about-copy > p',
-  '.contact-links > :not(noscript):not(.contact-noscript)',
+  // Not the contact links: they are actions, so they are visible and clickable at once.
   '.case-studies > *',
   '.related-study > *',
   'main > .article-body > *',

@@ -204,11 +204,13 @@ const consoleHint = `
   if (targets.length) {
     // The section that has crossed a line a quarter of the way below the bar is current.
     // At the very bottom the last sections can never reach that line, so there the
-    // clicked section wins if it is on screen, otherwise the last one (Contact).
+    // clicked section wins if it is on screen, otherwise the last one (Contact). A click
+    // counts only until the reader scrolls by hand; the URL hash outlives it, so it is not used.
     const header = document.querySelector('.site-header');
+    let clickedId: string | null = location.hash.slice(1) || null;
     const pick = () => {
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
-        const clicked = targets.find((target) => `#${target.id}` === location.hash);
+        const clicked = targets.find((target) => target.id === clickedId);
         if (clicked && clicked.getBoundingClientRect().top < innerHeight) return clicked.id;
         return targets[targets.length - 1].id;
       }
@@ -229,6 +231,9 @@ const consoleHint = `
     };
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
+    spy.forEach((link, id) => link.addEventListener('click', () => { clickedId = id; schedule(); }));
+    const release = () => { if (clickedId !== null) { clickedId = null; schedule(); } };
+    for (const type of ['wheel', 'touchstart', 'keydown']) addEventListener(type, release, { passive: true });
     addEventListener('hashchange', schedule);
     update();
   }
