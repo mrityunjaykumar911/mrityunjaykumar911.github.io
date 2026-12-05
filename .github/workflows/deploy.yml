@@ -62,17 +62,10 @@ jobs:
       - name: Run browser tests
         run: npm run test:e2e
       - name: Visual QA gate
-        # Deterministic preflight on every page at four viewports (no model call) always runs
-        # and blocks deploy. The generative judge on the method page runs only when the
-        # METHOD_VQA_KEY secret exists; without it that one test is skipped, not passed.
-        env:
-          METHOD_VQA_KEY: ${{ secrets.METHOD_VQA_KEY }}
-        run: |
-          if [ -n "$METHOD_VQA_KEY" ]; then
-            printf '%s' "$METHOD_VQA_KEY" > "$RUNNER_TEMP/vqa.key"
-            export METHOD_VQA_KEY_FILE="$RUNNER_TEMP/vqa.key"
-          fi
-          npm run test:method:vqa
+        # Deterministic preflight: every page at four viewports, no model call. Blocks deploy.
+        # The generative judge (tests/vqa/method.spec.ts) needs an xAI key, which CI does not
+        # have, so it is skipped here and stays a local opt-in.
+        run: npm run test:method:vqa
       - name: Upload Playwright report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
