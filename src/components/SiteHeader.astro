@@ -128,7 +128,12 @@ const {
     text-decoration: none;
   }
 
-  .site-nav a:hover,
+  /* Hover changes colour only. The underline marks the current section and nothing else,
+     so a pointer resting on another link never looks like a second active section. */
+  .site-nav a:hover {
+    color: var(--ink);
+  }
+
   .site-nav a[aria-current='true'] {
     color: var(--ink);
     text-decoration: underline;

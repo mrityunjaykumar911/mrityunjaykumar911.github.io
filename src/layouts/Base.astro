@@ -68,16 +68,43 @@ const markdownResume = withBase('/resume.md');
           if (event.detail === 0 || !event.target.closest || !event.target.closest('a[href]')) return;
           try { sessionStorage.setItem(key, JSON.stringify([event.clientX, event.clientY])); } catch {}
         }, { capture: true });
-        // A shared element scrolled off screen would fly in from nowhere: unshare it.
+        // Skip link: <main> is not focusable, so following #main moved neither focus (every
+        // browser) nor, in Safari, the scroll position. Focus and scroll to it explicitly.
+        addEventListener('click', (event) => {
+          const link = event.target.closest && event.target.closest('a.skip-link');
+          const main = document.getElementById('main');
+          if (!link || !main) return;
+          event.preventDefault();
+          main.setAttribute('tabindex', '-1');
+          main.focus({ preventScroll: true });
+          main.scrollIntoView({ block: 'start' });
+        });
+        // The portrait morphs only between two hero pages that both show it. Otherwise it
+        // would float over unrelated content: on a page without a portrait (a study), or on a
+        // hero page opened at an anchor (latest.html#work), where the portrait is off screen.
+        const heroAtTop = (url) => {
+          if (!url) return false;
+          const { pathname, hash } = new URL(url, location.href);
+          return /(^|\/)(index\.html|latest\.html|latest\/?)?$/.test(pathname) && (!hash || hash === '#top' || hash === '#hero');
+        };
+        const unshare = (el, transition) => {
+          el.style.viewTransitionName = 'none';
+          // Restore it, so a page restored from the back/forward cache shares it again.
+          transition.finished.finally(() => { el.style.viewTransitionName = ''; });
+        };
         addEventListener('pageswap', (event) => {
           if (!event.viewTransition) return;
+          const next = event.activation && event.activation.entry && event.activation.entry.url;
           for (const el of document.querySelectorAll('.hero-identity img')) {
             const box = el.getBoundingClientRect();
-            if (box.bottom >= 0 && box.top <= innerHeight) continue;
-            el.style.viewTransitionName = 'none';
-            // Restore it, so a page restored from the back/forward cache shares it again.
-            event.viewTransition.finished.finally(() => { el.style.viewTransitionName = ''; });
+            const onScreen = box.bottom >= 0 && box.top <= innerHeight;
+            if (onScreen && heroAtTop(next)) continue;
+            unshare(el, event.viewTransition);
           }
+        });
+        addEventListener('pagereveal', (event) => {
+          if (!event.viewTransition || heroAtTop(location.href)) return;
+          for (const el of document.querySelectorAll('.hero-identity img')) unshare(el, event.viewTransition);
         });
         addEventListener('pagereveal', (event) => {
           const transition = event.viewTransition;

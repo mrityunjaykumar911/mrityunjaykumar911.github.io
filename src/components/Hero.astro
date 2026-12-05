@@ -83,8 +83,9 @@ const headlineWords = profile.headline.replace(/\*/g, '').trim().split(/\s+/);
   .hero-identity img {
     width: 120px; height: 150px; object-fit: cover; border-radius: 8px;
   }
+  /* Small metadata uses --ink-meta (about 9:1 on paper); --ink-soft measured only 4.7:1 at 14-15px. */
   /* The text takes the rest of the row, so the role never wraps early (Safari sizes a pretty-wrapped flex item tight). */
-  .hero-identity p { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); letter-spacing: -0.005em; text-wrap: wrap; }
+  .hero-identity p { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-meta); letter-spacing: -0.005em; text-wrap: wrap; }
   .hero-identity strong { color: var(--ink); font-weight: 600; }
   .hero-identity span { display: block; margin-top: 12px; font-size: 14px; }
   .hero-copy { min-width: 0; }
@@ -110,7 +111,7 @@ const headlineWords = profile.headline.replace(/\*/g, '').trim().split(/\s+/);
   .hero-card strong { font: 600 40px/1.1 var(--display); letter-spacing: -0.022em; color: var(--ink); font-variant-numeric: tabular-nums; }
   .hero-card span { font-size: 17px; line-height: 1.35; color: var(--ink-soft); text-wrap: pretty; }
 
-  /* Load sequence (about 1.2 s): the claim rises out of its masks word by
+  /* Load sequence (about 1.2 s): the claim fades up word by
      word, the portrait opens in a circle, the details fade up, and the card
      lifts in with its figures following one by one. The static state is the
      default; the sequence is opted into only when motion is welcome and the
@@ -118,20 +119,22 @@ const headlineWords = profile.headline.replace(/\*/g, '').trim().split(/\s+/);
      the hero instead). */
   .hero { --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1); }
   .hero-identity img { view-transition-name: hero-portrait; }
-  /* Masks: a little room below for descenders, given back so lines do not move. */
-  .hero-headline .word { display: inline-block; overflow: clip; padding-bottom: 0.1em; margin-bottom: -0.1em; vertical-align: top; }
+  /* No clipping masks: a masked word showed as half a line mid-animation. Each word fades
+     up a short distance instead, so every frame reads as whole text. */
+  .hero-headline .word { display: inline-block; vertical-align: top; }
   .hero-headline .word > span { display: inline-block; }
   @media (prefers-reduced-motion: no-preference) {
     :global(html:not([data-arrival='transition'])) .hero-headline .word > span {
-      animation: word-rise 760ms var(--ease-entrance) calc(80ms + var(--i) * 45ms) both;
+      animation: word-rise 620ms var(--ease-entrance) calc(60ms + var(--i) * 40ms) both;
     }
     :global(html:not([data-arrival='transition'])) .hero-identity img { animation: portrait-open 720ms var(--ease-entrance) 360ms both; }
     :global(html:not([data-arrival='transition'])) .hero-bottom > * { animation: detail-in 620ms var(--ease-entrance) 460ms both; }
     :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 560ms; }
     :global(html:not([data-arrival='transition'])) .hero-card { animation: card-rise 820ms var(--ease-entrance) 260ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-card li { animation: detail-in 520ms var(--ease-entrance) calc(520ms + var(--i) * 90ms) both; }
+    /* Figures start with the card, so it is never an empty white box on screen. */
+    :global(html:not([data-arrival='transition'])) .hero-card li { animation: detail-in 480ms var(--ease-entrance) calc(280ms + var(--i) * 60ms) both; }
   }
-  @keyframes word-rise { from { transform: translateY(110%); } to { transform: none; } }
+  @keyframes word-rise { from { opacity: 0; transform: translateY(0.3em); } to { opacity: 1; transform: none; } }
   @keyframes portrait-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
   @keyframes detail-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   @keyframes card-rise { from { opacity: 0; transform: translateY(48px) scale(0.97); } to { opacity: 1; transform: none; } }
