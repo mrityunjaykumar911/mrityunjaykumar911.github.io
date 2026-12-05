@@ -1,73 +1,7 @@
-import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { constants } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { enumerateAdmissible } from './visual-model.mjs';
-
-const root = process.cwd();
-const toolsDir = path.join(root, '.tools');
-const jarPath = process.env.TLA_TOOLS_JAR || path.join(toolsDir, 'tla2tools.jar');
-const tlaToolsUrl = 'https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar';
-const tlaToolsSha256 = '936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88';
-
-async function exists(filePath) {
-  try {
-    await access(filePath, constants.F_OK);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function findPortableJava(directory) {
-  if (!(await exists(directory))) return null;
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const entryPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      const result = await findPortableJava(entryPath);
-      if (result) return result;
-    } else if (entry.name === (process.platform === 'win32' ? 'java.exe' : 'java')) {
-      if (path.basename(path.dirname(entryPath)) === 'bin') return entryPath;
-    }
-  }
-  return null;
-}
-
-async function resolveJava() {
-  if (process.env.JAVA_HOME) {
-    const candidate = path.join(
-      process.env.JAVA_HOME,
-      'bin',
-      process.platform === 'win32' ? 'java.exe' : 'java'
-    );
-    if (await exists(candidate)) return candidate;
-  }
-
-  const portable = await findPortableJava(path.join(toolsDir, 'java'));
-  if (portable) return portable;
-
-  const probe = spawnSync('java', ['-version'], { encoding: 'utf8' });
-  if (!probe.error) return 'java';
-
-  throw new Error('Java 17+ is required. Set JAVA_HOME or install a JRE.');
-}
-
-async function ensureTlaTools() {
-  if (!(await exists(jarPath))) {
-    await mkdir(path.dirname(jarPath), { recursive: true });
-    const response = await fetch(tlaToolsUrl);
-    if (!response.ok) {
-      throw new Error(`Could not download TLC: ${response.status} ${response.statusText}`);
-    }
-    await writeFile(jarPath, Buffer.from(await response.arrayBuffer()));
-  }
-
-  const digest = createHash('sha256').update(await readFile(jarPath)).digest('hex');
-  if (digest !== tlaToolsSha256) {
-    throw new Error(`TLC checksum mismatch: expected ${tlaToolsSha256}, received ${digest}`);
-  }
-}
+import { ensureTlaTools, jarPath, resolveJava, root, toolsDir } from './tla-tools.mjs';
 
 function runModel(java, module, config, expectedInvariant = null) {
   const modelName = `${module}-${path.basename(config, '.cfg')}`;
@@ -92,7 +26,11 @@ function runModel(java, module, config, expectedInvariant = null) {
   });
 
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
-  const distinctStates = Number(output.match(/(\d+) distinct states found/)?.[1] ?? NaN);
+  // Read the final summary line, not a Progress(...) line, and drop thousands
+  // separators: "1,810,991 states generated, 25,280 distinct states found, 0 states left".
+  // The old pattern matched the first Progress line and read "25,280" as 280.
+  const summary = output.match(/([\d,]+) states generated, ([\d,]+) distinct states found, [\d,]+ states left on queue/);
+  const distinctStates = summary ? Number(summary[2].replace(/,/g, '')) : NaN;
 
   if (expectedInvariant === null) {
     if (result.status !== 0 || !output.includes('No error has been found')) {
@@ -119,6 +57,12 @@ runModel(java, 'ResumePublication', 'safe.cfg');
 runModel(java, 'ResumePublication', 'mutant-private.cfg', 'NoPrivateInProduction');
 runModel(java, 'ResumePublication', 'mutant-index.cfg', 'PreviewIsNoIndex');
 runModel(java, 'ResumePublication', 'mutant-deploy.cfg', 'DeployRequiresValidatedBuild');
+
+// Page-load reveal machine (formal/page). Design checks only; conformance of
+// every built page is checked by tests/e2e/page-load-model.spec.ts.
+runModel(java, 'page/PageLoad', 'page/normal.cfg');
+runModel(java, 'page/PageLoad', 'page/arrival.cfg');
+runModel(java, 'page/PageLoad', 'page/reach.cfg', 'NeverSettles');
 
 const visualStates = runModel(java, 'VisualVariant', 'visual-safe.cfg');
 runModel(java, 'VisualVariant', 'visual-mutant.cfg', 'Admissible');
