@@ -129,4 +129,31 @@ test.describe('the site has no design slop', () => {
     const unsupported = claimFigures(claims).filter((figure) => !published.includes(figure));
     expect(unsupported, 'figures on the homepage that the résumé does not contain').toEqual([]);
   });
+
+  // resume.md and llms.txt are what crawlers and LLMs read. They are generated, so a figure can
+  // reach them without passing the homepage check above (the old "4.6x" did exactly that).
+  for (const file of ['/resume.md', '/llms.txt']) {
+    test(`every figure in ${file} is backed by the detailed résumé`, async ({ page, request }) => {
+      await page.goto('/latest.html');
+      const published = normaliseFigures((await page.locator('main').textContent()) ?? '');
+      const text = await (await request.get(file)).text();
+      const unsupported = claimFigures(text).filter((figure) => !published.includes(figure));
+      expect(unsupported, `figures in ${file} that the résumé does not contain`).toEqual([]);
+    });
+  }
+
+  test('every page states the same years of experience', async ({ page, request }) => {
+    const sources: Record<string, string> = {};
+    for (const file of ['/resume.md', '/llms.txt']) sources[file] = await (await request.get(file)).text();
+    for (const path of ['/', '/latest.html']) {
+      await page.goto(path);
+      sources[path] = (await page.locator('body').textContent()) ?? '';
+      sources[`${path} JSON-LD`] = (await page.locator('script[type="application/ld+json"]').allTextContents()).join('\n');
+    }
+    const claims = Object.entries(sources).flatMap(([where, text]) =>
+      [...text.matchAll(/(\d+)\+\s*years/g)].map((m) => `${where}: ${m[1]}+`)
+    );
+    expect(claims.length, 'some page states years of experience').toBeGreaterThan(0);
+    expect(new Set(claims.map((c) => c.split(': ')[1])), claims.join('\n')).toEqual(new Set(['10+']));
+  });
 });

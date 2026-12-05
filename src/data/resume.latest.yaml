@@ -1,6 +1,6 @@
-# Public, flag-gated résumé detail. This file is shipped with the static site
-# and is therefore discoverable even when the published page does not display
-# it. Keep only information approved for public disclosure here.
+# Public detailed résumé, served at /latest.html. That page is indexed by
+# search engines and linked from llms.txt and resume.md, so treat everything
+# here as published. Keep only information approved for public disclosure.
 
 flag: latest
 

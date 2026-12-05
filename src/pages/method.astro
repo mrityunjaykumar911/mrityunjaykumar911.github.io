@@ -20,6 +20,12 @@ import { withBase } from '../lib/url';
       <p class="article-deck">A passing test, a checked model, and a working browser artifact answer different questions. The work on this page examines the boundaries between them.</p>
     </div>
 
+    <section class="article-body method-why" aria-labelledby="why-title">
+      <h2 id="why-title">Why this work</h2>
+      <p>At Microsoft I run the tool-execution stack behind the PowerPoint agent’s reinforcement learning (RL) rollouts. Two problems there led to this page. A reward signal looked valid, but single-turn evaluation could not see errors that spread across turns. And at scale, platform throttling and a virtual machine (VM) lifecycle leak blocked rollouts for reasons unrelated to the model.</p>
+      <p>The work below uses only public code and data, not Microsoft systems. It asks the same question as that work: when a check passes, what has it shown? <a href={withBase('/latest.html#work')}>The detailed résumé</a> has the Microsoft results.</p>
+    </section>
+
     <nav class="article-body method-contents" aria-label="On this page">
       <p>This page has four parts, newest first:</p>
       <ol>
@@ -66,6 +72,7 @@ import { withBase } from '../lib/url';
 </Base>
 
 <style>
+  .method-why,
   .method-contents {
     margin-top: 28px;
   }

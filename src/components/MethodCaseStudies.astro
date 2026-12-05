@@ -15,7 +15,7 @@ const flexModelHref = withBase('/research/FlexFacets.tla');
       <div><label for="observed-coverage">No coupling detected <strong>45.76%</strong></label><meter id="observed-coverage" min="0" max="100" value="45.76">45.76%</meter></div>
       <div><label for="certified-coverage">Certified by the local predicate <strong>28.07%</strong></label><meter id="certified-coverage" class="certified" min="0" max="100" value="28.07">28.07%</meter></div>
     </figure>
-    <p>Observation is not certification. The predicate is sound and maximal on eight checked finite domains, not for arbitrary CSS, and the 17.69-point gap remains an open question about what information an item-local rule cannot see. A precise bounded claim is more useful than a broad guarantee the evidence cannot carry.</p>
+    <p>The predicate is sound and maximal on eight checked finite domains, not for arbitrary CSS, and the 17.69-point gap remains an open question about what information an item-local rule cannot see.</p>
     <p><a class="study-link" href={flexModelHref} target="_blank" rel="noreferrer">Inspect the TLA+ model <Icon name="file" size={16} /></a></p>
   </article>
 
@@ -23,14 +23,14 @@ const flexModelHref = withBase('/research/FlexFacets.tla');
     <h3 id="study-b-title">Study B: Can a policy account for what a build actually publishes?</h3>
     <p class="study-status">Published <time datetime="2026-09">September 2026</time>, revised <time datetime="2026-12">December 2026</time>. Single-repository finding. An abstract disclosure model paired with inspection of emitted files.</p>
     <p>The policy declares 12 output sinks and 11 source-to-sink flows. Checking only the policy, or only the emitted bytes, does not establish publication safety, so the study checks both.</p>
-    <p>Doing so exposed two gaps. A reversible representation bypassed a literal check, and two published PDFs sat outside the prior audit set. The case establishes existence, not prevalence. Boundaries fail where ownership and inventories drift.</p>
+    <p>Doing so exposed two gaps. A reversible representation bypassed a literal check, and two published PDFs sat outside the prior audit set. The case establishes existence, not prevalence.</p>
   </article>
 
   <article id="study-c" class="article-body study" aria-labelledby="study-c-title">
     <h3 id="study-c-title">Study C: Does TLA+-guided repair improve an LLM-generated web artifact?</h3>
     <p class="study-status">Published <time datetime="2026-09">September 2026</time>. Negative feasibility result. One paid task, generated behavioral contracts, browser replay, and bounded repair.</p>
     <p>The run made 13 provider requests with no retries and recorded 349,968 input and output tokens. The fresh baseline received 58/100, while the TLA+-guided run was blocked before repair and remained unscored.</p>
-    <p>Offline, ordinary depth-12 search matched the synthetic TLC witness with the same 12 browser actions. Until the formal path shows value beyond that search, another paid run is not justified. Stop an expensive direction when its incremental value remains unestablished, and preserve the negative result.</p>
+    <p>Offline, ordinary depth-12 search matched the synthetic TLC witness with the same 12 browser actions. Until the formal path shows value beyond that search, another paid run is not justified. The negative result is kept.</p>
   </article>
 
   <div class="article-body">

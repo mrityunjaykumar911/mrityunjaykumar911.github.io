@@ -7,7 +7,7 @@
 #
 # Current-employer specifics that you do not want published live in
 # src/data/resume.local.yaml (git-ignored) and appear only under
-# `astro dev` with ?flags=latest. See HANDOFF.md §1a.
+# `astro dev` with ?flags=latest.
 #
 # Inline markup allowed in prose/bullets:  *emphasis*  **strong**  `code`
 #   [link text](https://example.com)
@@ -21,6 +21,7 @@ profile:
   focus: ML Systems & Agent Infrastructure
   company: Microsoft
   location: San Francisco Bay Area
+  years: 10+
   email: mjay.cse@gmail.com
   avatar: /images/mrityunjay-portrait.jpg
   resumePdf: /cv/MrityunjayKumar-CV.pdf
@@ -57,7 +58,7 @@ profile:
     for LLM agents: agent execution, evaluation pipelines, and reliable
     distributed systems.
   summary: >-
-    Engineer with 12+ years across production ML systems, agent
+    Engineer with 10+ years across production ML systems, agent
     infrastructure, distributed execution, and storage. Member of Technical
     Staff at Microsoft, building model evaluation, fine-tuning, data, and
     observability platforms for PowerPoint. Led early-stage development and evaluation of **Rolis** (EuroSys
@@ -234,17 +235,16 @@ experience:
         frequency **30%**.
       - >-
         Built a **financial-document search engine** with **+45%** search
-        relevancy, **+30%** online ontology enhancer, with an NLP pipeline for
+        relevancy, an online ontology enhancer, and an NLP pipeline for
         clustering, keyword extraction, and text classification.
       - >-
         Designed an **ML model object-storage / delivery pipeline** (gRPC,
         protobuf, Redis, RabbitMQ, S3): **+40%** deployment frequency, clients
         in Java / Python / Go / C++, weekly release cadence.
       - >-
-        **BLE indoor location**: 95% region classification for static assets,
-        68% regression accuracy via RSSI triangulation + interference
-        correction; a live asset-view portal added **70%** correctness to site
-        calibration.
+        **BLE indoor location**: 95% region-classification accuracy for static
+        assets, position estimates from RSSI triangulation with interference
+        correction, and a live asset-view portal for site calibration.
     detail:
       - title: More Talentica work
         bullets:
