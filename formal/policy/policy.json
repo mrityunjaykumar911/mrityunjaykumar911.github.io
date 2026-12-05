@@ -6,10 +6,11 @@
     "  gen_policy_tla.py  -> Policy*.tla, the abstract model TLC checks",
     "  check_artifacts.py -> the concrete check over the bytes in dist/",
     "",
-    "'current' is the repository as it stands and is EXPECTED TO FAIL, on the two",
-    "defects the check found (F1, F2 in DESIGN.md). 'fixed' is the same policy after",
-    "the two remediations and is expected to pass. Keeping both means the model",
-    "demonstrates the defects rather than describing them.",
+    "'fixed' is the repository as it stands, and CI enforces it on every build",
+    "(scripts/check-tla.mjs for the model, tests/e2e/disclosure.spec.ts for dist/).",
+    "'current' is kept as the baseline before the Dec 4 2026 owner decisions",
+    "(F1, F2 in DESIGN.md) and is EXPECTED TO FAIL, so the model keeps",
+    "demonstrating the defects rather than describing them.",
     "",
     "audience lattice: public < flagged < local.  pii is orthogonal."
   ],
@@ -129,22 +130,47 @@
       "flows": [
         "resume_public"
       ]
+    },
+    "resume_md": {
+      "path": "dist/resume.md",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": [
+        "resume_public"
+      ]
+    },
+    "eval_pipeline_html": {
+      "path": "dist/studies/eval-pipeline.html",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "flexfacets_tla": {
+      "path": "dist/research/FlexFacets.tla",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "paper_web_pdf": {
+      "path": "dist/research/verifiable-web-artifacts.pdf",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "note_ten_prs_html": {
+      "path": "dist/notes/ten-prs.html",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
     }
   },
   "declassified": {
-    "_comment": "sink -> sources treated as public/non-PII on the path to that sink. A declared SET, never inferred from a transformation. An encoding is not a declassifier.",
+    "_comment": "sink -> sources treated as public/non-PII on the path to that sink. A declared SET, never inferred from a transformation. An encoding is not a declassifier, so the email reversal is NOT a declassification: the owner's decision that the email is public is recorded as an override instead.",
     "current": {},
-    "fixed": {
-      "index_html": [
-        "profile_email"
-      ],
-      "latest_html": [
-        "profile_email"
-      ]
-    }
+    "fixed": {}
   },
   "audited": {
-    "_comment": "sinks some executable check actually opens. 'current' is what the existing Playwright suite asserts on; the two PDFs are absent, which is defect F2.",
+    "_comment": "sinks some executable check actually opens. 'fixed': every sink, because CI runs check_artifacts.py over all of them (PDFs through pypdf). 'current': what the Playwright suite opened before that; the two original PDFs are absent, which is defect F2.",
     "current": [
       "index_html",
       "latest_html",
@@ -155,7 +181,12 @@
       "notfound_html",
       "method_html",
       "spec_tla",
-      "legacy_cv_html"
+      "legacy_cv_html",
+      "resume_md",
+      "eval_pipeline_html",
+      "flexfacets_tla",
+      "paper_web_pdf",
+      "note_ten_prs_html"
     ],
     "fixed": [
       "index_html",
@@ -169,7 +200,12 @@
       "spec_tla",
       "legacy_cv_html",
       "cv_pdf",
-      "paper_pdf"
+      "paper_pdf",
+      "resume_md",
+      "eval_pipeline_html",
+      "flexfacets_tla",
+      "paper_web_pdf",
+      "note_ten_prs_html"
     ]
   },
   "overrides": {
@@ -177,7 +213,15 @@
     "fixed": {
       "cv_pdf": {
         "allows_pii": true,
-        "why": "a CV is contact material by definition; recorded so it is a decision, not an oversight"
+        "why": "owner decision, Dec 4 2026: the public CV keeps the phone number and email. A CV is contact material; recorded so it is a decision, not an oversight."
+      },
+      "index_html": {
+        "allows_pii": true,
+        "why": "owner decision, Dec 4 2026: the email is public here. It is published reversed in data-email-reversed as anti-scraping only; that encoding is not a declassifier, so this is a recorded permission, not a declassification."
+      },
+      "latest_html": {
+        "allows_pii": true,
+        "why": "owner decision, Dec 4 2026: the email is public here. It is published reversed in data-email-reversed as anti-scraping only; that encoding is not a declassifier, so this is a recorded permission, not a declassification."
       }
     }
   },

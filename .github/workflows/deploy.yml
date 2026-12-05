@@ -49,7 +49,11 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm ci
-      - name: Check publication safety model
+      - name: Install pypdf for the disclosure check
+        # check_artifacts.py reads the published PDFs through pypdf. Without it a
+        # PDF is unreadable, and an unreadable sink now fails the check.
+        run: python3 -m pip install --user pypdf==6.17.0
+      - name: Check formal models, overlay refinement and disclosure policy
         run: npm run test:tla
       - name: Install Chromium
         run: npx playwright install --with-deps chromium

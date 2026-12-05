@@ -1,9 +1,12 @@
 -------------------------- MODULE ResumePublication --------------------------
 EXTENDS TLC
 
-VARIABLES mode, request, content, robots, tests, build, deployment
+VARIABLES mode, request, content, robots, tests, build, deployment, overlay
 
-vars == <<mode, request, content, robots, tests, build, deployment>>
+\* overlay: whether the git-ignored src/data/resume.local.yaml exists. The
+\* environment decides this, not the site, so it is chosen in Init and never
+\* constrained: a developer machine has one, CI does not.
+vars == <<mode, request, content, robots, tests, build, deployment, overlay>>
 
 TypeOK ==
   /\ mode \in {"dev", "prod"}
@@ -13,6 +16,7 @@ TypeOK ==
   /\ tests \in {"pending", "passed", "failed"}
   /\ build \in {"absent", "ready"}
   /\ deployment \in {"absent", "live"}
+  /\ overlay \in BOOLEAN
 
 Init ==
   /\ mode = "dev"
@@ -22,59 +26,67 @@ Init ==
   /\ tests = "pending"
   /\ build = "absent"
   /\ deployment = "absent"
+  /\ overlay \in BOOLEAN
 
 OpenRoot ==
   /\ request' = "root"
   /\ content' = "base"
   /\ robots' = "index"
-  /\ UNCHANGED <<mode, tests, build, deployment>>
+  /\ UNCHANGED <<overlay, mode, tests, build, deployment>>
 
 OpenDetail ==
   /\ request' = "detail"
   /\ content' = "publicDetail"
   /\ robots' = "index"
-  /\ UNCHANGED <<mode, tests, build, deployment>>
+  /\ UNCHANGED <<overlay, mode, tests, build, deployment>>
+
+\* The overlay guard, mirroring src/data/resume.ts:
+\*   const overlay = import.meta.env.DEV && localOverlay ? localOverlay : publicOverlay;
+\* The model cannot prove the code has this guard. scripts/check-local-overlay.mjs
+\* is the executable refinement: a production build with a canary overlay must
+\* not leak it, and the same build with `import.meta.env.DEV &&` deleted must.
+OverlayGuard(m) == m = "dev"
 
 OpenPreview ==
   /\ request' = "preview"
-  /\ content' = IF mode = "dev" THEN "localDetail" ELSE "publicDetail"
+  /\ content' = IF OverlayGuard(mode) /\ overlay THEN "localDetail" ELSE "publicDetail"
   /\ robots' = "noindex"
-  /\ UNCHANGED <<mode, tests, build, deployment>>
+  /\ UNCHANGED <<overlay, mode, tests, build, deployment>>
 
 EnterProduction ==
   /\ mode' = "prod"
   /\ request' = "root"
   /\ content' = "base"
   /\ robots' = "index"
-  /\ UNCHANGED <<tests, build, deployment>>
+  /\ UNCHANGED <<overlay, tests, build, deployment>>
 
 ReturnToDevelopment ==
   /\ mode' = "dev"
   /\ request' = "root"
   /\ content' = "base"
   /\ robots' = "index"
-  /\ UNCHANGED <<tests, build, deployment>>
+  /\ UNCHANGED <<overlay, tests, build, deployment>>
 
 PassTests ==
   /\ tests' = "passed"
-  /\ UNCHANGED <<mode, request, content, robots, build, deployment>>
+  /\ UNCHANGED <<overlay, mode, request, content, robots, build, deployment>>
 
 FailTests ==
   /\ tests' = "failed"
   /\ build' = "absent"
   /\ deployment' = "absent"
-  /\ UNCHANGED <<mode, request, content, robots>>
+  /\ UNCHANGED <<overlay, mode, request, content, robots>>
 
 BuildSite ==
   /\ tests = "passed"
   /\ build' = "ready"
-  /\ UNCHANGED <<mode, request, content, robots, tests, deployment>>
+  /\ UNCHANGED <<overlay, mode, request, content, robots, tests, deployment>>
 
 DeploySite ==
   /\ tests = "passed"
   /\ build = "ready"
   /\ deployment' = "live"
-  /\ UNCHANGED <<mode, request, content, robots, tests, build>>
+  /\ UNCHANGED <<overlay, mode, request, content, robots, tests, build>>
 
 SafeNext ==
   \/ OpenRoot
@@ -104,24 +116,26 @@ Safety ==
   /\ BuildRequiresValidation
   /\ DeployRequiresValidatedBuild
 
-LeakPrivateOverlay ==
-  /\ mode' = "prod"
+\* Mutant: the one-token fault `import.meta.env.DEV &&` deleted. Unlike a
+\* mutant that writes localDetail directly, this is a realistic code change,
+\* and the executable refinement check applies the same edit to resume.ts.
+UnguardedPreview ==
   /\ request' = "preview"
-  /\ content' = "localDetail"
+  /\ content' = IF overlay THEN "localDetail" ELSE "publicDetail"
   /\ robots' = "noindex"
-  /\ UNCHANGED <<tests, build, deployment>>
+  /\ UNCHANGED <<overlay, mode, tests, build, deployment>>
 
 IndexPreview ==
   /\ request' = "preview"
   /\ content' = "publicDetail"
   /\ robots' = "index"
-  /\ UNCHANGED <<mode, tests, build, deployment>>
+  /\ UNCHANGED <<overlay, mode, tests, build, deployment>>
 
 DeployWithoutValidation ==
   /\ deployment' = "live"
-  /\ UNCHANGED <<mode, request, content, robots, tests, build>>
+  /\ UNCHANGED <<overlay, mode, request, content, robots, tests, build>>
 
-PrivateLeakSpec == Init /\ [][SafeNext \/ LeakPrivateOverlay]_vars
+PrivateLeakSpec == Init /\ [][SafeNext \/ UnguardedPreview]_vars
 IndexedPreviewSpec == Init /\ [][SafeNext \/ IndexPreview]_vars
 UncheckedDeploySpec == Init /\ [][SafeNext \/ DeployWithoutValidation]_vars
 

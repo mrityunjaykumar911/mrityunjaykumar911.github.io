@@ -58,6 +58,53 @@ runModel(java, 'ResumePublication', 'mutant-private.cfg', 'NoPrivateInProduction
 runModel(java, 'ResumePublication', 'mutant-index.cfg', 'PreviewIsNoIndex');
 runModel(java, 'ResumePublication', 'mutant-deploy.cfg', 'DeployRequiresValidatedBuild');
 
+// Executable refinement of NoPrivateInProduction: a production build with a
+// canary local overlay must not leak it; the build without the DEV guard must.
+{
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'check-local-overlay.mjs')], { cwd: root, encoding: 'utf8' });
+  process.stdout.write(r.stdout);
+  if (r.status !== 0) {
+    process.stderr.write(r.stderr);
+    throw new Error('Local-overlay refinement check failed.');
+  }
+}
+
+// Disclosure policy (formal/policy): regenerate the five instances from
+// policy.json and require each expected outcome. 'fixed' is the repository and
+// must hold; 'current' (the pre-Dec-4 baseline) and each mutant must fail at
+// their own invariant, or the passing 'fixed' means nothing. Deadlock checking
+// stays on (the old PowerShell runner passed -deadlock; the model never needed it).
+{
+  const policyDir = path.join(toolsDir, 'policy');
+  const { rmSync, mkdirSync, copyFileSync } = await import('node:fs');
+  rmSync(policyDir, { recursive: true, force: true });
+  mkdirSync(policyDir, { recursive: true });
+  const gen = spawnSync('python3', [path.join(root, 'formal', 'policy', 'gen_policy_tla.py'), '--policy', path.join(root, 'formal', 'policy', 'policy.json'), '--out', policyDir], { encoding: 'utf8' });
+  if (gen.status !== 0) throw new Error(`gen_policy_tla.py failed:\n${gen.stdout}${gen.stderr}`);
+  copyFileSync(path.join(root, 'formal', 'policy', 'Disclosure.tla'), path.join(policyDir, 'Disclosure.tla'));
+  const expected = {
+    current: 'Safety',
+    fixed: null,
+    mutunaudited: 'PublishedSinksAreAudited',
+    mutpiiblind: 'SinkWithinClearance',
+    mutlocalleak: 'ProdCarriesNoLocal',
+  };
+  for (const [variant, invariant] of Object.entries(expected)) {
+    const module = `Policy${variant[0].toUpperCase()}${variant.slice(1)}`;
+    mkdirSync(path.join(policyDir, 'tmp-' + variant), { recursive: true });
+    const r = spawnSync(java, ['-XX:+UseParallelGC', `-Djava.io.tmpdir=${path.join(policyDir, 'tmp-' + variant)}`, '-cp', jarPath, 'tlc2.TLC', '-workers', 'auto', '-nowarning',
+      '-metadir', path.join(policyDir, 'states', variant), '-config', `policy${variant}-safe.cfg`, module], { cwd: policyDir, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
+    const out = `${r.stdout}${r.stderr}`;
+    if (invariant === null) {
+      if (!out.includes('No error has been found')) { process.stderr.write(out.slice(-4000)); throw new Error(`Disclosure ${variant} did not pass.`); }
+      console.log(`[tla] policy/${variant} passed`);
+    } else {
+      if (!out.includes(`Invariant ${invariant} is violated`)) { process.stderr.write(out.slice(-4000)); throw new Error(`Disclosure ${variant} did not expose ${invariant}.`); }
+      console.log(`[tla] policy/${variant} rejected by ${invariant}`);
+    }
+  }
+}
+
 // Page-load reveal machine (formal/page). Design checks only; conformance of
 // every built page is checked by tests/e2e/page-load-model.spec.ts.
 runModel(java, 'page/PageLoad', 'page/normal.cfg');
