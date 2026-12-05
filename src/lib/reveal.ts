@@ -94,6 +94,17 @@ export const revealScript = (targets: string) => `(() => {
       });
     }, { passive: true });
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
-  else start();
+  // Start once the DOM is parsed AND the first render has been decided. Base.astro
+  // marks a view-transition arrival in pagereveal, which fires after
+  // DOMContentLoaded; starting at DOMContentLoaded alone read the flag too early,
+  // so content on screen after a page transition animated a second time
+  // (formal/page/PageLoad.tla, H2). Browsers without pagereveal start at DOMContentLoaded.
+  const parsed = new Promise((done) => {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', done, { once: true });
+    else done();
+  });
+  const revealed = 'onpagereveal' in window
+    ? new Promise((done) => addEventListener('pagereveal', done, { once: true }))
+    : Promise.resolve();
+  Promise.all([parsed, revealed]).then(start);
 })();`;
