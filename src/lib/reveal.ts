@@ -6,7 +6,8 @@
 
 export const REVEAL_TARGETS = [
   // Section headings and intros
-  'main > section:not(.hero) > h2',
+  // Not the Contact heading: its links stay put, so a rising heading would pass over them.
+  'main > section:not(.hero):not(.contact-section) > h2',
   'main > section:not(.hero) > header',
   'main > section:not(.hero) > .section-heading',
   'main > section:not(.hero) > .projects-intro',
@@ -20,12 +21,15 @@ export const REVEAL_TARGETS = [
   '.signal',
   '.capability',
   '.education',
-  '.backstory > div > p',
+  // The whole Background column, so its closing link moves with its paragraphs.
+  '.backstory > div',
   '.about-copy > p',
   // Not the contact links: they are actions, so they are visible and clickable at once.
   '.case-studies > *',
   '.related-study > *',
   'main > .article-body > *',
+  // Wide tables and figures sit beside article text and must move with it.
+  '.article-shell > .wide',
 ].join(', ');
 
 /** Hidden state, emitted inline in <head> so it applies before first paint. */

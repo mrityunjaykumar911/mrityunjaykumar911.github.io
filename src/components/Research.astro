@@ -83,20 +83,15 @@ const notes = featuredHref
     align-items: start;
   }
 
-  /* On the homepage, Rolis leads Selected engineering work, so this section is the index alone. */
+  /* On the homepage, Rolis leads Selected engineering work, so this section is the featured
+     study beside the index: the same two columns as the detailed résumé, so neither page
+     leaves the right side of the row empty. Below 900px both stack (rule further down). */
   .research-grid.is-index {
-    grid-template-columns: minmax(0, 1fr);
     row-gap: 28px;
   }
 
-  .research-grid.is-index .research-notes,
   .featured-study {
-    max-width: 760px;
-  }
-
-  .featured-study {
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--line-strong);
+    max-width: 62ch;
   }
 
   .featured-study h3 {
@@ -196,6 +191,12 @@ const notes = featuredHref
   @media (max-width: 900px) {
     .research-grid {
       grid-template-columns: 1fr;
+    }
+
+    /* Stacked, a rule separates the featured study from the index below it. */
+    .featured-study {
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line-strong);
     }
   }
 </style>

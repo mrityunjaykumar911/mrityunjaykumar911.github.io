@@ -37,7 +37,7 @@ elevation:
   object: "3px 5px 30px rgba(0, 0, 0, 0.22); the hero highlights card only"
 
 motion:
-  load: "every landing that is not a page transition, CSS, ends by 1.3s: the bar slides in, the claim rises out of per-word masks one word after another, the portrait opens in a circle, details fade up, the card lifts in and its figures follow one by one (cubic-bezier(0.16, 1, 0.3, 1))"
+  load: "every landing that is not a page transition, CSS, ends by 1.3s: the bar slides in, the claim fades up one word after another (no clipping masks, so no frame shows half a line), the portrait opens in a circle, details fade up, the card lifts in with its figures starting alongside it (never an empty card) (cubic-bezier(0.16, 1, 0.3, 1))"
   navigate: "cross-document View Transitions: header and portrait are shared and morph; the new page opens in a circle from the tapped point (600ms, ease-in-out); no hero entrance on arrival"
   press: "links scale to 0.97 on :active"
   scroll: "sections and cards rise in once (fade, 32px, slight scale) the first time any part is on screen; items that arrive together stagger by 80ms; anything scrolled past unseen is shown at once. A 2px ink bar under the sticky bar tracks reading progress (scroll-driven, CSS only). Targets are listed once in src/lib/reveal.ts"

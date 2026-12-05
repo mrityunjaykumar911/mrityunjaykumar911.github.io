@@ -27,6 +27,8 @@
   --ink: #1d1d1f;
   --ink-soft: #6e6e73;
   --ink-faint: #6e6e73;
+  /* Small metadata beside the portrait: darker than --ink-soft so 14-15px text reads clearly. */
+  --ink-meta: #424245;
   --line: #d2d2d7;
   --line-strong: rgba(0, 0, 0, 0.14);
   --hairline: rgba(0, 0, 0, 0.08);
@@ -227,6 +229,11 @@ ol {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+/* Focused only by the skip link; the content itself is the cue, not a ring around the page. */
+main[tabindex='-1']:focus {
+  outline: none;
 }
 
 /* Section shell: 8pt vertical rhythm, gutter-aware horizontal padding. */

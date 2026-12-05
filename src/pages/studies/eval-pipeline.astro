@@ -1506,7 +1506,8 @@ const decisions = [
     htmlLabels: false,
     markdownAutoWrap: false,
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif",
-    flowchart: { useMaxWidth: false, wrappingWidth: 320 },
+    // padding: room between a label and its node's edge; the 15px default left text touching cylinder walls.
+    flowchart: { useMaxWidth: false, wrappingWidth: 320, padding: 24 },
     sequence: { useMaxWidth: false, wrap: true, width: 190, actorMargin: 40, actorFontSize: 15, messageFontSize: 15, noteFontSize: 15 },
     xyChart: { width: 560, height: 320, titleFontSize: 18, xAxis: { labelFontSize: 16, titleFontSize: 15 }, yAxis: { labelFontSize: 15, titleFontSize: 15 } },
     state: { useMaxWidth: false },
@@ -1533,7 +1534,10 @@ const decisions = [
       const label = sizes[Math.floor(sizes.length / 2)];
       if (!natural || !label) continue;
       // Fit the frame when that keeps labels at 11px or more; otherwise hold 11px and scroll sideways.
-      const fit = Math.min(natural, frame.clientWidth - 24);
+      // Use the frame's real content box: subtracting a fixed 24px left 8px of overflow
+      // (the frame has 16px padding on each side), so every 'fitted' diagram still scrolled.
+      const pad = parseFloat(getComputedStyle(frame).paddingLeft) + parseFloat(getComputedStyle(frame).paddingRight);
+      const fit = Math.min(natural, frame.clientWidth - pad);
       const width = Math.min(natural, Math.max(fit, (natural * 11) / label));
       svg.style.width = `${Math.round(width)}px`;
       svg.style.height = 'auto';
@@ -1991,9 +1995,11 @@ const decisions = [
     border-top: 1px solid var(--line-strong);
   }
 
-  .hero-facts div { padding: 16px 16px 0 0; }
+  /* Each value sits at the foot of its cell, so a label that wraps to two lines
+     (Target throughput, 500-question runs) no longer drops its value out of line. */
+  .hero-facts div { display: flex; flex-direction: column; padding: 16px 16px 0 0; }
   .hero-facts dt { color: var(--ink-faint); font-size: 13px; }
-  .hero-facts dd { margin: 6px 0 0; font-family: var(--display); font-size: 24px; font-weight: 650; }
+  .hero-facts dd { margin: auto 0 0; padding-top: 6px; font-family: var(--display); font-size: 24px; font-weight: 650; }
 
   .study-nav {
     background: var(--paper);
@@ -2348,6 +2354,8 @@ const decisions = [
   }
 
   @media (max-width: 560px) {
+    /* Two columns of about 175px: at 24px "1,000 evals/hour" broke onto two lines. */
+    .hero-facts dd { font-size: 20px; }
     .study-hero { padding-top: 30px; }
     .study-hero h1 { font-size: 36px; line-height: 1.12; }
     .hero-lede { font-size: 21px; }
@@ -2498,13 +2506,24 @@ const decisions = [
   const chapterLinks = new Map<string, HTMLAnchorElement>();
   document.querySelectorAll<HTMLAnchorElement>('.study-nav a[href^="#"]').forEach((link) => chapterLinks.set(link.hash.slice(1), link));
   const chapters = [...chapterLinks.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+  // Keep the current chip visible by scrolling the chip row only. scrollIntoView() also
+  // scrolled the page, which cancelled a smooth scroll in progress: a click on a far
+  // chapter stopped at the first chapter the page passed on the way.
+  const revealChip = (link: HTMLAnchorElement) => {
+    const row = link.closest('ol');
+    if (!row || row.scrollWidth <= row.clientWidth) return;
+    const chip = link.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    if (chip.left < box.left) row.scrollBy({ left: chip.left - box.left - 12 });
+    else if (chip.right > box.right) row.scrollBy({ left: chip.right - box.right + 12 });
+  };
   const markChapter = () => {
     const line = Math.max(180, window.innerHeight * 0.35);
     let current: HTMLElement | undefined;
     for (const el of chapters) if (el.getBoundingClientRect().top <= line) current = el;
     chapterLinks.forEach((link, id) => {
       const on = id === current?.id;
-      if (on && link.getAttribute('aria-current') !== 'true') link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (on && link.getAttribute('aria-current') !== 'true') revealChip(link);
       on ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
     });
   };
