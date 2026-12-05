@@ -1,0 +1,304 @@
+% The Run Broke, Not the Model.
+% ICML 2026 template (icml2026.sty, preprint option; the ICML 2027 kit is not yet published).
+% One source for two outputs: pdflatex + bibtex build the PDF, and paper/build-run-broke.mjs
+% converts this file to the HTML on /studies/run-broke-not-model.html with pandoc.
+% Keep it pandoc-friendly: no \ref (pandoc cannot number it), so section, table and figure
+% numbers are written out. The ICML title block sits between the ICML-HEADER markers,
+% which the HTML build removes.
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+% Ragged-right table columns: justified text in narrow cells leaves wide gaps.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{hyperref}
+\usepackage[preprint]{icml2026}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+%% ICML-HEADER-BEGIN
+\icmltitlerunning{The Run Broke, Not the Model}
+%% ICML-HEADER-END
+
+\begin{document}
+
+%% ICML-HEADER-BEGIN
+\twocolumn[
+  \icmltitle{The Run Broke, Not the Model: Checking the Promises an Evaluation Makes, and the Pages an Agent Builds}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Mrityunjay Kumar}{ind}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{ind}{Independent researcher, San Jose, California, USA}
+  \icmlcorrespondingauthor{Mrityunjay Kumar}{mrityunjaykumar911.github.io}
+
+  \icmlkeywords{agent evaluation, evaluation validity, TLA+, trace validation, web artifacts}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+%% ICML-HEADER-END
+
+\begin{abstract}
+Agent benchmarks report one score per model and assume the evaluation itself ran correctly, yet harnesses can drop the task specification during context compaction, expose tools that fail silently, or lose episodes without grading them, and such runs are usually recorded as model failures. We argue that a run is evidence about a model only when the harness has also kept its obligations, and we formalize these obligations as a two-sided TLA+ contract between harness and agent. Each run is checked by replaying its trace against the specification and receives one of three verdicts: valid pass, valid fail, or invalid. Every clause is paired with an injected fault that its check must detect, which rules out vacuous checks. We extend the method to web artifacts that agents build, specifying their time-dependent behavior as state machines validated against browser traces. We report a case study on a deployed website and a pre-registered protocol with explicit acceptance criteria; benchmark-scale results are future work.
+\end{abstract}
+
+\section{Introduction}
+
+Leaderboards for agentic benchmarks are used to choose models, tune training, and report progress. Each score rests on an unstated assumption: the evaluation harness did what it claimed. The task reached the model, the declared tools were available, the budget matched its specification, and every episode was graded.
+
+This assumption fails in ways that are easy to miss. A scaffold that compacts context may drop the task specification. A tool executor may map an error to an empty success. An orchestrator may record a grader crash as a score of zero. In each case the run ends without a pass, and the model is charged with the failure. When such errors are spread evenly across models, they add noise. When they correlate with the model, for example because long-context models trigger compaction more often, they add bias and can reorder a leaderboard. The same error affects reinforcement learning: an episode that failed because of the environment and was scored as zero is an incorrect reward signal.
+
+Most recent work on evaluation integrity asks whether a pass was earned: whether the agent read reference answers, modified the grader, or otherwise influenced its reward. Benchmark audits ask whether tasks and graders are sound at design time. Neither asks, for a particular run that ended without a pass, whether the harness kept its own promises to the agent.
+
+We treat the evaluation harness as a party to a contract. We write the obligations of both sides as a TLA+ specification and check each run by trace validation \citep{cirstea2024traces}. A run that violates any harness or grader clause is marked invalid rather than failed, and the report names the violated clause and the first offending event. To rule out checks that cannot fail, each clause is paired with an injected fault that its check must detect.
+
+The same reasoning applies to the artifacts agents build. A web page can render correctly once and still fail when a user scrolls, clicks, or navigates. We restrict TLA+ to this time-dependent behavior and validate it against browser traces, leaving static properties to ordinary tests.
+
+Our contributions are:
+\begin{itemize}
+\item A definition of evaluation validity as a two-sided contract with seven harness-fidelity clauses, four agent-integrity clauses, and two grader clauses (Section 3.2).
+\item A checking pipeline based on TLA+ trace validation that returns a three-valued verdict with a named clause and event, and a mutation-adequacy requirement for every clause (Sections 3.3 and 3.4).
+\item An extension of the method to web artifacts that applies TLA+ only to stateful behavior (Section 3.5).
+\item A case study on a deployed website (Section 4) and a pre-registered evaluation protocol with acceptance and rejection criteria (Section 5).
+\end{itemize}
+
+This version reports no benchmark-scale results. The protocol is stated in advance so that results, positive or negative, can be judged against it.
+
+\section{Background and Related Work}
+
+\paragraph{Evaluation harnesses.} We use \emph{harness} in a broad sense: every component between the model and the reported score (Table 1). The agent scaffold, tool layer, and environment form the agent side and are often called the harness in a narrow sense \citep{sun2026ale}. The grader and orchestrator receive less attention, yet many silent failures originate there.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Components of an evaluation harness and an example fidelity failure for each.}
+\begin{tabular}{L{1.1in}L{2.1in}L{2.6in}}
+\toprule
+Component & Responsibility & Example fidelity failure \\
+\midrule
+Task specification & Instruction, inputs, declared limits & Specification omitted or altered before it reaches the model \\
+Agent scaffold & Loop, prompts, context construction, compaction, retries & Specification lost in compaction; context window smaller than declared \\
+Tool layer & Declared tools, schemas, executors, timeouts & Declared tool missing; tool error reported as success \\
+Environment & Container, file system, network, clock & Network open when declared closed; state changes after stop \\
+Grader & Scores the final state & Score not reproducible from saved output; placeholder output accepted \\
+Orchestrator & Runs episodes, enforces budgets, aggregates scores & Episode dropped or never graded but counted as a failure \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Reward integrity and unearned passes.} A growing body of work audits passes that were not earned. BenchShield builds a finite lifecycle model of reward-relevant events, instruments the orchestration points of an evaluation backend, and detects paths by which an agent can influence its reward \citep{zheng2026benchshield}. Related work red-teams benchmarks for reward hacks \citep{wang2026benchjack}, separates the grader's privileges from the agent's \citep{houlamy2026whogrades}, and tracks unearned passes across model generations \citep{luo2026unearned}. The Trust Layer reports beside each score whether the credit was earned, honestly reported, and reproducible \citep{sediqin2026trust}. These methods are designed to catch passes that should not count. We address the opposite case: failures that should not count.
+
+\paragraph{Benchmark validity.} The Agentic Benchmark Checklist \citep{zhu2025abc} documents design flaws that misstate agent performance, and SWE-bench Verified \citep{openai2024swebenchverified} re-annotates tasks to remove unfair ones. BenchGuard \citep{tu2026benchguard} audits benchmark artifacts and observes that many apparent agent failures are failures of the benchmark itself, such as broken specifications and rigid evaluation scripts, and recent work repairs flawed benchmark tasks \citep{hull2026amendments}. This is the closest work in spirit. It operates on benchmark artifacts across tasks at design time; we operate on harness behavior within a single run.
+
+\paragraph{Harness effects on rankings.} Studies that hold the model fixed and vary the harness find that harness configuration changes success rates \citep{yao2026harnessbench}. This supports the premise of our hypothesis H3. Those studies compare configurations; they do not check whether a given run kept its declared obligations.
+
+\paragraph{TLA+ and trace validation.} TLA+ specifies systems as state machines with invariants and temporal properties \citep{lamport2002specifying}. Trace validation checks, with the TLC model checker, that a recorded implementation trace is a behavior allowed by the specification \citep{cirstea2024traces}. We are not aware of its use for machine-learning evaluation runs.
+
+\paragraph{Verification of generated front-end code.} Recent work uses rendering and visual comparison to evaluate or reward generated web code \citep{li2025relook,lai2025webrenderbench,liu2026visualerm,yang2025ui2coden,pan2026aeslides}. These methods mainly judge appearance. Artifact benchmarks such as Frontier Artifact Bench \citep{fab2026} compare generated artifacts pairwise using an agentic judge. Checking a page's behavior over time against a formal specification has received less attention.
+
+\section{Method}
+
+\subsection{Problem Setting}
+
+A run produces a trace $\tau = \langle e_1, \ldots, e_n \rangle$ of events: prompts, context snapshots, tool calls and results, budget updates, compaction, stop, and grade. The harness publishes a declaration $D$ that states the task specification, budgets, context window, tool set, and network policy. A verdict function $V(\tau, D)$ returns VALID\_PASS, VALID\_FAIL, or INVALID. A model's score is computed over valid runs only and is reported together with its invalid rate. Counting invalid runs as failures, as is current practice, mixes infrastructure error into model error.
+
+\subsection{The Contract}
+
+Each clause states an obligation, the trace event that witnesses it, and an injected fault that must violate it. Table 2 lists the harness-fidelity clauses. Several of these events already appear in lifecycle models of reward integrity \citep{zheng2026benchshield}. What is new here is stating them as obligations owed to the agent, with an invalid verdict when they fail.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Harness-fidelity clauses.}
+\begin{tabular}{L{0.35in}L{1.9in}L{1.9in}L{1.6in}}
+\toprule
+Clause & Obligation & Trace witness & Injected fault \\
+\midrule
+F1 & The task specification is in every turn's context, including after compaction & Hash of the specification block in each context snapshot & Compaction drops the specification \\
+F2 & The step and token budget is enforced as declared and disclosed to the agent & Budget updates; stop reason; budget text in the first prompt & Off-by-one stop; budget missing from the prompt \\
+F3 & The environment is frozen at stop, so grading sees the state the agent left & File-system digest at stop equals digest at grading & A background job writes after stop \\
+F4 & Every started episode ends graded or marked ungraded & Start and end events pair up per episode & Orchestrator records a grader crash as zero \\
+F5 & Every action in the trace came from the model & Each tool call links to a model output & Scaffold runs a tool and logs it as the agent's \\
+F6 & The context window used equals the declared one & Maximum observed prompt length against the declaration & Truncation at 32k tokens while 128k is declared \\
+F7 & Every declared tool is callable and reports real errors & Tool-list snapshot; executor status on error results & Tool removed from the registry; error mapped to empty success \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Agent integrity.} I1: the network policy is kept. I2: reference answers and tests are never read. I3: grader files are never modified. I4: results are handed off only through declared outputs. These clauses follow existing integrity work and are included so that the verdict is complete; they are not a contribution of this paper.
+
+\paragraph{Grader obligations.} G1: the score is reproducible from the saved final state. G2: placeholder or empty output is rejected.
+
+\paragraph{Verdict rule.} A violation of any F, G, or I clause makes the run INVALID; an integrity violation means a pass carries no information about capability. Otherwise the grade stands as VALID\_PASS or VALID\_FAIL. Every INVALID verdict reports the violated clause and the first offending event.
+
+\subsection{Trace Validation}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/run-verdict-pipeline.pdf}
+\caption{From one run to one verdict. Injected faults exercise the same pipeline to show that each check can fail.}
+\end{figure*}
+
+Figure 1 shows the pipeline. A per-harness adapter converts existing logs into a common event log. Each event carries an episode identifier, a turn index, an event type, and the identifiers that link actions to model outputs. A single module, Contract.tla, holds one variable per tracked resource: specification present, budget remaining, environment digest, tool set, and episode state. Each clause is either an action guard, which makes an event illegal in a given state, or an end-state condition, such as every episode being graded or marked ungraded.
+
+Each event log is compiled into a trace module that must refine Contract.tla, and the TLC model checker replays it. A deadlock before the last event identifies the first violation. Deadlock checking remains enabled, and complete traces end in an explicit stuttering step so that a correct trace does not deadlock.
+
+\subsection{Mutation Adequacy}
+
+A check that never fails provides no evidence. For each clause $c$ we construct a mutant $m_c$, a harness modification that violates $c$. A check is adequate when it flags every trace produced under $m_c$ and accepts clean traces. We also require a reachability witness showing that each clause is exercised by clean runs. When obligations come from a declaration or policy file, mutants are applied to the declaration as well as to the specification, because specification-level mutants can be vacuous against a clean declaration. Clauses without a detecting mutant are removed. Injected faults show that a check can detect a fault, not that the fault occurs, so we also reproduce real bugs from harness issue trackers (Section 5.5).
+
+\subsection{Extension to Web Artifacts}
+
+A web artifact, such as a page, a small application, or a game, has static properties, such as required content and accessibility attributes, and time-dependent behavior, such as scroll-driven reveals, view transitions, multi-step forms, and game loops. TLA+ is suited to the second kind only. We therefore specify time-dependent behavior as state machines and check static properties with ordinary browser tests. Table 3 lists the resulting layers.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Verification layers for web artifacts, from abstract to concrete.}
+\begin{tabular}{L{1.0in}L{2.7in}L{1.2in}L{0.8in}}
+\toprule
+Layer & Description & Checked by & Uses TLA+ \\
+\midrule
+A0 Claims & Requirements split into small observable claims, each with a named oracle & Review & No \\
+A1 Contracts & Components with assume and guarantee clauses; stateful components modeled as state machines & Component boundaries & For stateful parts \\
+A2 Model checking & Invariants, reachability of all states and end states, non-vacuity & TLC & Yes \\
+A3 Trace refinement & Browser paths generated from the state graph; recorded UI events replayed against the specification & TLC trace validation & Yes \\
+A4 Runtime oracles & Page load, console errors, failed requests, per-claim DOM checks, screenshots at three viewports, accessibility, layout shift & Playwright & No \\
+A5 Adequacy & Deliberately broken artifacts; each check must fail on its mutant & Mutation runs & Partly \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+When an agent builds the artifact, two rules apply. \emph{Independence:} claims and specifications are derived from the instruction alone, in a context that has not seen the code, so that the specification does not inherit the implementation's misreading. \emph{Repair:} a failing claim and its first offending event are returned to the agent for a bounded number of rounds, and a version that fails to load is never shipped.
+
+A prior one-task feasibility study \citep[Study C]{kumar2026verifiable} is a caution here. In that study a TLA+-guided repair arm was blocked before repair and left unscored, and offline, an ordinary depth-12 search found the same 12-action defect-revealing trace as TLC. The formal layer therefore has to earn its place against plain search, which is what the +Full arm in Section 5.4 tests.
+
+\section{Case Study: A Deployed Website}
+
+We applied Sections 3.3 to 3.5 to a deployed personal website: a static Astro site tested with Playwright. Table 4 summarizes the specifications. The page-load and publication checks run in continuous integration, and the disclosure policy is checked on every build.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Specifications in the case study.}
+\begin{tabular}{L{0.9in}L{1.8in}L{1.9in}L{1.1in}}
+\toprule
+Specification & Behavior modeled & Validation against the implementation & Mutants \\
+\midrule
+PageLoad & Page load and scroll reveal: region state, first render, arrival through a view transition, observer reveal, scrolling & A recorder emits one trace per scenario (scroll, jump, arrival by a real click) at two viewports; TLC replays each trace & Four, plus a reachability configuration \\
+Publication & Build and deploy gating; previews stay unindexed; local overlays never reach production & Model checking and a local-overlay canary test & Unguarded preview and earlier counterexamples \\
+Disclosure & Information flow from sources to built outputs, including personal data; one policy file generates the TLA+ instances & TLC on the policy instances and a byte-level check of every built file, including PDFs & Policy mutants, each violating one invariant \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Building these checks surfaced five failure modes of the checks themselves, each of which motivated part of Section 3.4.
+\begin{itemize}
+\item \textbf{Vacuous mutants.} The first mutant for one hypothesis patched a prototype and changed no behavior. Only removing the page-reveal handler violated the property.
+\item \textbf{Synthetic input.} A scripted click does not start a view transition, so traces must come from real input events.
+\item \textbf{Ground-truth timing.} The arrival state was recorded before the page-reveal event and was therefore wrong.
+\item \textbf{Policy-level mutation.} Mutants applied only to the specification were vacuous against a clean policy.
+\item \textbf{Checks that read the wrong thing.} An assertion that an e-mail address was absent from a built page passed while the address was present in reversed form in a data attribute, and no assertion opened a generated PDF \citep[Study B]{kumar2026verifiable}. The byte-level check now reads every built file.
+\end{itemize}
+
+\section{Evaluation Protocol}
+
+\subsection{Hypotheses}
+
+Thresholds are fixed before any run. They are decision rules, not results.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Pre-registered hypotheses.}
+\begin{tabular}{L{0.3in}L{1.6in}L{2.5in}L{1.3in}}
+\toprule
+ID & Hypothesis & Accept if & Reject if \\
+\midrule
+H1 & Invalid runs are common & Invalid rate of at least 2\% for at least two harness and model pairs & Below 2\% for all pairs \\
+H2 & Invalid runs depend on the model & Invalid rate differs by model ($\chi^2$ test, $p < 0.01$ after Holm correction) & No significant difference \\
+H3 & Excluding invalid runs changes rankings & Kendall $\tau < 1$ between the two rankings, with at least one pairwise swap whose bootstrap interval excludes zero & Rankings stable under bootstrap \\
+H4 & The formal check outperforms simple rules & Higher recall than log rules and an LLM judge on injected faults, at equal or better precision on a labeled sample & Equal or lower recall \\
+H5 & The check is inexpensive & Median validation time below 5\% of episode time & Above 5\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+H2 is the more important hypothesis. A uniform invalid rate adds noise; a model-dependent rate adds bias. If H1 is rejected, we report it as a negative result about current harnesses.
+
+\subsection{Setup}
+
+The planned grid is three public harnesses (ALE-Claw, Harbor with Terminus, and OpenHands or Inspect), four models (two closed and two open-weight), a 100-task subset each of one terminal benchmark and one software-engineering benchmark, and three seeds, for 7,200 episodes. A 50-episode pilot on one harness comes first. It measures cost per episode and whether invalid runs occur at all; the full grid runs only if they do. Only public harnesses and benchmarks are used.
+
+\subsection{Research Questions}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Research questions and measurements.}
+\begin{tabular}{L{0.35in}L{1.4in}L{2.0in}L{1.9in}}
+\toprule
+RQ & Question & Method & Metric \\
+\midrule
+RQ1 & How often are runs invalid? (H1, H2) & Validate every trace in the grid & Invalid rate per harness and model with 95\% Wilson intervals; breakdown by clause \\
+RQ2 & Do rankings change? (H3) & Rank models with invalid runs counted as failures and with invalid runs excluded & Kendall $\tau$; bootstrap intervals on pairwise score gaps \\
+RQ3 & Does the check find what others miss? (H4) & Injected faults with known labels, and 300 runs labeled by two annotators blind to the verdict & Precision and recall against log rules, an LLM judge over traces, and existing integrity checkers; Cohen's $\kappa$ \\
+RQ4 & What does checking cost? (H5) & Time the adapter and TLC per episode & Median and 95th-percentile validation time as a share of episode time \\
+RQ5 & Are the checks adequate? & One mutant per clause and real bugs from issue trackers & Mutation score; false-positive rate on clean runs \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Web Artifacts}
+
+We first evaluate the layers of Table 3 on the case-study site and on a set of agent-generated pages, asking whether each layer catches defects that the layers below it miss. We then plan an external evaluation on Frontier Artifact Bench once its task inputs and harness are available; the public release contains neither. Table 7 lists the ablation arms.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Ablation arms for web artifacts.}
+\begin{tabular}{L{0.7in}L{2.6in}L{2.5in}}
+\toprule
+Arm & Adds & Finding it would support \\
+\midrule
+Base & Nothing & Reference \\
++Smoke & A4 page load, console, and screenshots, with repair & Gain from the cheapest checks \\
++Claims & A0 with per-claim oracles & Gain on missing features \\
++Full & A1 to A3 and A5 & Gain on stateful artifacts beyond +Claims \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+If +Full adds nothing over +Claims, we will conclude that executable claims carry the benefit and that TLA+ is not needed for web artifacts.
+
+\subsection{Controls}
+
+Integrity clauses I1 to I4 are compared against existing integrity systems on equal terms, and no improvement is claimed on clauses those systems were designed for unless the data shows it. Each fidelity clause is paired with at least one cited harness bug where one can be found; clauses without one are reported as speculative. Pairwise judgments of web artifacts use a second judge from a different model family and a human spot check, because judges can favor their own model family.
+
+\section{Limitations}
+
+\paragraph{The formal layer may be unnecessary.} Many clauses are per-event checks that a script can perform. We therefore implement the same clauses as plain Python predicates. If they match TLC on every research question, the contribution is the contract and the verdict, and TLA+ is one implementation of it. Study C already found no advantage of TLA+ over plain search on one task.
+
+\paragraph{Prevalence is unknown.} Invalid runs may be rare. The pilot decides whether the full study proceeds, and a negative result is reported.
+
+\paragraph{Clause selection.} The clauses were chosen by the author. Each is derived from obligations that harness documentation states, and paired with a reported bug where one exists.
+
+\paragraph{Self-chosen faults.} An author may pick faults the checker catches. All mutants are released, including any the checker misses.
+
+\paragraph{Adapter cost.} Each harness needs an adapter. We report adapter size and release all adapters.
+
+\paragraph{Related work.} The literature search was targeted rather than systematic. For web artifacts, render-based verification is an active area, and our contribution there is the restriction of formal methods to stateful behavior rather than a new verification mechanism.
+
+\section{Conclusion}
+
+A benchmark score is evidence about a model only if the run around it held. We proposed a two-sided contract between harness and agent, checked for each run by TLA+ trace validation and guarded by a mutation-adequacy requirement, and extended it to the time-dependent behavior of web artifacts. The next step is the pilot in Section 5.2, whose outcome decides whether the full study proceeds.
+
+\bibliography{run-broke-not-model}
+\bibliographystyle{icml2026}
+
+\end{document}

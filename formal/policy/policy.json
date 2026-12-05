@@ -162,6 +162,18 @@
       "clearance": "public",
       "allows_pii": false,
       "flows": []
+    },
+    "study_run_broke_html": {
+      "path": "dist/studies/run-broke-not-model.html",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "paper_run_broke_pdf": {
+      "path": "dist/research/run-broke-not-model.pdf",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
     }
   },
   "declassified": {
@@ -205,7 +217,9 @@
       "eval_pipeline_html",
       "flexfacets_tla",
       "paper_web_pdf",
-      "note_ten_prs_html"
+      "note_ten_prs_html",
+      "study_run_broke_html",
+      "paper_run_broke_pdf"
     ]
   },
   "overrides": {

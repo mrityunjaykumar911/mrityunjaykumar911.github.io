@@ -9,7 +9,7 @@ import { IN_PAGE_RULES, auditPage, claimFigures, normaliseFigures } from './slop
  * clean one. Only then is it trusted on the site.
  */
 
-const PAGES = ['/', '/latest.html', '/method.html', '/studies/eval-pipeline.html', '/notes/ten-prs.html', '/404.html'];
+const PAGES = ['/', '/latest.html', '/method.html', '/studies/eval-pipeline.html', '/studies/run-broke-not-model.html', '/notes/ten-prs.html', '/404.html'];
 const VIEWPORTS = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },

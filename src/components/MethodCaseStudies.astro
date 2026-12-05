@@ -7,8 +7,8 @@ const flexModelHref = withBase('/research/FlexFacets.tla');
 
 <section id="case-studies" class="case-studies" aria-label="Three studies">
   <article id="study-a" class="article-body study" aria-labelledby="study-a-title">
-    <h2 id="study-a-title">Study A: What can an item‑local rule certify about flexbox?</h2>
-    <p class="study-status">Bounded positive result. Finite models, exact arithmetic, and browser perturbation across real pages.</p>
+    <h3 id="study-a-title">Study A: What can an item‑local rule certify about flexbox?</h3>
+    <p class="study-status">Published <time datetime="2026-09">September 2026</time>. Bounded positive result. Finite models, exact arithmetic, and browser perturbation across real pages.</p>
     <p>Finite browser probes across 1,200 rendered pages found no sibling coupling in 45.76% of 2,255 eligible flex containers. The item-local predicate certifies 28.07% of them.</p>
     <figure class="coverage-figure">
       <figcaption>Share of 2,255 eligible flex containers</figcaption>
@@ -20,21 +20,21 @@ const flexModelHref = withBase('/research/FlexFacets.tla');
   </article>
 
   <article id="study-b" class="article-body study" aria-labelledby="study-b-title">
-    <h2 id="study-b-title">Study B: Can a policy account for what a build actually publishes?</h2>
-    <p class="study-status">Single-repository finding. An abstract disclosure model paired with inspection of emitted files.</p>
+    <h3 id="study-b-title">Study B: Can a policy account for what a build actually publishes?</h3>
+    <p class="study-status">Published <time datetime="2026-09">September 2026</time>, revised <time datetime="2026-12">December 2026</time>. Single-repository finding. An abstract disclosure model paired with inspection of emitted files.</p>
     <p>The policy declares 12 output sinks and 11 source-to-sink flows. Checking only the policy, or only the emitted bytes, does not establish publication safety, so the study checks both.</p>
     <p>Doing so exposed two gaps. A reversible representation bypassed a literal check, and two published PDFs sat outside the prior audit set. The case establishes existence, not prevalence. Boundaries fail where ownership and inventories drift.</p>
   </article>
 
   <article id="study-c" class="article-body study" aria-labelledby="study-c-title">
-    <h2 id="study-c-title">Study C: Does TLA+-guided repair improve an LLM-generated web artifact?</h2>
-    <p class="study-status">Negative feasibility result. One paid task, generated behavioral contracts, browser replay, and bounded repair.</p>
+    <h3 id="study-c-title">Study C: Does TLA+-guided repair improve an LLM-generated web artifact?</h3>
+    <p class="study-status">Published <time datetime="2026-09">September 2026</time>. Negative feasibility result. One paid task, generated behavioral contracts, browser replay, and bounded repair.</p>
     <p>The run made 13 provider requests with no retries and recorded 349,968 input and output tokens. The fresh baseline received 58/100, while the TLA+-guided run was blocked before repair and remained unscored.</p>
     <p>Offline, ordinary depth-12 search matched the synthetic TLC witness with the same 12 browser actions. Until the formal path shows value beyond that search, another paid run is not justified. Stop an expensive direction when its incremental value remains unestablished, and preserve the negative result.</p>
   </article>
 
   <div class="article-body">
-    <h2>What these studies do not establish</h2>
+    <h3>What these studies do not establish</h3>
     <p>These studies do not establish a general guarantee. The finite models, corpus observations, single-repository audit, and one-task feasibility result each support a different, bounded conclusion.</p>
   </div>
 </section>
