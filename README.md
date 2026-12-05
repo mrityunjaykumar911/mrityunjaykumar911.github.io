@@ -42,7 +42,7 @@ src/
 ├── data/
 │   ├── resume.yaml      Default published résumé
 │   ├── resume.latest.yaml
-│   │                    Public flag-gated detailed résumé
+│   │                    Public detailed résumé (/latest.html, indexed)
 │   ├── resume.local.yaml
 │   │                    Optional git-ignored development override
 │   ├── resume.ts        Loading, validation, filtering, and overlay merge

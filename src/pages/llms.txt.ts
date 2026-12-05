@@ -21,7 +21,7 @@ export const GET: APIRoute = ({ site }) => {
     ``,
     `- Role: ${resume.profile.role} at ${resume.profile.company}`,
     `- Focus: ${resume.profile.focus}`,
-    `- Experience: 12+ years across ML systems, distributed services, storage, and data infrastructure`,
+    `- Experience: ${resume.profile.years} years across ML systems, distributed services, storage, and data infrastructure`,
     ``,
     `## Engineering focus`,
     ``,
@@ -50,9 +50,9 @@ export const GET: APIRoute = ({ site }) => {
     `- [Detailed profile: RL & evaluation infrastructure](${new URL(withBase('/latest.html'), siteUrl).href})`,
     `- [Source repository](https://github.com/mrityunjaykumar911/mrityunjaykumar911.github.io)`,
     ``,
-    `## Privacy`,
+    `## Contact`,
     ``,
-    `This context intentionally excludes personal contact details and private employment records.`,
+    `This file lists no contact details. The homepage shows an email address, and the [résumé PDF](${new URL(withBase(resume.profile.resumePdf), siteUrl).href}) shows email and phone.`,
     ``,
   ];
 

@@ -566,7 +566,13 @@ test('research notes read as one article with correctly scoped evidence', async 
   await expect(studyC).toContainText('Negative feasibility result');
   await expect(studyC).toContainText('349,968');
   await expect(studyC).toContainText('remained unscored');
-  await expect(studyC).toContainText('Stop an expensive direction');
+  await expect(studyC).toContainText('The negative result is kept.');
+  // Closing aphorisms were cut in the Dec 2026 review; keep them out.
+  await expect(page.locator('main')).not.toContainText(
+    /Stop an expensive direction|Boundaries fail where|A precise bounded claim is more useful/
+  );
+  await expect(page.locator('#why-title')).toHaveText('Why this work');
+  await expect(page.locator('.method-why')).toContainText('At Microsoft');
 
   const tlaSpec = page.getByRole('link', { name: 'Inspect the TLA+ model' });
   await expect(tlaSpec).toHaveAttribute('href', '/research/FlexFacets.tla');

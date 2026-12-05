@@ -32,6 +32,8 @@ const profile = z.object({
   focus: z.string(),
   company: z.string(),
   location: z.string(),
+  /** Years of experience, e.g. "10+". The one source for every "N years" line. */
+  years: z.string().regex(/^\d+\+$/),
   email: z.string().email(),
   avatar: z.string(),
   resumePdf: z.string(),

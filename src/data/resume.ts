@@ -34,7 +34,7 @@ function validateOverlay(raw: unknown, source: string): LocalOverlay {
   return parsed.data;
 }
 
-/** Public detail used by the flag-gated static page. */
+/** Public detail for the indexed /latest.html page. */
 const publicOverlay = validateOverlay(latestRaw, 'resume.latest.yaml');
 
 /** Optional git-ignored development override. */
