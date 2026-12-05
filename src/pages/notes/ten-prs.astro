@@ -1,0 +1,209 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { withBase } from '../../lib/url';
+
+const repo = 'https://github.com/mrityunjaykumar911/mrityunjaykumar911.github.io/pull';
+const pr = (n: number) => `${repo}/${n}`;
+const img = (name: string) => withBase(`/images/notes/${name}.webp`);
+const psiBefore = 'https://pagespeed.web.dev/analysis/https-mrityunjaykumar911-github-io/t8do4du6a0otdkb79lr8gr?form_factor=mobile';
+const psiAfter32 = 'https://pagespeed.web.dev/analysis/https-mrityunjaykumar911-github-io/rgy4r2g9zn53spq5fs734l?form_factor=mobile';
+const psiAfter33a = 'https://pagespeed.web.dev/analysis/https-mrityunjaykumar911-github-io/lrlyvz1gdhzh849n40dy11?form_factor=mobile';
+const psiAfter33b = 'https://pagespeed.web.dev/analysis/https-mrityunjaykumar911-github-io/x3khns990zyvigi1xnjj5u?form_factor=mobile';
+
+/** The ten merged PRs this note covers (dependency-bot PRs excluded). */
+const prs = [
+  [21, 'Redesign hero and visual system; add semantic design-slop audit'],
+  [22, 'Mobile hero: details before accomplishments'],
+  [23, 'Study page: one reading axis, legible diagrams, stacked tables'],
+  [24, 'Port the Stony Brook profile'],
+  [28, 'Layout: opaque header, bigger portrait, larger tap targets'],
+  [29, 'Hero entrance; View Transitions between pages'],
+  [30, 'Scroll-linked motion'],
+  [31, 'Page-load and scroll motion'],
+  [32, 'Layout shift, portrait weight, inlined CSS, forced reflow'],
+  [33, 'Load gtag.js after page load'],
+  [34, 'Revert #33: deferring gtag.js cannot reduce TBT'],
+] as const;
+---
+
+<Base
+  title="Ten Pull Requests on a Résumé Site | Mrityunjay Kumar"
+  description="What ten agent-written pull requests on a résumé site had to prove: the reader's device, rules a test can fail, rule changes on the record, and the performance bill for polish."
+  canonicalPath="/notes/ten-prs.html"
+>
+  <SiteHeader homeHref={withBase('/')} />
+  <main id="main" class="article-shell">
+    <div class="article-head">
+      <p class="article-kicker">Engineering note, December 2026</p>
+      <h1 id="note-title" class="article-title">Ten pull requests on a résumé site, and what each one had to prove</h1>
+      <p class="article-byline">By <a href={withBase('/')}>Mrityunjay Kumar</a></p>
+      <p class="article-deck">An agent wrote the code for all ten. I owned the reasons, the rules, the trade-offs, and the merge button. One of the ten was wrong, and the eleventh reverts it.</p>
+    </div>
+
+    <div class="article-body">
+      <p>Between Nov 29 and Dec 4 I merged ten pull requests into this site, #21 to #33. The question for every change was the same: why does the site need this, and what evidence would show it worked? A résumé site has one reader who matters, usually a recruiter or an engineer on a phone, with less than a minute. Each PR had to earn its place against that reader and against a rule a test could enforce.</p>
+      <p>Four patterns came out of the ten PRs:</p>
+      <ol>
+        <li><strong>The reader's device decides the layout</strong>, not the desktop design (#22, #23, #28).</li>
+        <li><strong>A design rule is only real if a test can fail it</strong> (#21, #23, #24).</li>
+        <li><strong>Rules change, and the tests must change on the record</strong> (#29, #30, #31).</li>
+        <li><strong>Polish sends a bill, and only measurement reads it</strong> (#32, #33, #34).</li>
+      </ol>
+
+      <h2 id="device">The reader's device decides the layout</h2>
+      <p>The desktop design was fine. The problem was that my reader is rarely on a desktop.</p>
+      <ul>
+        <li><a href={pr(22)}><strong>#22, mobile hero.</strong></a> On a 393 px iPhone, the highlights card sat between the headline and the bio, so the introduction started at 860 px, almost two screens down. Reordering for phones moved it to 445 px. The role line also wrapped early: its box was 173 px inside a 353 px row, and Safari's <code>text-wrap: pretty</code> made it worse.</li>
+        <li><a href={pr(28)}><strong>#28, iPhone review.</strong></a> The translucent sticky header let page text ghost through while scrolling, so it became opaque. The portrait grew from 72 x 90 to 120 x 150, and contact links got wider tap targets. One proposed change was refused: darkening the muted grey. That token is shared across the site and already at 4.6:1 contrast, so changing it would restyle every page to fix one screen.</li>
+        <li><a href={pr(23)}><strong>#23, the study page.</strong></a> On phones, diagram labels rendered at 3 to 9 px and tables were clipped. Diagrams now keep labels at 11 px or more and scroll sideways when they must. Tables reflow into labeled cards, and 15 stacked chapter links became one sticky row.</li>
+      </ul>
+      <p>All of this was verified in Chromium at iPhone size, because WebKit was not available to the agent. #22 and #29 said so in the PR and asked for a check on a real iPhone. A named gap is a test plan. A hidden gap is a bug report waiting to happen.</p>
+
+      <h2 id="rules">A design rule is only real if a test can fail it</h2>
+      <p><a href={pr(21)}>#21</a> wrote the design system down in <code>DESIGN.md</code>, and then made it enforceable. It added a semantic audit with 20 "design slop" detectors that judge the rendered page: computed styles, geometry, OKLCH colour, sentence segmentation, live animations while scrolling, and where links actually go. Every detector must fire on a fixture that commits every pattern and stay silent on a clean one. A detector that cannot fire is not a test.</p>
+      <p>The most valuable rule was about content, not style: <strong>every figure on the homepage must appear in the detailed résumé.</strong> It removed a "4.6x evaluation time" claim that the published résumé did not support. On a résumé, an untraceable number is a credibility bug, and now the test suite fails on one.</p>
+      <p><a href={pr(23)}>#23</a> found the audit's blind spot. The audit ran with every <code>&lt;details&gt;</code> element closed, so the study page's collapsed technical reference was never checked. That is why clipped tables and 3 px diagram labels had passed. The audit now opens every <code>&lt;details&gt;</code> and waits for diagrams to render, and it gained three detectors for the problems it had missed.</p>
+      <p><a href={pr(24)}>#24</a> ported my old Stony Brook profile under the same discipline: each new test was watched failing before the change it covers, and the PR lists what was deliberately not ported (skills lists, awards, social links), judged against the pages of engineers in the roles I target.</p>
+      <p>The lesson from #23 generalizes. An audit is a claim about coverage, and the useful question is not "does it pass" but "what can it not see".</p>
+
+      <h2 id="rule-changes">Rules change, and the tests must change on the record</h2>
+      <p><code>DESIGN.md</code> said nothing moves on scroll. Over three PRs that rule changed, and how it changed matters more than the motion itself.</p>
+      <ul>
+        <li><a href={pr(29)}><strong>#29</strong></a> added a hero entrance and cross-page View Transitions, and still followed the rule. It took 3 of 7 reference patterns and rejected 4: two were scroll-linked, one was decorative video, and one delayed the content.</li>
+        <li><a href={pr(30)}><strong>#30</strong></a> set the rule aside, at my request, for scroll-linked motion: the hero docks into the header and work tiles grow. Doing that meant editing three existing tests. The PR listed each under "Tests changed on purpose (please review)" with the new rule it enforces. For example, the scroll-fade detector now fails only scroll-linked animation that hides content, and fixtures prove it still fires on that.</li>
+        <li><a href={pr(31)}><strong>#31</strong></a> made the change official: <code>DESIGN.md</code> now describes the new motion, with fallbacks for reduced motion, no JavaScript, print, and browsers without <code>IntersectionObserver</code>.</li>
+      </ul>
+      <p>The new tests in #30 also caught a silent platform failure. The CSS minifier folded <code>animation-timeline</code> into the <code>animation</code> shorthand, which Chrome rejects by dropping the declaration without an error. The page simply did not move. Only a test that asserts the motion exists can catch that.</p>
+      <p>With an agent writing the code, the dangerous diff is not a bad feature. It is a weakened test that makes a bad feature pass, with nothing in the diff to say so. My rule: a PR that edits a test says so in its description, and says what the test now guarantees.</p>
+
+      <h2 id="bill">Polish sends a bill, and only measurement reads it</h2>
+      <p>After the motion work, <a href={psiBefore}>PageSpeed Insights</a> scored the site 92 on mobile and 90 on desktop. The score said little. The findings behind it said a lot.</p>
+    </div>
+
+    <figure class="shots wide">
+      <div class="pair">
+        <img src={img('psi-before-mobile')} width="986" height="1038" loading="lazy" decoding="async" alt="PageSpeed Insights before the fixes, mobile: Performance 92, First Contentful Paint 2.6 s, Total Blocking Time 30 ms, Cumulative Layout Shift 0" />
+        <img src={img('psi-before-desktop')} width="986" height="1038" loading="lazy" decoding="async" alt="PageSpeed Insights before the fixes, desktop: Performance 90, Cumulative Layout Shift 0.19" />
+      </div>
+      <figcaption>Before, Dec 4 at 2:57 PM. Mobile 92 with first paint at 2.6 s; desktop 90, where CLS 0.19 is the one failing metric.</figcaption>
+    </figure>
+
+    <div class="article-body">
+      <ul>
+        <li><strong>The environment was part of the bug.</strong> Desktop CLS was 0.19, but only for non-Apple browsers. On Apple hardware the system font wins and Inter never loads. Elsewhere the headline paints in a wider fallback, wraps an extra line, and collapses when Inter arrives. The first local reproduction read 0, because the test container had Inter installed. Pinning a DejaVu fallback reproduced 0.207. A fallback face with metrics derived from the shipped Inter file brought it to 0.002.</li>
+        <li><strong>Every feature had a budget nobody declared.</strong> #31's reveal script invalidated styles and then read geometry in the same task, forcing a 36 ms reflow. Two small stylesheets blocked first paint. The portrait was a 1180 x 1475, 192 KiB file in a 120 x 150 slot, because one asset served both the page and link previews. <a href={pr(32)}>#32</a> fixed all three; a desktop visit now loads a 6.5 KiB portrait.</li>
+        <li><strong>A better metric moved cost into another metric's window, and my first fix for it was wrong.</strong> First paint dropped from 2.6 s to 1.0 s, and Total Blocking Time rose from 30 ms to 230 ms with no new code. Google Analytics' two long tasks (178 ms and 157 ms) used to finish before first paint; now they landed after it, where TBT counts them. <a href={pr(33)}>#33</a> deferred <code>gtag.js</code> until after page load, on the theory that this would move the tasks out of the window. That theory was wrong: TBT counts every long task from first paint to Time to Interactive, and TTI is placed after the last long task, so a task deferred past first paint still counts.</li>
+      </ul>
+    </div>
+
+    <figure class="shots wide">
+      <div class="pair">
+        <img src={img('psi-before-insights-1')} width="1065" height="929" loading="lazy" decoding="async" alt="PageSpeed insights before the fixes: a 36 ms forced reflow from the page's own script, and the Inter font at the end of a 553 ms critical request chain" />
+        <img src={img('psi-before-insights-2')} width="1091" height="1131" loading="lazy" decoding="async" alt="PageSpeed insights before the fixes: a 192 KiB portrait for a 168 x 210 slot, and two render-blocking stylesheets" />
+      </div>
+      <figcaption>The audits behind the score: a forced reflow traced to the page's own script, the font at the end of a 553 ms chain, a 192 KiB portrait for a 168 x 210 slot, and 640 ms of render-blocking CSS.</figcaption>
+    </figure>
+
+    <div class="article-body">
+      <h2 id="noise">Measuring #33, and why one run is not evidence</h2>
+      <p>After #33 deployed, one PageSpeed run scored mobile <a href={psiAfter33a}>91</a> with TBT 360 ms. A run one minute later scored <a href={psiAfter33b}>100</a> with TBT 60 ms. The same build, nine points apart. I had chosen #33 from a single run, so the first claim to retract was my own.</p>
+      <p>The fix to the measurement was an interleaved A/B: local Lighthouse, five runs per build, alternating builds, live <code>gtag.js</code>, medians reported.</p>
+    </div>
+
+    <div class="table-wrap wide">
+      <table>
+        <caption>Local Lighthouse, 5 interleaved runs per build, medians</caption>
+        <thead>
+          <tr><th scope="col">Build</th><th scope="col">Mobile score</th><th scope="col">Mobile TBT</th><th scope="col">Desktop TBT</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Before #33</th><td>94</td><td>294 ms</td><td>32 ms</td></tr>
+          <tr><th scope="row">After #33</th><td>90</td><td>400 ms</td><td>33 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="article-body">
+      <p>In both builds gtag's long tasks start at about 2.8 to 3.0 s, after first paint at about 1.0 s, so TBT counts them either way. #33 kept its cost, visitors who leave before load go uncounted, and bought nothing. <a href={pr(34)}>#34</a> reverts it. The test #33 added was honest: it failed on the old code and proved <code>gtag.js</code> loads after the page. It verified the mechanism, not the outcome. Only the A/B measured the outcome.</p>
+      <p>The remaining 200 to 300 ms of lab TBT on mobile is accepted. Removing it means running Analytics off the main thread or loading it only on first interaction, and neither is worth it for a résumé site.</p>
+    </div>
+
+    <div class="article-body">
+      <h2 id="agentic">What agentic development changed</h2>
+      <p>Ten PRs in six days, each with tests and a written rationale. Code was never the bottleneck. Every place the work could have gone wrong was a place where the evidence was weak: an audit that could not see collapsed content, a CLS of 0 from an environment that could not show the bug, a score that rose while a sub-metric fell.</p>
+      <p>So the gates are about evidence:</p>
+      <ol>
+        <li><strong>Reproduce against the old build before fixing.</strong> No failing baseline, no fix.</li>
+        <li><strong>Every new test must fail on the old code.</strong> #24, #29, #30, and #33 each state that their tests were watched failing first. #33 also shows the limit: a test can prove the mechanism and still miss the outcome.</li>
+        <li><strong>Test edits are declared.</strong> A PR that changes what a test guarantees says so, as #30 did.</li>
+        <li><strong>Performance claims need medians.</strong> One lab run moved nine points in a minute. Claims now rest on at least five interleaved runs per build.</li>
+        <li><strong>The agent opens PRs; a human merges.</strong> A merge deploys the site, and deploying includes trade-offs the agent can name but should not own.</li>
+      </ol>
+      <p>What stayed mine: who the reader is, which rules hold, which patterns to reject, and which costs are acceptable. The next step is to check the page-load hypotheses formally: a TLA+ model of the scripts every page runs, checked against traces recorded from each built page.</p>
+
+      <h2 id="results">Performance results</h2>
+      <p>Single PageSpeed runs for the homepage, before and after #32. #33 is measured by the A/B above instead.</p>
+    </div>
+
+    <div class="table-wrap wide">
+      <table>
+        <thead>
+          <tr><th scope="col">Metric</th><th scope="col"><a href={psiBefore}>Before</a></th><th scope="col"><a href={psiAfter32}>After #32</a></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Performance, mobile</th><td>92</td><td>96</td></tr>
+          <tr><th scope="row">Performance, desktop</th><td>90</td><td>100</td></tr>
+          <tr><th scope="row">First Contentful Paint, mobile</th><td>2.6 s</td><td>1.0 s</td></tr>
+          <tr><th scope="row">Total Blocking Time, mobile</th><td>30 ms</td><td>230 ms</td></tr>
+          <tr><th scope="row">Cumulative Layout Shift, desktop</th><td>0.19</td><td>0.002</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="shots wide">
+      <div class="pair">
+        <img src={img('psi-after32-mobile')} width="986" height="1038" loading="lazy" decoding="async" alt="PageSpeed Insights after PR 32, mobile: Performance 96, First Contentful Paint 1.0 s, Total Blocking Time 230 ms, Cumulative Layout Shift 0.002" />
+        <img src={img('psi-after32-desktop')} width="986" height="1038" loading="lazy" decoding="async" alt="PageSpeed Insights after PR 32, desktop: Performance 100, Cumulative Layout Shift 0.002" />
+      </div>
+      <figcaption>After #32, Dec 4 at 3:51 PM. Mobile 96 with first paint at 1.0 s and TBT up to 230 ms, all of it Google Analytics; desktop 100 with CLS 0.002.</figcaption>
+    </figure>
+
+    <div class="article-body">
+      <p>Beyond TBT, two warnings remain, both deliberate. GitHub Pages fixes the cache lifetime at 10 minutes, and changing that means putting a CDN in front of a static résumé. The Inter font is the last request on the critical path, but with a metric-matched fallback it no longer moves layout. Preloading it would charge every Apple visitor 72 KiB for a font they never render.</p>
+
+      <h2 id="sources">The pull requests</h2>
+      <ul class="pr-list">
+        {prs.map(([n, title]) => <li><a href={pr(n)}>#{n} {title}</a></li>)}
+      </ul>
+    </div>
+  </main>
+  <SiteFooter name="Mrityunjay Kumar" year={new Date().getFullYear()} />
+</Base>
+
+<style>
+  .article-body > ol,
+  .article-body > ul { margin-top: 22px; padding-left: 1.3em; }
+  .article-body > ol > li + li,
+  .article-body > ul > li + li { margin-top: 12px; }
+  .article-body code { font: 0.86em/1 var(--mono); }
+
+  .shots { margin: 36px auto 8px; }
+  .shots .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .shots img { width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
+  .shots figcaption { margin-top: 12px; color: var(--ink-soft); font: 15px/1.5 var(--sans); }
+
+  .table-wrap { margin: 24px auto 0; overflow-x: auto; }
+  .table-wrap table { width: 100%; border-collapse: collapse; font: 16px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+  .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--line-strong); text-align: left; }
+  .table-wrap thead th { color: var(--ink-soft); font-weight: 600; }
+  .table-wrap tbody th { font-weight: 400; }
+
+  .pr-list { list-style: none; padding-left: 0 !important; }
+  .pr-list li { font: 17px/1.5 var(--sans) !important; }
+
+  @media (max-width: 620px) {
+    .shots .pair { grid-template-columns: 1fr; }
+  }
+</style>
