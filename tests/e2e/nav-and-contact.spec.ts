@@ -15,11 +15,15 @@ test('scroll-spy follows manual scrolling to the end of the page and honors nav 
     .toBe(true);
   await expect.poll(current).toBe('#contact');
 
-  // A click on About keeps About current even though the page cannot scroll it to the top.
+  // A click on About makes About current.
   await page.locator('.site-nav a[href="#about"]').click();
   await expect.poll(current).toBe('#about');
-  // Scrolling by hand releases the pin.
-  await page.mouse.wheel(0, 400);
+  // Scrolling by hand releases the pin: back at the end of the page, Contact is current again.
+  await page.waitForTimeout(800);
+  for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 150);
+  await expect
+    .poll(() => page.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2))
+    .toBe(true);
   await expect.poll(current).toBe('#contact');
   // Back at the top, above every section, nothing is current. Wait out any smooth scroll first.
   await page.waitForTimeout(800);

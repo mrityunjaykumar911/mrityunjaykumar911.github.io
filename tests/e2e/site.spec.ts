@@ -50,7 +50,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
   const download = contact.getByRole('link', { name: 'Résumé' });
   await expect(download).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
   await expect(download).toHaveAttribute('download', '');
-  const background = page.getByRole('region', { name: 'Background' });
+  const background = page.getByRole('region', { name: 'Ten years across the stack.' });
   await expect(background).toContainText('Stony Brook');
   await expect(background.getByRole('link', { name: 'Detailed résumé' })).toHaveAttribute('href', '/latest.html');
 
@@ -87,7 +87,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
   expect(structuredData).not.toContain('"email"');
 
   // Distributed-systems research with Prof. Shuai Mu leads alongside the industry work.
-  const researchAssistantRole = page.getByRole('article', { name: /Replicating multi-core transactions/ });
+  const researchAssistantRole = page.getByRole('article', { name: /replication engine in Rolis/ });
   await expect(researchAssistantRole).toContainText('Stony Brook University, 2020');
   await expect(
     researchAssistantRole.getByText('led early-stage development and evaluation of Rolis', { exact: false })
@@ -135,15 +135,23 @@ test('homepage leads with the author and features the design proposal under Rese
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
+  // The name is the product: it is the visible h1, and the claim is its one-line tagline.
   const heroHeading = page.getByRole('heading', { level: 1 });
   await expect(heroHeading).toHaveText('Mrityunjay Kumar');
-  await expect(page.locator('.hero-headline')).toHaveText(
-    'I build distributed infrastructure that makes LLM agents reliable in production.'
-  );
+  await expect(heroHeading).not.toHaveClass(/sr-only/);
+  await expect(heroHeading).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hero-headline')).toHaveText('Reliable agents, in production.');
   await expect(page.locator('.hero-headline')).toBeInViewport({ ratio: 1 });
   await expect(page.getByText('Member of Technical Staff', { exact: false }).first()).toBeInViewport();
+  // One primary action in the hero: the résumé. The work is the secondary link.
+  const hero = page.locator('.hero');
+  await expect(hero.locator('.hero-primary')).toHaveCount(1);
+  await expect(hero.getByRole('link', { name: 'View résumé' })).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
+  await expect(hero.getByRole('link', { name: 'See my work' })).toHaveAttribute('href', '#work');
+  // No figures block in the hero: the published-figures card is gone.
+  await expect(page.locator('.hero-card')).toHaveCount(0);
   // The proposal is research, not identity: it must not sit in the hero.
-  await expect(page.locator('.hero').getByRole('link', { name: /evaluation pipeline/ })).toHaveCount(0);
+  await expect(hero.getByRole('link', { name: /evaluation pipeline/ })).toHaveCount(0);
   const feature = page.locator('#research').getByRole('article', {
     name: 'Scaling out a distributed LLM evaluation pipeline',
   });
@@ -152,23 +160,20 @@ test('homepage leads with the author and features the design proposal under Rese
   const study = feature.getByRole('link', { name: 'Scaling out a distributed LLM evaluation pipeline' });
   await expect(study).toHaveAttribute('href', '/studies/eval-pipeline.html');
   await expect(page.locator('#research .research-note a[href="/studies/eval-pipeline.html"]')).toHaveCount(0);
-  // The name stays the h1 for search and screen readers; the claim carries the visual weight.
-  await expect(heroHeading).toHaveClass(/sr-only/);
-  expect(await page.locator('.hero-headline').evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
-    'Inter Variable'
-  );
-  // Depth: the highlights card is the raised layer beside the claim, holding three published figures.
-  const card = page.locator('.hero-card');
-  await expect(card).toBeInViewport();
-  await expect(card.locator('li')).toHaveCount(3);
-  await expect(card.locator('li').first()).toContainText('7,000');
-  // DESIGN.md: one card radius everywhere, and the featured card is the only element that casts a shadow.
-  expect(await card.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
-  const tile = page.locator('.work-entry').first();
-  expect(await tile.evaluate((element) => getComputedStyle(element).boxShadow)).toBe('none');
+  expect(await heroHeading.evaluate((element) => getComputedStyle(element).fontFamily)).toContain('Inter Variable');
+  // DESIGN.md: bands set the depth (black hero, parchment work, white writing), every card shares
+  // one radius, and no card casts a resting shadow.
+  expect(await hero.evaluate((element) => getComputedStyle(element).borderImageSource)).toContain('rgb(0, 0, 0)');
   const radius = (element: Element) => getComputedStyle(element).borderTopLeftRadius;
-  expect(await card.evaluate(radius)).toBe('18px');
-  expect(await tile.evaluate(radius)).toBe('18px');
+  for (const card of [
+    page.locator('.work-entry').first(),
+    page.locator('.work-entry').last(),
+    page.locator('.featured-study'),
+    page.locator('.research-note').first(),
+  ]) {
+    expect(await card.evaluate(radius)).toBe('28px');
+    expect(await card.evaluate((element) => getComputedStyle(element).boxShadow)).toBe('none');
+  }
   // The sticky bar is opaque: content scrolls underneath it, but no page text shows through.
   const header = page.locator('.site-header');
   expect(await header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
@@ -176,19 +181,24 @@ test('homepage leads with the author and features the design proposal under Rese
     await header.evaluate((element) => getComputedStyle(element, '::before').backdropFilter)
   ).toContain('blur');
   expect(await header.evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe(
-    'rgb(245, 245, 247)'
+    'rgb(22, 22, 23)'
   );
 
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
   expect(workBox).not.toBeNull();
-  expect(workBox!.y).toBeLessThan(900);
-  await expect(page.locator('.work-entry')).toHaveCount(3);
+  expect(workBox!.y).toBeLessThan(1000);
+  // Bento: the lead card spans the row, and the other three share the row below it.
+  await expect(page.locator('.work-entry')).toHaveCount(4);
   await expect(page.locator('.work-entry h3')).toHaveText([
-    'Running and evaluating PowerPoint agents',
-    'Metadata repair and crash recovery in vSAN',
-    'Replicating multi-core transactions with Rolis',
+    'I run and evaluate PowerPoint’s AI agents at scale.',
+    'I led crash recovery for vSAN metadata.',
+    'I built the replication engine in Rolis.',
+    'I shipped data, ML and embedded systems.',
   ]);
+  const boxes = await page.locator('.work-entry').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  expect(boxes[0].width).toBeGreaterThan(boxes[1].width * 2.5);
+  expect(new Set(boxes.slice(1).map((box) => Math.round(box.top))).size).toBe(1);
   await expect(page.getByRole('link', { name: 'Full experience' })).toHaveAttribute('href', '/latest.html');
   await study.click();
   await expect(page).toHaveURL(/\/studies\/eval-pipeline\.html$/);
@@ -201,16 +211,16 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
 
   const hero = await page.locator('.hero').boundingBox();
   const portrait = await page.locator('.hero-identity img').boundingBox();
-  // The name stays the h1 for search and screen readers; the claim carries the visual weight.
+  // The name carries the visual weight; the claim sits under it.
   const headlineSize = await page
-    .locator('.hero-headline')
+    .locator('.hero-name')
     .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
 
   expect(hero).not.toBeNull();
   expect(portrait).not.toBeNull();
   expect(hero!.width).toBeGreaterThanOrEqual(1120);
   expect(hero!.width).toBeLessThanOrEqual(1440);
-  expect(portrait!.width).toBe(120);
+  expect(portrait!.width).toBe(148);
   expect(headlineSize).toBeGreaterThanOrEqual(64);
 
   for (const [selector, minimum] of [
@@ -238,8 +248,11 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
     await page.locator('body').evaluate((element) => getComputedStyle(element, '::before').display)
   ).toBe('none');
 
+  // Sections are separated by full-bleed colour bands, not rules.
   const engineering = page.locator('.selected-work');
-  expect(await engineering.evaluate((element) => getComputedStyle(element).borderTopStyle)).toBe('solid');
+  expect(await engineering.evaluate((element) => getComputedStyle(element).borderImageSource)).toContain(
+    'rgb(245, 245, 247)'
+  );
   expect(
     await engineering.locator('.work-context').first().evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).fontSize)
@@ -292,10 +305,10 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
 test('production accounts cite their sources and writing links to the studies and publications', async ({ page }) => {
   await page.goto('/');
 
-  const microsoftRole = page.getByRole('article', { name: /PowerPoint agents/ });
+  const microsoftRole = page.getByRole('article', { name: /PowerPoint’s AI agents/ });
   await expect(microsoftRole).toContainText('2022 to present');
   await expect(microsoftRole.getByRole('link')).toHaveAttribute('href', '/latest.html#work');
-  const storage = page.getByRole('article', { name: /crash recovery in vSAN/ });
+  const storage = page.getByRole('article', { name: /crash recovery for vSAN/ });
   await expect(storage.getByRole('link')).toHaveAttribute('href', 'https://patents.google.com/patent/US11573860B1');
 
   const writing = page.getByRole('list', { name: 'Research and writing index' });
@@ -525,13 +538,14 @@ test('portrait and identity remain aligned without overlap', async ({ page }) =>
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto('/?flags=latest');
 
+  // Centred stack: the portrait sits above the name, on the same axis, never over it.
   const frame = await page.locator('.hero-identity img').boundingBox();
-  const caption = await page.locator('.hero-identity p').boundingBox();
+  const name = await page.locator('.hero-name').boundingBox();
 
   expect(frame).not.toBeNull();
-  expect(caption).not.toBeNull();
-  expect(caption!.x).toBeGreaterThanOrEqual(frame!.x + frame!.width);
-  expect(Math.abs(caption!.y - frame!.y)).toBeLessThanOrEqual(2);
+  expect(name).not.toBeNull();
+  expect(name!.y).toBeGreaterThanOrEqual(frame!.y + frame!.height);
+  expect(Math.abs(frame!.x + frame!.width / 2 - (name!.x + name!.width / 2))).toBeLessThanOrEqual(2);
 });
 
 test('research notes read as one article with correctly scoped evidence', async ({ page, request }) => {

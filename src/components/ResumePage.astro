@@ -182,12 +182,12 @@ const consoleHint = `
   <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} />
 
   <main id="main">
-    <Hero profile={profile} showHighlights={isPublicationHome} />
+    <Hero profile={profile} />
     {isPublicationHome ? <SelectedWork /> : <><SignalStrip signals={profile.signals} /><Work id="work" roles={experience} /></>}
     <Research id="research" research={research} featuredStudy={featuredStudy} />
     {!isPublicationHome && <Projects id="projects" projects={resolved.projects} />}
     <About id="about" paragraphs={profile.about} capabilities={capabilities} education={education} compact={isPublicationHome} pronunciation={profile.pronunciation} />
-    <Contact links={links} />
+    <Contact links={links} heading={profile.contactHeading} />
   </main>
 
   <SiteFooter name={profile.name} year={buildYear} />

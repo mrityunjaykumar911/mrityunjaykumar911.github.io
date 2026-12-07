@@ -5,165 +5,145 @@ import { PORTRAIT_SIZES, portraitSrc, portraitSrcset } from '../lib/portrait';
 
 interface Props {
   profile: Resume['profile'];
-  /** Show the raised highlights card beside the claim (homepage only). */
-  showHighlights?: boolean;
 }
 
-const { profile, showHighlights = false } = Astro.props;
-// Each word sits in its own mask so the claim can rise in word by word on load.
-// The spaces stay real text, so copy, search and screen readers see one sentence.
-const headlineWords = profile.headline.replace(/\*/g, '').trim().split(/\s+/);
+const { profile } = Astro.props;
+// The name is the product: it leads, large, and rises in word by word on load.
+// The spaces stay real text, so copy, search and screen readers see one name.
+const nameWords = profile.name.trim().split(/\s+/);
+const claim = profile.headline.replace(/\*/g, '').trim();
 ---
 
-<section id="hero" class={showHighlights ? 'hero has-card' : 'hero'} aria-labelledby="hero-title">
-  <h1 id="hero-title" class="sr-only">{profile.name}</h1>
-  <p class="hero-headline">
-    {headlineWords.map((word, i) => (
-      <Fragment>
-        <span class="word" style={`--i: ${i}`}><span>{word}</span></span>{i < headlineWords.length - 1 ? ' ' : ''}
-      </Fragment>
-    ))}
-  </p>
-
-  <div class="hero-bottom">
-    <div class="hero-identity">
-      <img
-        src={portraitSrc(profile.avatar)}
-        srcset={portraitSrcset(profile.avatar)}
-        sizes={PORTRAIT_SIZES}
-        alt={`Portrait of ${profile.name}`}
-        width="120"
-        height="150"
-        loading="eager"
-        decoding="async"
-      />
-      <p>{profile.role}<br /><strong>{profile.company}</strong><span>{profile.location}</span></p>
-    </div>
-    <div class="hero-copy">
-      <p class="hero-intro">{profile.intro}</p>
-      <a class="method-signal" href={withBase('/method.html')}>Engineering notes</a>
-    </div>
+<section id="hero" class="hero band band-night" aria-labelledby="hero-title">
+  <div class="hero-identity">
+    <img
+      src={portraitSrc(profile.avatar)}
+      srcset={portraitSrcset(profile.avatar)}
+      sizes={PORTRAIT_SIZES}
+      alt={`Portrait of ${profile.name}`}
+      width="148"
+      height="148"
+      loading="eager"
+      decoding="async"
+    />
   </div>
 
-  {
-    showHighlights && (
-      <div class="hero-stage">
-        <ul class="hero-card" aria-label="Highlights">
-          {profile.signals.map((signal, i) => (
-            <li style={`--i: ${i}`}>
-              <strong>{signal.value}</strong>
-              <span>{signal.label}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
+  <h1 id="hero-title" class="hero-name" translate="no">
+    {nameWords.map((word, i) => (
+      <Fragment>
+        <span class="word" style={`--i: ${i}`}><span>{word}</span></span>{i < nameWords.length - 1 ? ' ' : ''}
+      </Fragment>
+    ))}
+  </h1>
+  <p class="hero-headline">{claim}</p>
+
+  <div class="hero-bottom">
+    <p class="hero-intro">{profile.intro}</p>
+    <div class="hero-actions">
+      <a class="hero-primary" href={withBase(profile.resumePdf)} download target="_blank" rel="noreferrer">View résumé</a>
+      <a class="hero-secondary" href="#work">See my work</a>
+    </div>
+    <p class="hero-meta">{profile.role} at <strong>{profile.company}</strong>, {profile.location}</p>
+  </div>
 </section>
 
 <style>
-  .hero { width: var(--content); margin: 0 auto; padding: 52px 0 56px; }
-
-  /* Three planes: the lit paper (far), the raised card (middle), the claim (near, and largest). */
-  .hero.has-card {
-    display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 80px; align-items: center;
-    grid-template-areas: 'headline stage' 'bottom stage';
-  }
-  .has-card .hero-headline { grid-area: headline; align-self: end; }
-  .has-card .hero-stage { grid-area: stage; }
-  .has-card .hero-bottom { grid-area: bottom; min-width: 0; align-self: start; }
-
-  .hero-headline {
-    max-width: 17ch; font: 600 64px/1.07 var(--display); letter-spacing: -0.028em; color: var(--ink);
-    text-wrap: balance; font-optical-sizing: auto;
+  /* A product-page hero: black band, centred, the name as the product and the claim as its line. */
+  .hero {
+    width: var(--content);
+    margin: 0 auto;
+    padding: 88px 0 120px;
+    text-align: center;
   }
 
-  .hero-bottom { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; margin-top: 36px; }
-  .hero-identity { display: flex; align-items: flex-start; gap: 16px; }
+  .hero-identity { display: flex; justify-content: center; }
   .hero-identity img {
-    width: 120px; height: 150px; object-fit: cover; border-radius: 8px;
+    width: 148px; height: 148px; object-fit: cover; object-position: center 22%;
+    border-radius: 50%;
+    outline: 1px solid rgba(255, 255, 255, 0.16); outline-offset: -1px;
   }
-  /* Small metadata uses --ink-meta (about 9:1 on paper); --ink-soft measured only 4.7:1 at 14-15px. */
-  /* The text takes the rest of the row, so the role never wraps early (Safari sizes a pretty-wrapped flex item tight). */
-  .hero-identity p { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; color: var(--ink-meta); letter-spacing: -0.005em; text-wrap: wrap; }
-  .hero-identity strong { color: var(--ink); font-weight: 600; }
-  .hero-identity span { display: block; margin-top: 12px; font-size: 14px; }
-  .hero-copy { min-width: 0; }
-  .hero-intro { max-width: 50ch; font-size: 19px; line-height: 1.44; color: var(--ink-soft); }
-  .method-signal {
-    display: inline-flex; gap: 6px; align-items: center; min-height: 44px; margin-top: 10px;
-    font-size: 17px; color: var(--accent); text-decoration: none;
+
+  .hero-name {
+    margin-top: 36px;
+    font: 600 clamp(48px, 7.4vw, 96px)/1.02 var(--display);
+    letter-spacing: -0.045em;
+    color: var(--night-ink);
   }
-  .method-signal:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* The claim is one line in one gradient, end to end: no word is set apart from the rest. */
+  .hero-headline {
+    max-width: 22ch; margin: 14px auto 0;
+    font: 600 clamp(28px, 3.6vw, 48px)/1.1 var(--display);
+    letter-spacing: -0.035em; text-wrap: balance;
+    color: var(--tagline-from);
+    background: linear-gradient(90deg, var(--tagline-from), var(--tagline-to));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-bottom { display: grid; justify-items: center; }
+  .hero-intro {
+    max-width: 36em; margin-top: 26px;
+    font-size: 21px; line-height: 1.45; color: var(--night-soft);
+  }
+
+  .hero-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 12px 28px; margin-top: 36px;
+  }
+  .hero-primary {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px;
+    border-radius: 980px; background: var(--accent-focus); color: #fff;
+    font-size: 17px; text-decoration: none;
+  }
+  .hero-primary:hover { background: #0077ed; }
+  .hero-secondary {
+    display: inline-flex; align-items: center; min-height: 48px;
+    font-size: 17px; color: var(--accent-on-dark); text-decoration: none;
+  }
+  .hero-secondary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .hero-actions a:focus-visible { outline-color: var(--accent-on-dark); }
   @media (prefers-reduced-motion: no-preference) {
-    .method-signal { transition: transform 0.2s ease; }
-    .method-signal:active { transform: scale(0.97); }
+    .hero-actions a { transition: transform 0.2s ease, background-color 0.2s ease; }
+    .hero-actions a:active { transform: scale(0.97); }
   }
 
-  /* The featured object: the only element in the system that casts a shadow. */
-  .hero-card {
-    list-style: none; margin: 0; padding: 8px 32px;
-    background: var(--surface); border-radius: var(--radius-card);
-    box-shadow: var(--shadow-object);
-  }
-  .hero-card li { display: grid; gap: 6px; padding: 24px 0; }
-  .hero-card li + li { border-top: 1px solid var(--hairline); }
-  .hero-card strong { font: 600 40px/1.1 var(--display); letter-spacing: -0.022em; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .hero-card span { font-size: 17px; line-height: 1.35; color: var(--ink-soft); text-wrap: pretty; }
+  /* Small metadata keeps a high contrast on black (about 12:1). */
+  .hero-meta { margin-top: 30px; font-size: 15px; line-height: 1.45; color: #d2d2d7; }
+  .hero-meta strong { color: var(--night-ink); font-weight: 600; }
 
-  /* Load sequence (about 1.2 s): the claim fades up word by
-     word, the portrait opens in a circle, the details fade up, and the card
-     lifts in with its figures following one by one. The static state is the
-     default; the sequence is opted into only when motion is welcome and the
-     page was not reached by a view transition (then the transition moves
-     the hero instead). */
+  /* Load sequence (about 1.2 s): the portrait opens in a circle, the name rises in word by word,
+     then the claim, the intro and the actions fade up. The static state is the default; the
+     sequence is opted into only when motion is welcome and the page was not reached by a view
+     transition (then the transition moves the hero instead). */
   .hero { --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1); }
   .hero-identity img { view-transition-name: hero-portrait; }
-  /* No clipping masks: a masked word showed as half a line mid-animation. Each word fades
-     up a short distance instead, so every frame reads as whole text. */
-  .hero-headline .word { display: inline-block; vertical-align: top; }
-  .hero-headline .word > span { display: inline-block; }
+  /* No clipping masks: each word fades up a short distance, so every frame reads as whole text. */
+  .hero-name .word { display: inline-block; vertical-align: top; }
+  .hero-name .word > span { display: inline-block; }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-arrival='transition'])) .hero-headline .word > span {
-      animation: word-rise 620ms var(--ease-entrance) calc(60ms + var(--i) * 40ms) both;
+    :global(html:not([data-arrival='transition'])) .hero-identity img { animation: portrait-open 720ms var(--ease-entrance) 40ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-name .word > span {
+      animation: word-rise 620ms var(--ease-entrance) calc(160ms + var(--i) * 60ms) both;
     }
-    :global(html:not([data-arrival='transition'])) .hero-identity img { animation: portrait-open 720ms var(--ease-entrance) 360ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-bottom > * { animation: detail-in 620ms var(--ease-entrance) 460ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 560ms; }
-    :global(html:not([data-arrival='transition'])) .hero-card { animation: card-rise 820ms var(--ease-entrance) 260ms both; }
-    /* Figures start with the card, so it is never an empty white box on screen. */
-    :global(html:not([data-arrival='transition'])) .hero-card li { animation: detail-in 480ms var(--ease-entrance) calc(280ms + var(--i) * 60ms) both; }
+    :global(html:not([data-arrival='transition'])) .hero-headline { animation: detail-in 620ms var(--ease-entrance) 300ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-bottom > * { animation: detail-in 620ms var(--ease-entrance) 420ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 500ms; }
+    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * + * { animation-delay: 580ms; }
   }
   @keyframes word-rise { from { opacity: 0; transform: translateY(0.3em); } to { opacity: 1; transform: none; } }
   @keyframes portrait-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
   @keyframes detail-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-  @keyframes card-rise { from { opacity: 0; transform: translateY(48px) scale(0.97); } to { opacity: 1; transform: none; } }
 
-  @media (max-width: 1100px) {
-    .hero.has-card { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 48px; }
-    .hero-headline { font-size: 52px; }
-    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .hero-card { padding: 8px 26px; }
-    .hero-card strong { font-size: 34px; }
-  }
-  @media (max-width: 900px) {
-    .hero.has-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'headline' 'bottom' 'stage'; }
-    .has-card .hero-stage { margin-top: 48px; }
-    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  }
   @media (max-width: 700px) {
-    .hero { padding: 32px 0 20px; }
-    .hero-headline { font-size: 44px; letter-spacing: -0.022em; }
-    .has-card .hero-stage { margin-top: 36px; }
-    .hero-card { padding: 2px 20px; box-shadow: 2px 4px 22px rgba(0, 0, 0, 0.16); }
-    .hero-card li { gap: 2px; padding: 14px 0; }
-    .hero-card strong { font-size: 28px; }
-    .hero-card span { font-size: 15px; }
-    .hero-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 32px; }
-    .hero-identity img { width: 96px; height: 120px; border-radius: 12px; }
-    .hero-identity p { font-size: 14px; }
-    .hero-identity span { margin-top: 3px; }
-    .hero-intro { font-size: 17px; }
+    .hero { padding: 48px 0 72px; }
+    .hero-identity img { width: 120px; height: 120px; }
+    .hero-name { margin-top: 28px; }
+    .hero-intro { font-size: 18px; }
+    .hero-meta { font-size: 14px; }
   }
-  @media (max-width: 370px) { .hero-headline { font-size: 38px; } }
+
+  @media (forced-colors: active) {
+    .hero-headline { -webkit-text-fill-color: CanvasText; background: none; }
+  }
 </style>

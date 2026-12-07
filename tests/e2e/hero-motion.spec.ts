@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Three kinds of motion:
-// 1. Load: a CSS-only hero sequence that ends within 1.3 s (the claim rises in
-//    word by word, the portrait opens, details and the card follow).
+// 1. Load: a CSS-only hero sequence that ends within 1.3 s (the portrait opens,
+//    the name rises in word by word, the claim and details follow).
 // 2. Scroll: sections and cards rise in once as they enter the viewport, and a
 //    thin bar under the sticky header tracks reading progress.
 // 3. Moving between pages: a cross-document view transition. Shared elements
@@ -13,11 +13,11 @@ const heroAnimationEnds = (page: Page) =>
   page.locator('.hero').evaluate((hero) =>
     hero.getAnimations({ subtree: true }).map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
 
-test('load: the claim rises in word by word and the sequence ends within 1.3 s', async ({ page }) => {
+test('load: the name rises in word by word and the sequence ends within 1.3 s', async ({ page }) => {
   await page.goto('/');
-  const headline = page.locator('.hero-headline');
+  const headline = page.locator('.hero-name');
   const words = headline.locator('.word > span');
-  expect(await words.count()).toBeGreaterThan(3);
+  expect(await words.count()).toBeGreaterThan(1);
   await expect(words.first()).toHaveCSS('animation-name', 'word-rise');
   // Words enter one after another, and the sentence still reads as one line of text.
   const delays = await words.evaluateAll((spans) => spans.map((s) => Number(s.getAnimations()[0].effect!.getTiming().delay)));
@@ -26,21 +26,23 @@ test('load: the claim rises in word by word and the sequence ends within 1.3 s',
   expect((await headline.innerText()).replace(/\s+/g, ' ').trim()).toMatch(/^\S+( \S+)+$/);
   await expect(page.locator('.site-header')).toHaveCSS('animation-name', 'header-in');
   await expect(page.locator('.hero-identity img')).toHaveCSS('animation-name', 'portrait-open');
-  await expect(page.locator('.hero-card')).toHaveCSS('animation-name', 'card-rise');
+  await expect(page.locator('.hero-headline')).toHaveCSS('animation-name', 'detail-in');
   expect(Math.max(...(await heroAnimationEnds(page)))).toBeLessThanOrEqual(1300);
 });
 
-test('load: portrait opens from a circle and the card fades in after the details', async ({ page }) => {
+test('load: portrait opens from a circle and the claim fades in after the name', async ({ page }) => {
   await page.goto('/');
   const portraitStart = await page.locator('.hero-identity img').evaluate((el) =>
     String((el.getAnimations()[0].effect as KeyframeEffect).getKeyframes()[0].clipPath));
   expect(portraitStart).toMatch(/^circle\(0/);
-  const card = await page.locator('.hero-card').evaluate((el) => {
+  const nameDelay = await page.locator('.hero-name .word > span').first().evaluate((el) =>
+    Number(el.getAnimations()[0].effect!.getTiming().delay));
+  const claim = await page.locator('.hero-headline').evaluate((el) => {
     const a = el.getAnimations()[0];
     return { opacity: String((a.effect as KeyframeEffect).getKeyframes()[0].opacity), delay: a.effect!.getTiming().delay };
   });
-  expect(card.opacity).toBe('0');
-  expect(Number(card.delay)).toBeGreaterThan(0);
+  expect(claim.opacity).toBe('0');
+  expect(Number(claim.delay)).toBeGreaterThan(nameDelay);
   await page.waitForTimeout(1500);
   const faded = await page.locator('.hero').evaluate((hero) =>
     [...hero.querySelectorAll('*')].filter((el) => Number(getComputedStyle(el).opacity) < 1).length);

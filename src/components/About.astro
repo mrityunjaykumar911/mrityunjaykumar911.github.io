@@ -16,12 +16,12 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
 ---
 
 {compact ? (
-  <section class="backstory" id={id} aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>Background</h2>
+  <section class="backstory band band-night" id={id} aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`}>Ten years across the stack.</h2>
     <div>
+      <p class="backstory-lede">From firmware to agents.</p>
+      <p>I started in embedded audio at MediaTek and built data and ML systems at Talentica. A master’s at Stony Brook turned that into distributed systems research. That led to storage recovery at VMware, and now to infrastructure for AI agents at Microsoft.</p>
       {pronunciation && <p class="pronunciation">My name is pronounced <span class="pronounced-name">{pronunciation}</span>.</p>}
-      <p>I have worked across the stack for more than ten years. At MediaTek I wrote embedded audio and Bluetooth software for feature phones. At Talentica I built data and ML systems: a C++ delta-sync service, a financial-document search engine, and real-time ML pipelines on Storm and Kafka.</p>
-      <p>A master’s at Stony Brook turned that into distributed systems research. That led to storage recovery at VMware, and now to infrastructure for AI agents at Microsoft.</p>
       <a href={withBase('/latest.html')}>Detailed résumé</a>
     </div>
   </section>
@@ -71,12 +71,18 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
 )}
 
 <style>
-  .backstory { width: var(--content); margin: 0 auto; padding: 48px 0; border-top: 1px solid var(--line-strong); display: grid; grid-template-columns: minmax(160px, .42fr) minmax(0, 1fr); gap: var(--grid-gap); }
-  .backstory h2 { font: 600 30px/1.2 var(--display); letter-spacing: -0.03em; }
-  .backstory p { max-width: 62ch; font-size: 19px; line-height: 1.5; }
-  .backstory p + p { margin-top: 12px; }
-  .backstory a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--accent-strong); text-underline-offset: 4px; }
-  @media (max-width: 700px) { .backstory { grid-template-columns: 1fr; gap: 12px; padding: 32px 0; } }
+  /* Background: a black band, centred, like the closing chapter of a product page. */
+  .backstory { width: var(--content); margin: 0 auto; padding: 130px 0; text-align: center; }
+  .backstory h2 { max-width: 20ch; margin: 0 auto; font: 600 clamp(36px, 5vw, 56px)/1.07 var(--display); letter-spacing: -0.035em; color: var(--night-ink); }
+  .backstory > div { display: grid; justify-items: center; }
+  .backstory .backstory-lede { margin-top: 8px; font: 600 clamp(24px, 3vw, 36px)/1.15 var(--display); letter-spacing: -0.03em; color: var(--night-soft); }
+  .backstory p { max-width: 36em; font-size: 19px; line-height: 1.55; color: var(--night-soft); }
+  .backstory p + p { margin-top: 24px; }
+  .backstory .pronunciation { font-size: 15px; color: #d2d2d7; }
+  .backstory a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: 17px; color: var(--accent-on-dark); text-decoration: none; }
+  .backstory a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .backstory a:focus-visible { outline-color: var(--accent-on-dark); }
+  @media (max-width: 700px) { .backstory { padding: 80px 0; } .backstory p { font-size: 17px; } }
 
   .about-grid {
     display: grid;
