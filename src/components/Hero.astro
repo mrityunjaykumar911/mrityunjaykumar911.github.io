@@ -41,7 +41,7 @@ const claim = profile.headline.replace(/\*/g, '').trim();
     <p class="hero-intro">{profile.intro}</p>
     <div class="hero-actions">
       <a class="hero-primary" href={withBase(profile.resumePdf)} download target="_blank" rel="noreferrer">View résumé</a>
-      <a class="hero-secondary" href="#work">See my work</a>
+      <a class="hero-secondary" href={withBase('/method.html')}>Read my research</a>
     </div>
     <p class="hero-meta">{profile.role} at <strong>{profile.company}</strong>, {profile.location}</p>
   </div>

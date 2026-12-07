@@ -287,6 +287,12 @@ experience:
       - C / C++
 
 research:
+  # The strip above the homepage bar. Point it at the newest published item, or set it to null.
+  latest:
+    label: New research proposal
+    title: The Run Broke, Not the Model
+    href: https://mrityunjaykumar911.github.io/studies/run-broke-not-model.html
+
   feature:
     label: Graduate Research Assistant at Stony Brook University, 2020, advised by Prof. Shuai Mu
     title: Replicating multi-core transactions without giving up performance.

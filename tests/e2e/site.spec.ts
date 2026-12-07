@@ -143,11 +143,13 @@ test('homepage leads with the author and features the design proposal under Rese
   await expect(page.locator('.hero-headline')).toHaveText('Reliable agents, in production.');
   await expect(page.locator('.hero-headline')).toBeInViewport({ ratio: 1 });
   await expect(page.getByText('Member of Technical Staff', { exact: false }).first()).toBeInViewport();
-  // One primary action in the hero: the résumé. The work is the secondary link.
+  // One primary action in the hero: the résumé. The research is the secondary link (the work
+  // starts right below the hero, so a jump to it adds nothing).
   const hero = page.locator('.hero');
   await expect(hero.locator('.hero-primary')).toHaveCount(1);
   await expect(hero.getByRole('link', { name: 'View résumé' })).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
-  await expect(hero.getByRole('link', { name: 'See my work' })).toHaveAttribute('href', '#work');
+  await expect(hero.getByRole('link', { name: 'Read my research' })).toHaveAttribute('href', '/method.html');
+  await expect(hero.locator('a[href="#work"]')).toHaveCount(0);
   // No figures block in the hero: the published-figures card is gone.
   await expect(page.locator('.hero-card')).toHaveCount(0);
   // The proposal is research, not identity: it must not sit in the hero.
