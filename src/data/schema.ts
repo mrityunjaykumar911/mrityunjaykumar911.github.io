@@ -132,6 +132,11 @@ const research = z.object({
       .default(null),
   }),
   notes: z.array(researchNote).min(1),
+  /** The newest published item, shown in the strip above the homepage bar. Null hides the strip. */
+  latest: z
+    .object({ label: z.string(), title: z.string(), href })
+    .nullable()
+    .default(null),
 });
 
 /** A graduate coursework or lab project: title, one sentence, then course or lab. */

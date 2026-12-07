@@ -50,7 +50,9 @@ motion:
 ## Overview
 
 The homepage reads like a product page. The name is the product, so it leads: portrait, name,
-then the claim as a one-line tagline, one sentence of intro, and one primary action (the résumé).
+then the claim as a one-line tagline, one sentence of intro, one primary action (the résumé) and
+one text link (the research). On the homepage a one-line strip above the bar points at the newest
+published item (`research.latest` in `resume.yaml`).
 Each chapter after that sits on its own full-bleed band: what I have built (parchment, bento of
 white cards), what I write (white, bento of parchment cards), the background (black, centred),
 and contact (parchment). There is no figures card: claims are made in words, and proof is one

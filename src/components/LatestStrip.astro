@@ -1,0 +1,44 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  href: string;
+}
+
+const { label, title, href } = Astro.props;
+---
+
+<aside class="latest-strip" aria-label="Latest">
+  <p><span class="latest-label">{label}:</span> <strong>{title}.</strong> <a href={href}>Read it</a></p>
+</aside>
+
+<style>
+  /* One line above the bar, pointing at the newest published item. It scrolls away; the bar stays. */
+  .latest-strip {
+    padding: 10px 20px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .latest-label { color: var(--ink-meta); }
+  .latest-strip strong { font-weight: 600; }
+
+  .latest-strip a {
+    display: inline-flex;
+    align-items: center;
+    /* A 44px target that does not make the strip taller. */
+    min-height: 44px;
+    margin-block: -10px;
+    margin-left: 6px;
+    vertical-align: middle;
+    color: var(--accent-strong);
+    text-decoration: none;
+  }
+
+  .latest-strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media print { .latest-strip { display: none; } }
+</style>

@@ -11,6 +11,7 @@ import Projects from './Projects.astro';
 import Contact from './Contact.astro';
 import SiteFooter from './SiteFooter.astro';
 import PreviewBanner from './PreviewBanner.astro';
+import LatestStrip from './LatestStrip.astro';
 
 import { resolveResume } from '../data/resume';
 import { stripMarkup } from '../lib/text';
@@ -50,10 +51,11 @@ const researchHref = (href: string) => {
     ? withBase(`${url.pathname}${url.search}${url.hash}`)
     : href;
 };
-const { feature, notes } = resolved.research;
+const { feature, notes, latest } = resolved.research;
 const research = {
   feature: { ...feature, link: feature.link && { ...feature.link, href: researchHref(feature.link.href) } },
   notes: notes.map((note) => ({ ...note, href: note.href && researchHref(note.href) })),
+  latest: latest && { ...latest, href: researchHref(latest.href) },
 };
 
 const nav = [
@@ -178,6 +180,8 @@ const consoleHint = `
   }
 
   {preview.active && <PreviewBanner flags={[...preview.flags]} hidden={hideBanner} />}
+
+  {isPublicationHome && research.latest && <LatestStrip {...research.latest} />}
 
   <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} />
 
