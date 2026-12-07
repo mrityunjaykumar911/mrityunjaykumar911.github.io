@@ -22,8 +22,8 @@ const notes = featuredHref
   : research.notes;
 ---
 
-<section class="research-section" id={id} aria-labelledby={`${id}-title`}>
-  <h2 id={`${id}-title`}>Research &amp; writing</h2>
+<section class:list={['research-section', { 'band band-white': featuredHref }]} id={id} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}>{featuredHref ? 'What I write' : 'Research & writing'}</h2>
 
   <div class:list={['research-grid', { 'is-index': featuredHref }]}>
     {!featuredHref && (
@@ -45,7 +45,7 @@ const notes = featuredHref
       <article class="featured-study" aria-labelledby="featured-study-title">
         <h3 id="featured-study-title"><a href={featuredStudy.href}>{featuredStudy.title}</a></h3>
         <p class="note-type">Proposed architecture study</p>
-        <p class="featured-summary">A timed-out model call leaves the grader nothing to score. This proposal reports accuracy and coverage separately, and retries a failed grade on the stored answer instead of generating a new one.</p>
+        <p class="featured-summary">When a run breaks, the model should not take the blame. A timed-out model call leaves the grader nothing to score, so this proposal reports accuracy and coverage separately, and retries a failed grade on the stored answer instead of generating a new one.</p>
       </article>
     )}
 
@@ -203,4 +203,42 @@ const notes = featuredHref
 
 <style>
   .featured-study .note-type { margin-top: 8px; }
+
+  /* Homepage: the same bento as the work above. The study leads across the row; each entry is
+     one card whose title link covers it. Cards are parchment on the white band. */
+  .research-section.band { padding: 110px 0; border-top: 0; }
+  .band > h2 { margin-bottom: 48px; font-size: clamp(36px, 5vw, 56px); line-height: 1.07; letter-spacing: -0.035em; }
+  .research-grid.is-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+  .is-index .featured-study,
+  .is-index .research-note {
+    position: relative; display: flex; flex-direction: column; gap: 6px;
+    max-width: none; padding: 32px; background: var(--paper); border: 0; border-radius: var(--radius-card);
+  }
+  .is-index .featured-study { grid-column: 1 / -1; padding: clamp(32px, 5vw, 56px); }
+  .is-index .featured-study h3 { margin-top: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.03em; max-width: 24ch; }
+  .is-index .research-notes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .is-index .research-note:first-child { padding-top: 32px; }
+  .is-index .research-note h3 { font-size: 23px; line-height: 1.2; letter-spacing: -0.02em; }
+  .is-index h3 a,
+  .is-index .research-note a { color: var(--ink); text-decoration: none; }
+  .is-index h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .is-index h3 a:hover { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 4px; }
+  .is-index h3 a:focus-visible { outline: none; }
+  .is-index h3 a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-index .featured-study,
+    .is-index .research-note { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .is-index :is(.featured-study, .research-note):has(h3 a:hover) { transform: translateY(-4px); }
+  }
+  @media (max-width: 900px) {
+    .research-grid.is-index,
+    .is-index .research-notes { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .is-index .featured-study { padding: 32px; border-bottom: 0; }
+  }
+  @media (max-width: 700px) {
+    .research-section.band { padding: 72px 0; }
+    .band > h2 { margin-bottom: 32px; }
+    .is-index .featured-study,
+    .is-index .research-note { padding: 28px 24px; }
+  }
 </style>

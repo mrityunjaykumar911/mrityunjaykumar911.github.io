@@ -17,35 +17,49 @@ const contrast = (fg: string, bg: string) => {
 test.describe('homepage hero on first paint', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('headline words are never clipped mid-line, and the card is never empty', async ({ page }) => {
+  test('name words are never clipped mid-line, and the claim follows the name', async ({ page }) => {
     await page.goto('/');
-    const word = page.locator('.hero-headline .word').first();
+    const word = page.locator('.hero-name .word').first();
     await expect(word).toHaveCSS('overflow-x', 'visible');
     await expect(word).toHaveCSS('overflow-y', 'visible');
-    // The first figure starts within 100ms of the card itself.
+    // The claim starts while the name is still settling, so the hero never sits half-built.
     const delays = await page.evaluate(() => {
       const delay = (el: Element | null) => Number(el?.getAnimations()[0]?.effect?.getTiming().delay ?? NaN);
-      return { card: delay(document.querySelector('.hero-card')), first: delay(document.querySelector('.hero-card li')) };
+      return { name: delay(document.querySelector('.hero-name .word > span')), claim: delay(document.querySelector('.hero-headline')) };
     });
-    expect(delays.first - delays.card).toBeLessThanOrEqual(100);
+    expect(delays.claim).toBeGreaterThan(delays.name);
+    expect(delays.claim - delays.name).toBeLessThanOrEqual(200);
   });
 
-  test('portrait metadata is clearly legible (7:1 or better)', async ({ page }) => {
+  test('hero metadata is clearly legible on the black band (7:1 or better)', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(1500);
-    const pairs = await page.evaluate(() => {
-      const bg = getComputedStyle(document.body).backgroundColor;
-      return [...document.querySelectorAll('.hero-identity p, .hero-identity span')].map((el) => [getComputedStyle(el).color, bg]);
-    });
-    for (const [fg, bg] of pairs) expect(contrast(fg, bg)).toBeGreaterThanOrEqual(7);
+    const meta = page.locator('.hero-meta, .hero-meta strong');
+    expect(await meta.count()).toBeGreaterThan(0);
+    for (const fg of await meta.evaluateAll((els) => els.map((el) => getComputedStyle(el).color))) {
+      expect(contrast(fg, 'rgb(0, 0, 0)')).toBeGreaterThanOrEqual(7);
+    }
   });
 
-  test('Research & writing fills the row: featured study beside the index', async ({ page }) => {
+  test('What I write fills the row: the study leads, the index shares the row below', async ({ page }) => {
     await page.goto('/');
-    const study = await page.locator('.featured-study').boundingBox();
-    const index = await page.locator('.research-notes').boundingBox();
-    expect(index!.x).toBeGreaterThan(study!.x + study!.width);
-    expect(Math.abs(index!.y - study!.y)).toBeLessThan(40);
+    // Measure once the cards have risen in: before that they are still scaled down slightly.
+    await page.locator('.research-note').last().scrollIntoViewIfNeeded();
+    await page.locator('.featured-study').scrollIntoViewIfNeeded();
+    const settled = () =>
+      page.locator('.featured-study, .research-note').evaluateAll((els) =>
+        els.every((el) => el.getAnimations().length === 0 && getComputedStyle(el).scale !== '0.985'));
+    await expect.poll(settled).toBe(true);
+    const study = (await page.locator('.featured-study').boundingBox())!;
+    const index = (await page.locator('.research-notes').boundingBox())!;
+    const notes = await page.locator('.research-note').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    // The study spans the full row, with the index directly beneath it at the same width.
+    expect(Math.abs(index!.x - study!.x)).toBeLessThan(2);
+    expect(Math.abs(index!.width - study!.width)).toBeLessThan(2);
+    expect(index!.y).toBeGreaterThan(study!.y + study!.height);
+    // Two notes per row, and both columns end at the edges of the row.
+    expect(Math.abs(notes[0].top - notes[1].top)).toBeLessThan(2);
+    expect(Math.abs(notes[1].right - (study!.x + study!.width))).toBeLessThan(2);
   });
 });
 

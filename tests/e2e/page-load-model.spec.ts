@@ -202,6 +202,7 @@ const MUTANTS = [
       if (m) document.querySelectorAll(JSON.parse(m[1])).forEach((el) => el.getBoundingClientRect());
     });`,
     scenario: jumpScenario,
+    url: '/',
     rejectedAt: 'read',
   },
   {
@@ -209,6 +210,7 @@ const MUTANTS = [
     // Drop the scroll listener that shows content scrolled past unseen.
     script: `(() => { const add = window.addEventListener; window.addEventListener = function (type, ...rest) { if (type === 'scroll') return; return add.call(this, type, ...rest); }; })();`,
     scenario: jumpScenario,
+    url: '/',
     rejectedAt: 'settle',
   },
   {
@@ -218,6 +220,9 @@ const MUTANTS = [
     // (Window is a global interface: the handler is an own property of window.)
     script: `delete window.onpagereveal;`,
     scenario: arrivalScenario,
+    // A replay needs a reveal target on screen at arrival. The homepage's first screen is the
+    // hero band alone (the hero is never a reveal target), so the method page carries this one.
+    url: '/method.html',
     rejectedAt: 'reveal',
   },
   {
@@ -225,6 +230,7 @@ const MUTANTS = [
     // Hide a revealed target again.
     script: `addEventListener('load', () => setTimeout(() => { const el = document.querySelector('.is-revealed'); if (el) el.classList.remove('is-revealed'); }, 600));`,
     scenario: scrollScenario,
+    url: '/',
     rejectedAt: 'hide',
   },
 ] as const;
@@ -235,7 +241,7 @@ test('each hypothesis has a mutant that TLC rejects', async ({ browser }) => {
   for (const m of MUTANTS) {
     const context = await recordingContext(browser, VIEWPORTS[0], m.script);
     const page = await context.newPage();
-    traces.push(await m.scenario(page, '/', `mutant: ${m.hypothesis}`));
+    traces.push(await m.scenario(page, m.url, `mutant: ${m.hypothesis}`));
     await context.close();
   }
   const verdicts = await checkTraces(traces);

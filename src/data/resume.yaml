@@ -11,7 +11,7 @@
 #
 # Inline markup allowed in prose/bullets:  *emphasis*  **strong**  `code`
 #   [link text](https://example.com)
-# The hero `headline` additionally uses *asterisks* to mark the highlighted word.
+# The hero `headline` is the one-line claim under the name; asterisks in it are stripped.
 # ---------------------------------------------------------------------------
 
 profile:
@@ -26,11 +26,10 @@ profile:
   avatar: /images/mrityunjay-portrait.jpg
   resumePdf: /cv/MrityunjayKumar-CV.pdf
 
-  headline: I build distributed infrastructure that makes LLM agents reliable in production.
+  headline: Reliable agents, in production.
   intro: >-
-    At Microsoft, I build execution and evaluation systems for PowerPoint’s AI
-    agents. Earlier, I worked on crash recovery in VMware’s distributed storage
-    and on replicated transactions at Stony Brook.
+    I build the distributed infrastructure that runs and evaluates
+    PowerPoint’s AI agents at Microsoft.
   signals:
     - value: 7,000
       label: agent containers held under a 120s P95

@@ -4,9 +4,10 @@ import type { Link } from '../data/schema';
 
 interface Props {
   links: Link[];
+  heading?: string;
 }
 
-const { links } = Astro.props;
+const { links, heading = 'Contact' } = Astro.props;
 const isExternal = (href: string) => href.startsWith('http');
 const opensNewTab = (href: string) => isExternal(href) || href.endsWith('.pdf');
 const iconFor = (label: string) => (label === 'Résumé' ? 'download' : 'arrow-up-right');
@@ -22,8 +23,8 @@ const orderedLinks = [...links].sort(
 );
 ---
 
-<section class="contact-section" id="contact" aria-labelledby="contact-title">
-  <h2 id="contact-title">Contact</h2>
+<section class="contact-section band" id="contact" aria-label="Contact">
+  <h2 id="contact-title">{heading}</h2>
 
   <div class="contact-links">
     {
@@ -35,6 +36,7 @@ const orderedLinks = [...links].sort(
           target={opensNewTab(link.href) ? '_blank' : undefined}
           rel={opensNewTab(link.href) ? 'noreferrer' : undefined}
           download={link.icon === 'file' ? '' : undefined}
+          class={link.icon === 'mail' ? 'is-primary' : undefined}
         >
           {link.label} <Icon name={iconFor(link.label)} size={16} />
         </a>
@@ -56,52 +58,67 @@ const orderedLinks = [...links].sort(
 </script>
 
 <style>
+  /* The closing band: one question, one primary action (email), the rest as plain links. */
   .contact-section {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px 32px;
+    display: grid;
+    justify-items: center;
     width: var(--content);
     margin: 0 auto;
-    padding: 40px 0;
-    border-top: 1px solid var(--line-strong);
+    padding: 120px 0;
     color: var(--ink);
+    text-align: center;
   }
 
   .contact-section h2 {
-    font: 600 30px/1.2 var(--display); letter-spacing: -0.03em;
+    max-width: 18ch;
+    font: 600 clamp(36px, 5.2vw, 64px)/1.05 var(--display);
+    letter-spacing: -0.04em;
   }
 
   .contact-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 24px;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 36px;
   }
 
   .contact-links a {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    min-height: 44px;
+    gap: 8px;
+    min-height: 48px;
     padding-inline: 8px;
     color: var(--accent-strong);
-    text-underline-offset: 4px;
+    font-size: 17px;
+    text-decoration: none;
   }
 
   .contact-links a:hover {
-    text-decoration-thickness: 2px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
-  /* Narrow screens: two links per row, so no single link is stranded alone. */
-  @media (max-width: 620px) {
-    .contact-links {
-      gap: 8px;
-    }
+  .contact-links a.is-primary {
+    padding-inline: 28px;
+    border-radius: 980px;
+    background: var(--accent-focus);
+    color: #fff;
+  }
 
-    .contact-links a {
-      flex: 1 1 calc(50% - 4px);
-    }
+  .contact-links a.is-primary:hover {
+    background: #0077ed;
+    text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-links a { transition: transform 0.2s ease, background-color 0.2s ease; }
+    .contact-links a:active { transform: scale(0.97); }
+  }
+
+  @media (max-width: 620px) {
+    .contact-section { padding: 80px 0; }
   }
 
   .contact-noscript {
@@ -110,5 +127,4 @@ const orderedLinks = [...links].sort(
     color: var(--ink-soft);
     font-size: 14px;
   }
-
 </style>
