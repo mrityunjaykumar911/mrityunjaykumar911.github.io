@@ -26,6 +26,8 @@
     "test:e2e:ui": "playwright test --ui",
     "pretest:method:vqa": "node --test scripts/visual-vqa.test.mjs",
     "test:method:vqa": "playwright test --config playwright.vqa.config.ts",
+    "hero:build": "node scripts/hero-video/build.mjs",
+    "hero:verify": "node scripts/hero-video/verify.mjs",
     "astro": "astro"
   },
   "dependencies": {
