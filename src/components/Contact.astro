@@ -46,47 +46,15 @@ const orderedLinks = [...links].sort(
       <p class="contact-noscript">Enable JavaScript to reveal my email address, or use the résumé PDF above.</p>
     </noscript>
   </div>
-
-  {/* The address in plain sight, with a copy button: mailto alone fails for webmail users. Like
-      the link, it is assembled by the script, so the static HTML never holds the address. */}
-  <p class="contact-email" data-email-row hidden>
-    <span class="contact-address" data-email-text></span>
-    <button class="contact-copy" type="button" data-copy-email>Copy</button>
-    <span class="sr-only" aria-live="polite" data-copy-status></span>
-  </p>
 </section>
 
 <script>
+  // The address is never printed on the page; the Email button is the only way to it.
   const emailLink = document.querySelector<HTMLAnchorElement>('[data-email-reversed]');
   const reversedEmail = emailLink?.dataset.emailReversed;
 
   if (emailLink && reversedEmail) {
-    const address = [...reversedEmail].reverse().join('');
-    emailLink.href = `mailto:${address}`;
-
-    const row = document.querySelector<HTMLElement>('[data-email-row]');
-    const text = row?.querySelector<HTMLElement>('[data-email-text]');
-    const copy = row?.querySelector<HTMLButtonElement>('[data-copy-email]');
-    const status = row?.querySelector<HTMLElement>('[data-copy-status]');
-    if (row && text && copy && status) {
-      text.textContent = address;
-      row.hidden = false;
-      let reset: number | undefined;
-      copy.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(address);
-          copy.textContent = 'Copied';
-          status.textContent = 'Email address copied';
-        } catch {
-          // No clipboard access: select the address so a manual copy takes one keystroke.
-          getSelection()?.selectAllChildren(text);
-          copy.textContent = 'Selected';
-          status.textContent = 'Email address selected; press Control or Command and C to copy';
-        }
-        window.clearTimeout(reset);
-        reset = window.setTimeout(() => { copy.textContent = 'Copy'; status.textContent = ''; }, 2000);
-      });
-    }
+    emailLink.href = `mailto:${[...reversedEmail].reverse().join('')}`;
   }
 </script>
 
@@ -153,32 +121,6 @@ const orderedLinks = [...links].sort(
   @media (max-width: 620px) {
     .contact-section { padding: 80px 0; }
   }
-
-  .contact-email {
-    display: inline-flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 4px 12px;
-    margin-top: 20px;
-    color: var(--ink-meta);
-    font-size: 17px;
-  }
-  .contact-email[hidden] { display: none; }
-  .contact-address { user-select: all; overflow-wrap: anywhere; }
-  .contact-copy {
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--line-strong);
-    border-radius: 980px;
-    background: transparent;
-    color: var(--accent-strong);
-    font: inherit;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .contact-copy:hover { border-color: currentColor; }
-  .contact-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .contact-noscript {
     width: 100%;

@@ -152,20 +152,14 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
   });
 });
 
-test.describe('P2: email and callouts', () => {
-  test('the email address shows beside the links, and Copy puts it on the clipboard', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test.describe('P2: email and callouts (the address row was removed on request)', () => {
+  test('the email address is never printed on the page; the Email button links to it', async ({ page }) => {
     await page.goto('/');
-    const row = page.locator('[data-email-row]');
-    await expect(row).toBeVisible();
     const mailto = await page.locator('#contact-email').getAttribute('href');
+    expect(mailto).toMatch(/^mailto:.+@/);
     const address = mailto!.replace(/^mailto:/, '');
-    await expect(row.locator('[data-email-text]')).toHaveText(address);
-    await row.getByRole('button', { name: 'Copy' }).click();
-    await expect(row.getByRole('button', { name: 'Copied' })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(address);
-    await expect(row.locator('[data-copy-status]')).toHaveText('Email address copied');
-    await expect(row.locator('[data-copy-status]')).toHaveAttribute('aria-live', 'polite');
+    expect(await page.locator('body').innerText()).not.toContain(address);
+    await expect(page.locator('#contact button')).toHaveCount(0);
   });
 
   test('the static HTML still never holds the address in readable form', async ({ page, request }) => {
