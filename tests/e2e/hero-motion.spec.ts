@@ -1,51 +1,38 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Three kinds of motion:
-// 1. Load: a CSS-only hero sequence that ends within 1.3 s (the portrait opens,
-//    the name rises in word by word, the claim and details follow).
+// 1. Load: a CSS-only hero sequence that ends within 1.3 s (the video stage fades
+//    in, then the lead line, the actions and the metadata rise in). The proof
+//    video then plays once and rests on its last frame; a button pauses it.
 // 2. Scroll: sections and cards rise in once as they enter the viewport, and a
 //    thin bar under the sticky header tracks reading progress.
 // 3. Moving between pages: a cross-document view transition. Shared elements
-//    (header, portrait) morph; the new page opens in a circle from the tapped
+//    (the header) morph; the new page opens in a circle from the tapped
 //    point. Reduced motion skips all three.
 
 const heroAnimationEnds = (page: Page) =>
   page.locator('.hero').evaluate((hero) =>
     hero.getAnimations({ subtree: true }).map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
 
-test('load: the name rises in word by word and the sequence ends within 1.3 s', async ({ page }) => {
+test('load: the video fades in, then the lead, actions and metadata rise in, all within 1.3 s', async ({ page }) => {
   await page.goto('/');
-  const headline = page.locator('.hero-name');
-  const words = headline.locator('.word > span');
-  expect(await words.count()).toBeGreaterThan(1);
-  await expect(words.first()).toHaveCSS('animation-name', 'word-rise');
-  // Words enter one after another, and the sentence still reads as one line of text.
-  const delays = await words.evaluateAll((spans) => spans.map((s) => Number(s.getAnimations()[0].effect!.getTiming().delay)));
-  expect(delays).toEqual([...delays].sort((a, b) => a - b));
-  expect(delays.at(-1)!).toBeGreaterThan(delays[0]);
-  expect((await headline.innerText()).replace(/\s+/g, ' ').trim()).toMatch(/^\S+( \S+)+$/);
   await expect(page.locator('.site-header')).toHaveCSS('animation-name', 'header-in');
-  await expect(page.locator('.hero-identity img')).toHaveCSS('animation-name', 'portrait-open');
-  await expect(page.locator('.hero-headline')).toHaveCSS('animation-name', 'detail-in');
+  await expect(page.locator('.hero-stage')).toHaveCSS('animation-name', 'stage-in');
+  const stageStart = await page.locator('.hero-stage').evaluate((el) =>
+    String((el.getAnimations()[0].effect as KeyframeEffect).getKeyframes()[0].opacity));
+  expect(stageStart).toBe('0');
+  // The copy enters in reading order: lead, then actions, then metadata.
+  const delays = await page.locator('.hero-copy > *').evaluateAll((els) =>
+    els.map((el) => Number(el.getAnimations()[0].effect!.getTiming().delay)));
+  expect(delays).toHaveLength(3);
+  expect(delays).toEqual([...delays].sort((a, b) => a - b));
+  expect(delays[2]).toBeGreaterThan(delays[0]);
+  await expect(page.locator('.hero-intro')).toHaveCSS('animation-name', 'detail-in');
   expect(Math.max(...(await heroAnimationEnds(page)))).toBeLessThanOrEqual(1300);
-});
-
-test('load: portrait opens from a circle and the claim fades in after the name', async ({ page }) => {
-  await page.goto('/');
-  const portraitStart = await page.locator('.hero-identity img').evaluate((el) =>
-    String((el.getAnimations()[0].effect as KeyframeEffect).getKeyframes()[0].clipPath));
-  expect(portraitStart).toMatch(/^circle\(0/);
-  const nameDelay = await page.locator('.hero-name .word > span').first().evaluate((el) =>
-    Number(el.getAnimations()[0].effect!.getTiming().delay));
-  const claim = await page.locator('.hero-headline').evaluate((el) => {
-    const a = el.getAnimations()[0];
-    return { opacity: String((a.effect as KeyframeEffect).getKeyframes()[0].opacity), delay: a.effect!.getTiming().delay };
-  });
-  expect(claim.opacity).toBe('0');
-  expect(Number(claim.delay)).toBeGreaterThan(nameDelay);
   await page.waitForTimeout(1500);
   const faded = await page.locator('.hero').evaluate((hero) =>
-    [...hero.querySelectorAll('*')].filter((el) => Number(getComputedStyle(el).opacity) < 1).length);
+    // Only rendered elements: a <video>'s <source> children have no box and no meaningful opacity.
+    [...hero.querySelectorAll('*')].filter((el) => el.getClientRects().length > 0 && Number(getComputedStyle(el).opacity) < 1).length);
   expect(faded).toBe(0);
 });
 
@@ -53,9 +40,10 @@ test('shared elements carry one unique view-transition name on both hero pages',
   for (const path of ['/', '/latest.html']) {
     await page.goto(path);
     await expect(page.locator('.site-header'), path).toHaveCSS('view-transition-name', 'site-header');
-    await expect(page.locator('.hero-identity img'), path).toHaveCSS('view-transition-name', 'hero-portrait');
-    // Headlines differ between pages, so the headline is not shared (a morph would ghost the text).
-    await expect(page.locator('.hero-headline'), path).toHaveCSS('view-transition-name', 'none');
+    // The video is not shared: two pages playing at different points would morph mid-frame.
+    await expect(page.locator('.hero-stage'), path).toHaveCSS('view-transition-name', 'none');
+    // The lead differs between pages, so it is not shared (a morph would ghost the text).
+    await expect(page.locator('.hero-intro'), path).toHaveCSS('view-transition-name', 'none');
     const names = await page.evaluate(() =>
       [...document.querySelectorAll('*')].map((el) => getComputedStyle(el).viewTransitionName).filter((n) => n && n !== 'none'));
     expect(new Set(names).size, path).toBe(names.length);
@@ -100,10 +88,10 @@ test('moving between pages: the new page opens in a circle from the tapped link'
   }
   expect(arrival.x).toMatch(/^\d+(\.\d+)?px$/);
   // Arriving by transition, the hero does not replay its first-landing entrance.
-  await expect(page.locator('.hero-identity img')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.hero-stage')).toHaveCSS('animation-name', 'none');
 });
 
-test('moving between pages: a shared element scrolled off screen does not fly in', async ({ page }) => {
+test('moving between pages: nothing from the hero flies in', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => addEventListener('pagereveal', (event) => {
     (event as Event & { viewTransition: ViewTransition | null }).viewTransition?.ready.then(() => {
@@ -115,13 +103,18 @@ test('moving between pages: a shared element scrolled off screen does not fly in
   await page.goto('/');
   await page.waitForTimeout(700);
   const link = page.getByRole('link', { name: 'Full experience' });
+  // Scroll the hero video just off screen (the link may already be visible on a phone).
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    scrollTo(0, document.querySelector('.hero-stage')!.getBoundingClientRect().bottom + scrollY + 1);
+  });
   await link.scrollIntoViewIfNeeded();
-  expect(await page.locator('.hero-identity img').evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
+  expect(await page.locator('.hero-stage').evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
   await link.click();
   await page.waitForURL('**/latest.html');
   await page.waitForFunction(() => (window as unknown as { __groups?: string[] }).__groups);
   const groups = await page.evaluate(() => (window as unknown as { __groups: string[] }).__groups);
-  expect(groups.some((g) => g.includes('hero-portrait'))).toBe(false);
+  expect(groups.some((g) => g.includes('hero-'))).toBe(false);
 });
 
 test('new page waits for its above-the-fold content before the transition snapshot', async ({ page }) => {
@@ -131,9 +124,50 @@ test('new page waits for its above-the-fold content before the transition snapsh
     expect(expects, path).toEqual(anchors);
     for (const anchor of anchors) await expect(page.locator(anchor), path).toHaveCount(1);
   }
+  // No portrait to preload any more; the video poster is not preloaded either, so the name,
+  // not a background frame, stays the largest contentful paint.
   await page.goto('/');
-  const portrait = await page.locator('.hero-identity img').getAttribute('src');
-  await expect(page.locator(`head link[rel="preload"][as="image"][href="${portrait}"]`)).toHaveCount(1);
+  await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveCount(0);
+});
+
+const videoState = (page: Page) =>
+  page.locator('#hero .hero-video').evaluate((v: HTMLVideoElement) => ({
+    paused: v.paused, ended: v.ended, loop: v.loop, time: v.currentTime,
+  }));
+
+test('video: plays once with motion, never loops, and the button pauses and resumes it', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Pause video' });
+  await expect(toggle).toBeVisible();
+  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0.2);
+  expect((await videoState(page)).loop).toBe(false);
+  await toggle.click();
+  await expect(page.getByRole('button', { name: 'Play video' })).toBeVisible();
+  const paused = await videoState(page);
+  expect(paused.paused).toBe(true);
+  await page.waitForTimeout(400);
+  expect((await videoState(page)).time).toBe(paused.time);
+  await page.getByRole('button', { name: 'Play video' }).click();
+  await expect(page.getByRole('button', { name: 'Pause video' })).toBeVisible();
+});
+
+test('video: when it ends it rests on its last frame and offers a replay', async ({ page }) => {
+  await page.goto('/');
+  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0);
+  await page.locator('#hero .hero-video').evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.2; });
+  await expect(page.getByRole('button', { name: 'Replay video' })).toBeVisible({ timeout: 5000 });
+  expect((await videoState(page)).ended).toBe(true);
+});
+
+test('reduced motion: the video never plays and only its poster shows', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  const state = await videoState(page);
+  expect(state.paused).toBe(true);
+  expect(state.time).toBe(0);
+  await expect(page.locator('#hero .hero-video-toggle')).toBeHidden();
+  await expect(page.locator('#hero .hero-video')).toHaveAttribute('preload', 'none');
 });
 
 test('reduced motion keeps color transitions and drops movement', async ({ page }) => {

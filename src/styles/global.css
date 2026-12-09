@@ -538,7 +538,7 @@ main[tabindex='-1']:focus {
 }
 
 /* Page transitions: cross-document View Transitions, opt-in on every page.
-   Elements with a view-transition-name (header, portrait) morph
+   Elements with a view-transition-name (the header) morph
    between pages; the rest of the new page opens in a circle from the tapped
    point (--vt-x/--vt-y, set in Base.astro). Unsupported browsers navigate
    normally; with reduced motion there is no transition at all. */

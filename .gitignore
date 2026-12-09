@@ -57,3 +57,7 @@ paper/tla-*.png
 !.env.example
 paper/*.bbl
 paper/*.blg
+
+# Hero video build scratch and GitHub sign-in state (never commit)
+.tmp-hero-build/
+gh-auth.json

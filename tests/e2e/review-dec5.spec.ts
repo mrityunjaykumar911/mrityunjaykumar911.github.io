@@ -17,18 +17,18 @@ const contrast = (fg: string, bg: string) => {
 test.describe('homepage hero on first paint', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('name words are never clipped mid-line, and the claim follows the name', async ({ page }) => {
+  test('the name stays the page heading for search and screen readers, the lead line leads on screen', async ({ page }) => {
     await page.goto('/');
-    const word = page.locator('.hero-name .word').first();
-    await expect(word).toHaveCSS('overflow-x', 'visible');
-    await expect(word).toHaveCSS('overflow-y', 'visible');
-    // The claim starts while the name is still settling, so the hero never sits half-built.
+    const name = page.getByRole('heading', { level: 1 });
+    await expect(name).toHaveText('Mrityunjay Kumar');
+    await expect(name).toHaveClass(/sr-only/);
+    // The lead starts before the actions, so the hero never sits half-built.
     const delays = await page.evaluate(() => {
       const delay = (el: Element | null) => Number(el?.getAnimations()[0]?.effect?.getTiming().delay ?? NaN);
-      return { name: delay(document.querySelector('.hero-name .word > span')), claim: delay(document.querySelector('.hero-headline')) };
+      return { lead: delay(document.querySelector('.hero-intro')), actions: delay(document.querySelector('.hero-actions')) };
     });
-    expect(delays.claim).toBeGreaterThan(delays.name);
-    expect(delays.claim - delays.name).toBeLessThanOrEqual(200);
+    expect(delays.actions).toBeGreaterThan(delays.lead);
+    expect(delays.actions - delays.lead).toBeLessThanOrEqual(200);
   });
 
   test('hero metadata is clearly legible on the black band (7:1 or better)', async ({ page }) => {
@@ -63,34 +63,34 @@ test.describe('homepage hero on first paint', () => {
   });
 });
 
-const portraitGroups = (page: Page) =>
+const heroGroups = (page: Page) =>
   page.addInitScript(() => addEventListener('pagereveal', (event) => {
     (event as Event & { viewTransition: ViewTransition | null }).viewTransition?.ready.then(() => {
       (window as unknown as { __groups: string[] }).__groups = document.getAnimations()
         .map((a) => String((a.effect as KeyframeEffect).pseudoElement ?? ''))
-        // Any pseudo-element: a portrait only the old page has fades out on -old, with no -group animation.
+        // Any pseudo-element: an element only the old page shares fades out on -old, with no -group animation.
         .filter((p) => p.startsWith('::view-transition-'));
     }, () => {});
   }));
 
 for (const [name, selector, url] of [
-  ['a study page without a portrait', '.featured-study h3 a', '**/studies/eval-pipeline.html'],
+  ['a study page without a hero', '.featured-study h3 a', '**/studies/eval-pipeline.html'],
   ['a hero page opened at an anchor', 'a[href="/latest.html#work"]', '**/latest.html#work'],
 ] as const) {
-  test(`the portrait does not float over ${name}`, async ({ page }) => {
+  test(`nothing from the hero floats over ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await portraitGroups(page);
+    await heroGroups(page);
     await page.goto('/');
     await page.waitForTimeout(1300);
     const link = page.locator(selector).first();
     await link.scrollIntoViewIfNeeded();
-    // The portrait must still be on screen, or the old off-screen rule alone would pass.
+    // The hero video must still be on screen, or an off-screen rule alone would pass.
     await page.evaluate(() => scrollTo(0, 0));
     await link.evaluate((a: HTMLAnchorElement) => a.click());
     await page.waitForURL(url);
     await page.waitForFunction(() => (window as unknown as { __groups?: string[] }).__groups);
     const groups = await page.evaluate(() => (window as unknown as { __groups: string[] }).__groups);
-    expect(groups.some((g) => g.includes('hero-portrait'))).toBe(false);
+    expect(groups.some((g) => g.includes('hero-'))).toBe(false);
   });
 }
 

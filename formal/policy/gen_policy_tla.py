@@ -54,6 +54,25 @@ def emit(variant, P, out_dir):
     decl = {k: v for k, v in decl.items() if not k.startswith("_")}
     audited = [a for a in P["audited"][variant]]
 
+    # Quotient the sink set. StageSink makes every subset of Sink reachable, so
+    # the state space is 2^|Sink|: adding five flowless hero-video sinks (19 -> 24)
+    # took policy/fixed from seconds to a CI timeout. Every invariant is a
+    # per-sink predicate over (clearance, allows_pii, flows, declassified,
+    # audited), so sinks that agree on all five are interchangeable: a violation
+    # exists iff the class representative can reach it. Keep one representative
+    # per class; policy.json and check_artifacts.py still list every sink.
+    classes = {}
+    for k in sorted(sinks):
+        sig = (sinks[k]["clearance"],
+               bool(over.get(k, {}).get("allows_pii", sinks[k]["allows_pii"])),
+               tuple(sorted(sinks[k]["flows"])),
+               tuple(sorted(decl.get(k, []))),
+               k in audited)
+        classes.setdefault(sig, []).append(k)
+    members = {ks[0]: ks for ks in classes.values()}
+    sinks = {k: sinks[k] for k in members}
+    audited = [a for a in audited if a in members]
+
     mod = f"Policy{variant.capitalize()}"
     L = []
     L.append(f"---------------------------- MODULE {mod} ----------------------------")
@@ -73,6 +92,9 @@ def emit(variant, P, out_dir):
     L.append("VARIABLES mode, published, audit")
     L.append("")
     L.append("SourceC == " + tla_set(sources))
+    L.append("\\* One representative per sink class (see gen_policy_tla.py):")
+    for rep in sorted(members):
+        L.append(f"\\*   {rep} stands for {', '.join(members[rep])}")
     L.append("SinkC   == " + tla_set(sinks))
     L.append("")
     L.append("SrcAudC == " + tla_fn(sources, lambda k: f'"{sources[k]["aud"]}"'))

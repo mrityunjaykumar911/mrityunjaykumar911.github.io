@@ -1,7 +1,7 @@
 ---
 version: 2
 name: mrityunjaykumar911-site
-description: An engineering portfolio read in thirty seconds by people who build AI infrastructure, laid out like a product page. The name is the product and leads the page; the claim is its one-line tagline. Full-bleed bands (black, parchment, white) separate the chapters, cards share one radius, and blue marks what you can click.
+description: An engineering portfolio read in thirty seconds by people who build AI infrastructure, laid out like a product page. The hero is one lead line and the résumé beside a proof video; the name lives in the bar. Full-bleed bands (black, parchment, white) separate the chapters, cards share one radius, and blue marks what you can click.
 
 colors:
   paper: "#f5f5f7"        # parchment band (work, contact) and cards on the white band
@@ -16,13 +16,11 @@ colors:
   line: "#d2d2d7"
   accent: "#0066cc"       # links and focus on light bands
   accent-focus: "#0071e3" # filled action pills
-  accent-on-dark: "#2997ff" # links and focus on black
-  tagline: "#2997ff -> #5ac8fa"  # the one gradient: the hero claim, end to end
+  accent-on-dark: "#2997ff" # links and focus on black; also the proof video's accent
 
 typography:
   family: "-apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif"  # SF Pro on Apple devices, Inter elsewhere
-  name: { size: "clamp(48px, 7.4vw, 96px)", weight: 600, lineHeight: 1.02, letterSpacing: -0.045em }
-  tagline: { size: "clamp(28px, 3.6vw, 48px)", weight: 600, lineHeight: 1.1, letterSpacing: -0.035em }
+  hero-lead: { size: "clamp(26px, 2.4vw, 34px)", weight: 600, lineHeight: 1.2, letterSpacing: -0.02em }  # 22-28px on phones
   section: { size: "clamp(36px, 5vw, 56px)", weight: 600, lineHeight: 1.07, letterSpacing: -0.035em }
   lead-card-title: { size: "clamp(30px, 3.8vw, 48px)", weight: 600, lineHeight: 1.08 }
   card-title: { size: 26px, weight: 600, lineHeight: 1.15, letterSpacing: -0.025em }
@@ -41,17 +39,20 @@ elevation:
   hover: "a card lifts 4px while its link is hovered; no shadow"
 
 motion:
-  load: "every landing that is not a page transition, CSS, ends by 1.3s: the bar slides in, the portrait opens in a circle, the name rises one word after another (no clipping masks, so no frame shows half a word), then the claim, intro and actions fade up (cubic-bezier(0.16, 1, 0.3, 1))"
-  navigate: "cross-document View Transitions: header and portrait are shared and morph; the new page opens in a circle from the tapped point (600ms, ease-in-out); no hero entrance on arrival"
+  load: "every landing that is not a page transition, CSS, ends by 1.3s: the bar slides in, the video fades in, then the lead line, the actions and the metadata rise in, in reading order (cubic-bezier(0.16, 1, 0.3, 1))"
+  video: "the hero's proof video (one real change: its browser tests, then its TLA+ check; results only, no code) plays once for about 9 s, muted and inline, then rests on its last frame; a Pause / Play / Replay button sits on its corner (icon only on phones); with reduced motion or without JavaScript only the poster shows"
+  navigate: "cross-document View Transitions: the header is shared and morphs; the new page opens in a circle from the tapped point (600ms, ease-in-out); no hero entrance on arrival"
   press: "links and pills scale to 0.97 on :active"
   scroll: "sections and cards rise in once (fade, 32px, slight scale) the first time any part is on screen; items that arrive together stagger by 80ms; anything scrolled past unseen is shown at once. A 2px blue bar under the sticky bar tracks reading progress (scroll-driven, CSS only). Targets are listed once in src/lib/reveal.ts"
 ---
 
 ## Overview
 
-The homepage reads like a product page. The name is the product, so it leads: portrait, name,
-then the claim as a one-line tagline, one sentence of intro, one primary action (the résumé) and
-one text link (the research). On the homepage a one-line strip above the bar points at the newest
+The homepage reads like a product page. The name is already in the bar, so the hero does not
+repeat it (it stays the page's h1, visually hidden, for search and screen readers). On desktop the
+hero is the words on the left and the proof video on the right, bleeding to the screen edge and
+fading into the black band; on phones the video sits on top and the words follow. The words are
+one lead line, one primary action (the résumé), one text link (the research) and the role. On the homepage a one-line strip above the bar points at the newest
 published item (`research.latest` in `resume.yaml`).
 Each chapter after that sits on its own full-bleed band: what I have built (parchment, bento of
 white cards), what I write (white, bento of parchment cards), the background (black, centred),
@@ -73,8 +74,8 @@ No card casts a shadow at rest. A lead card is marked by size (it spans the row)
 
 ## Rules
 
-- Blue marks something you can click. The hero claim is the one exception: it carries the
-  tagline gradient as a whole line, with no word set apart from the rest.
+- Blue marks something you can click. The proof video is the one exception: its charts use the
+  accent blue, and it is not a link.
 - No highlighted words inside a headline. No all-caps labels. No middle-dot label chains.
 - Filled pills are for actions only: the résumé (in the bar and the hero) and email (in Contact).
   Every other link is plain blue text.
@@ -83,15 +84,21 @@ No card casts a shadow at rest. A lead card is marked by size (it spans the row)
 - A whole card is one target: its link stretches over it. A link inside card text sits above it.
 - Motion happens on landing, on scroll (a one-time rise-in per section and card, plus the reading
   bar) and on page change. Nothing loops and nothing moves once it has arrived; reduced motion
-  disables all of it (`tests/e2e/hero-motion.spec.ts`).
+  disables all of it (`tests/e2e/hero-motion.spec.ts`). The one exception is the hero video: it
+  is evidence, not decoration, so it plays once for about 9 s, then rests on its last frame, and
+  its button stops it at any time (WCAG 2.2.2).
+- Words never sit on the video's content. Over every frame, the content stays inside 22-92% across
+  and 12-87% down the frame: on desktop the words end left of 22%, on phones they start below 87%
+  (`tests/e2e/site.spec.ts`, 320px to 1920px). A new cut of the video must keep those margins,
+  or the test fails.
 - Content is never held back without a way out: without JavaScript, with reduced motion, or in
   print, every section is simply there, and a jump past unseen content shows it at once. In print,
   bands drop away to ink on white.
 - Motion is opt-in: the static state is the default, and animations and movement transitions are
   declared inside `@media (prefers-reduced-motion: no-preference)`. No global 0.01ms override;
   color transitions stay on for everyone.
-- Only elements that look the same on both pages are shared in a page transition. The headline differs
-  between pages, so it is not shared; a portrait scrolled off screen is unshared before leaving.
+- Only elements that look the same on both pages are shared in a page transition. The lead line
+  can differ between pages, so it is not shared; nor is the hero video, which would morph mid-frame.
 - Every figure on the page must already appear on the published résumé.
 - The email address is never printed on the page; the Email action builds its `mailto:` in script.
 - The e2e suite enforces these rules (`tests/e2e/site.spec.ts`, `tests/e2e/slop.spec.ts`): one

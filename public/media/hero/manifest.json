@@ -1,0 +1,29 @@
+{
+  "runId": "47883697700",
+  "pr": "47",
+  "commitSha": "582f4403d0dbf4b4534d8c05e9952cece5e06b5d",
+  "generatedAt": "2026-12-09T10:52:00.000Z",
+  "renderer": "manim-community-0.21.0",
+  "font": "JetBrains Mono",
+  "palette": {
+    "accent": "#2997ff",
+    "cyan": "#5ac8fa",
+    "amber": "#d29922",
+    "background": "#000000"
+  },
+  "fps": 30,
+  "shots": [
+    {
+      "name": "browser-tests",
+      "content": "102 Playwright Chromium tests passing in 4.5m",
+      "timeRange": "0s – 4.7s",
+      "source": "gh run view 47883697700 --log (test job, Run browser tests step)"
+    },
+    {
+      "name": "formal-verification",
+      "content": "TLA+ 0 deadlocks, 0 safety violations",
+      "timeRange": "4.7s – 8.9s",
+      "source": "gh run view 47883697700 --log (test job, Check formal models step)"
+    }
+  ]
+}
