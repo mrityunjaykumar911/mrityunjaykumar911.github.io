@@ -11,10 +11,14 @@ import { withBase } from '../lib/url';
 
   <div class="work-spread">
     <article class="work-entry is-lead" aria-labelledby="execution-title">
-      <h3 id="execution-title">I run and evaluate PowerPoint’s AI agents at scale.</h3>
-      <p class="work-context">Microsoft, 2022 to present</p>
-      <p class="work-summary">Agent execution across thousands of concurrent containers, plus parallel evaluations with configurable models and datasets.</p>
-      <a class="text-link card-link" href={withBase('/latest.html#work')}>PowerPoint experience</a>
+      <div class="lead-head">
+        <h3 id="execution-title">I run and evaluate PowerPoint’s AI agents at scale.</h3>
+        <p class="work-context">Microsoft, 2022 to present</p>
+      </div>
+      <div class="lead-body">
+        <p class="work-summary">Agent execution across thousands of concurrent containers, plus parallel evaluations with configurable models and datasets.</p>
+        <a class="text-link card-link" href={withBase('/latest.html#work')}>PowerPoint experience</a>
+      </div>
     </article>
     <article class="work-entry" aria-labelledby="storage-title">
       <h3 id="storage-title">I led crash recovery for vSAN metadata.</h3>
@@ -55,6 +59,7 @@ import { withBase } from '../lib/url';
   .work-entry.is-lead { grid-column: 1 / -1; padding: clamp(32px, 5vw, 64px); }
   /* The whole card is one target: its link stretches over it. */
   .card-link { margin-top: auto; padding-top: 8px; }
+  .lead-body { display: flex; flex-direction: column; align-items: flex-start; }
   .card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
   .card-link:focus-visible { outline: none; }
   .card-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -72,6 +77,15 @@ import { withBase } from '../lib/url';
   /* A link inside the text sits above the card's stretched link, so both stay clickable. */
   .work-summary a { position: relative; z-index: 1; color: var(--accent-strong); text-underline-offset: 4px; }
 
+  /* Wide screens: the lead card splits in two, title on the left, summary and link on the right,
+     so its right half is never empty. */
+  @media (min-width: 901px) {
+    .work-entry.is-lead {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      column-gap: clamp(40px, 5vw, 72px); align-items: center;
+    }
+    .is-lead .work-summary { margin-top: 0; }
+  }
   @media (max-width: 900px) {
     .work-spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   }
