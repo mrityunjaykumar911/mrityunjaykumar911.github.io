@@ -20,6 +20,16 @@ const notes = featuredHref
       ...research.notes.filter((note) => note.href && note.href !== featuredHref),
     ]
   : research.notes;
+
+// The visible call to action on each homepage card, matching "What I've built". The title link
+// already covers the card, so this line is decorative to assistive tech; ↗ marks other sites.
+const isExternal = (href?: string) => Boolean(href && /^https?:/.test(href));
+const actionText = (type: string, href?: string) => {
+  if (type === 'Engineering notes') return 'Read the notes';
+  if (type === 'Patent') return 'View the patent';
+  if (isExternal(href)) return 'Read the paper';
+  return 'Read more';
+};
 ---
 
 <section class:list={['research-section', { 'band band-white': featuredHref }]} id={id} aria-labelledby={`${id}-title`}>
@@ -43,9 +53,14 @@ const notes = featuredHref
 
     {featuredStudy?.href && (
       <article class="featured-study" aria-labelledby="featured-study-title">
-        <h3 id="featured-study-title"><a href={featuredStudy.href}>{featuredStudy.title}</a></h3>
-        <p class="note-type">Proposed architecture study</p>
+        <div class="lead-head">
+          <h3 id="featured-study-title"><a href={featuredStudy.href}>{featuredStudy.title}</a></h3>
+          <p class="note-type">Proposed architecture study</p>
+        </div>
+        <div class="lead-body">
         <p class="featured-summary">When a run breaks, the model should not take the blame. A timed-out model call leaves the grader nothing to score, so this proposal reports accuracy and coverage separately, and retries a failed grade on the stored answer instead of generating a new one.</p>
+        <span class="card-action" aria-hidden="true">Read the study</span>
+        </div>
       </article>
     )}
 
@@ -56,6 +71,12 @@ const notes = featuredHref
             <p class="note-type">{note.type === 'Design study' ? 'Proposed architecture' : note.type}</p>
             <h3>{note.href ? <a href={note.href}>{note.title}</a> : note.title}</h3>
             <p class="note-meta">{note.meta}</p>
+            {featuredHref && note.href && (
+              <span class="card-action" aria-hidden="true">
+                {actionText(note.type, note.href)}
+                {isExternal(note.href) && <Icon name="arrow-up-right" size={16} />}
+              </span>
+            )}
           </li>
         ))
       }
@@ -203,6 +224,7 @@ const notes = featuredHref
 
 <style>
   .featured-study .note-type { margin-top: 8px; }
+  .lead-body { display: flex; flex-direction: column; }
 
   /* Homepage: the same bento as the work above. The study leads across the row; each entry is
      one card whose title link covers it. Cards are parchment on the white band. */
@@ -224,11 +246,28 @@ const notes = featuredHref
   .is-index h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
   .is-index h3 a:hover { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 4px; }
   .is-index h3 a:focus-visible { outline: none; }
+  /* The card's call to action: blue like every link, pinned to the card's foot. */
+  .card-action {
+    display: inline-flex; gap: 8px; align-items: center; min-height: 44px;
+    margin-top: auto; padding-top: 8px;
+    color: var(--accent-strong); font-size: 17px;
+  }
+  .card-action :global(svg) { flex-shrink: 0; }
+  .is-index :is(.featured-study, .research-note):has(h3 a:hover) .card-action { text-decoration: underline; text-underline-offset: 4px; }
   .is-index h3 a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
     .is-index .featured-study,
     .is-index .research-note { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
     .is-index :is(.featured-study, .research-note):has(h3 a:hover) { transform: translateY(-4px); }
+  }
+  /* Wide screens: the lead card splits in two, title on the left, summary and action on the
+     right, so its right half is never empty. */
+  @media (min-width: 901px) {
+    .is-index .featured-study {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      column-gap: clamp(40px, 5vw, 72px); align-items: center;
+    }
+    .is-index .featured-study .featured-summary { margin-top: 0; }
   }
   @media (max-width: 900px) {
     .research-grid.is-index,

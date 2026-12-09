@@ -40,10 +40,10 @@ elevation:
 
 motion:
   load: "every landing that is not a page transition, CSS, ends by 1.3s: the bar slides in, the video fades in, then the lead line, the actions and the metadata rise in, in reading order (cubic-bezier(0.16, 1, 0.3, 1))"
-  video: "the hero's proof video (one real change: its browser tests, then its TLA+ check; results only, no code) plays once for about 9 s, muted and inline, then rests on its last frame; a Pause / Play / Replay button sits on its corner (icon only on phones); with reduced motion or without JavaScript only the poster shows"
+  video: "the hero's proof video (one real change: its browser tests, then its TLA+ check; results only, no code) plays for about 9 s, muted and inline, holds its last frame (the verdict) for 3 s, then loops; it waits while off screen; a Pause / Play button sits on its corner (icon only on phones); with reduced motion or without JavaScript only the poster (that last frame) shows. Every label in it is at least #8e8e93 at full strength"
   navigate: "cross-document View Transitions: the header is shared and morphs; the new page opens in a circle from the tapped point (600ms, ease-in-out); no hero entrance on arrival"
   press: "links and pills scale to 0.97 on :active"
-  scroll: "sections and cards rise in once (fade, 32px, slight scale) the first time any part is on screen; items that arrive together stagger by 80ms; anything scrolled past unseen is shown at once. A 2px blue bar under the sticky bar tracks reading progress (scroll-driven, CSS only). Targets are listed once in src/lib/reveal.ts"
+  scroll: "cards rise in once (fade, 32px, slight scale) the first time any part is on screen; headings and running text only rise (16px) and never fade, so text is never washed-out grey; items that arrive together stagger by 80ms; anything scrolled past unseen is shown at once, and an anchor jump (a #hash, an in-page link) shows everything before it scrolls. A 2px blue bar under the sticky bar tracks reading progress (scroll-driven, CSS only). Targets are listed once in src/lib/reveal.ts"
 ---
 
 ## Overview
@@ -52,11 +52,15 @@ The homepage reads like a product page. The name is already in the bar, so the h
 repeat it (it stays the page's h1, visually hidden, for search and screen readers). On desktop the
 hero is the words on the left and the proof video on the right, bleeding to the screen edge and
 fading into the black band; on phones the video sits on top and the words follow. The words are
-one lead line, one primary action (the résumé), one text link (the research) and the role. On the homepage a one-line strip above the bar points at the newest
-published item (`research.latest` in `resume.yaml`).
+one lead line, one primary action (the résumé), one text link (the research) and the role. The
+desktop hero takes about 88% of the screen, so the next band shows below it as a cue to scroll.
+On the homepage a one-line strip above the bar points at the newest published item
+(`research.latest` in `resume.yaml`); the whole strip is the link.
 Each chapter after that sits on its own full-bleed band: what I have built (parchment, bento of
 white cards), what I write (white, bento of parchment cards), the background (black, centred),
-and contact (parchment). There is no figures card: claims are made in words, and proof is one
+and contact (parchment, with the email address shown beside a Copy button). In both bentos the
+lead card spans the row and splits in two above 900px (title left, summary and action right),
+and every card ends in a blue action line. There is no figures card: claims are made in words, and proof is one
 click away in the résumé and the papers.
 
 ## Bands and depth
@@ -77,7 +81,8 @@ No card casts a shadow at rest. A lead card is marked by size (it spans the row)
 - Blue marks something you can click. The proof video is the one exception: its charts use the
   accent blue, and it is not a link.
 - No highlighted words inside a headline. No all-caps labels. No middle-dot label chains.
-- Filled pills are for actions only: the résumé (in the bar and the hero) and email (in Contact).
+- Filled pills are for actions only: the résumé (in the hero) and email (in Contact). One per
+  screen: the bar's Résumé is a blue text link, so it never competes with the hero's pill.
   Every other link is plain blue text.
 - Two type weights in practice: 400 for reading, 600 for headings.
 - Headings use `text-wrap: balance`. Curly quotes and apostrophes in copy (`’`, `“ ”`).
@@ -85,8 +90,8 @@ No card casts a shadow at rest. A lead card is marked by size (it spans the row)
 - Motion happens on landing, on scroll (a one-time rise-in per section and card, plus the reading
   bar) and on page change. Nothing loops and nothing moves once it has arrived; reduced motion
   disables all of it (`tests/e2e/hero-motion.spec.ts`). The one exception is the hero video: it
-  is evidence, not decoration, so it plays once for about 9 s, then rests on its last frame, and
-  its button stops it at any time (WCAG 2.2.2).
+  is evidence, not decoration. It loops so a visitor who reads the words first still sees it run,
+  holding its verdict for 3 s between runs; its button stops it at any time (WCAG 2.2.2).
 - Words never sit on the video's content. Over every frame, the content stays inside 22-92% across
   and 12-87% down the frame: on desktop the words end left of 22%, on phones they start below 87%
   (`tests/e2e/site.spec.ts`, 320px to 1920px). A new cut of the video must keep those margins,

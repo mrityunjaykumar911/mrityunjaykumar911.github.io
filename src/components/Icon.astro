@@ -2,7 +2,7 @@
 // Inline SVG. Replaces the Lucide CDN bundle the reference site loaded from
 // unpkg to draw a handful of glyphs.
 // prettier-ignore
-type IconName = 'github' | 'linkedin' | 'mail' | 'file' | 'link' | 'menu' | 'arrow-up-right' | 'arrow-down-right' | 'arrow-up' | 'download';
+type IconName = 'github' | 'linkedin' | 'mail' | 'file' | 'link' | 'menu' | 'close' | 'arrow-up-right' | 'arrow-down-right' | 'arrow-up' | 'download';
 
 interface Props {
   name: IconName;
@@ -65,6 +65,9 @@ const brand = name === 'github' || name === 'linkedin';
   }
   {
     name === 'menu' && <path d="M3 6h18M3 12h18M3 18h18" />
+  }
+  {
+    name === 'close' && <path d="M6 6l12 12M18 6L6 18" />
   }
   {
     name === 'arrow-up-right' && <path d="M7 17 17 7M8 7h9v9" />

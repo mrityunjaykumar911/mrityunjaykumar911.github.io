@@ -32,16 +32,31 @@ export const REVEAL_TARGETS = [
   '.article-shell > .wide',
 ].join(', ');
 
+// Headings and running text only rise; they never fade. A paragraph caught mid-fade reads as
+// washed-out grey, so text is at full strength the moment it is on screen. Cards still fade.
+export const REVEAL_TEXT = [
+  'main > section:not(.hero):not(.contact-section) > h2',
+  'main > section:not(.hero) > header',
+  'main > section:not(.hero) > .section-heading',
+  'main > section:not(.hero) > .projects-intro',
+  '.backstory > div',
+  '.about-copy > p',
+  'main > .article-body > *',
+].join(', ');
+
 /** Hidden state, emitted inline in <head> so it applies before first paint. */
 export const REVEAL_STYLE = `
 :root[data-reveal] :is(${REVEAL_TARGETS}):not(.is-revealed) { opacity: 0; translate: 0 32px; scale: 0.985; }
+:root[data-reveal][data-reveal] :is(${REVEAL_TEXT}):not(.is-revealed) { opacity: 1; translate: 0 16px; scale: none; }
 `;
 
 /**
  * Runs inline in <head>. Opts the page in only when motion is welcome and the browser can
  * observe intersections, then reveals each target once, the first time it comes into view.
  * Targets that enter together stagger by 80 ms. Anything scrolled past without ever being
- * seen (a jump to an anchor further down) is shown at once, so content is never left hidden.
+ * seen is shown at once, so content is never left hidden. A jump to an anchor (a loaded #hash,
+ * a hash change, or a click on an in-page link) shows everything at once before the scroll
+ * starts, so the sections it passes are never caught half-faded.
  */
 export const revealScript = (targets: string) => `(() => {
   const root = document.documentElement;
@@ -83,6 +98,18 @@ export const revealScript = (targets: string) => `(() => {
         observer.observe(el);
       }
     }
+    const showAll = () => {
+      if (!pending.size) return;
+      for (const el of pending) show(el, 0, true);
+      pending.clear();
+      observer.disconnect();
+    };
+    if (location.hash) showAll();
+    addEventListener('hashchange', showAll);
+    document.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href*="#"]') : null;
+      if (link && link.hash && link.origin === location.origin && link.pathname === location.pathname) showAll();
+    }, true);
     let queued = false;
     addEventListener('scroll', () => {
       if (queued || !pending.size) return;

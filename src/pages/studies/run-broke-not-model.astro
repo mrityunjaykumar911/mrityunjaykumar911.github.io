@@ -6,6 +6,8 @@ import { withBase } from '../../lib/url';
 // Generated from paper/run-broke-not-model.tex by paper/build-run-broke.mjs. The LaTeX file is the
 // single source: edit it and rebuild, never this HTML.
 import paper from '../../data/papers/run-broke-not-model.html?raw';
+// KaTeX's stylesheet and fonts, for the math rendered at build time (paper/render-math.mjs).
+import 'katex/dist/katex.min.css';
 
 const body = paper.replace(/^<!--[^]*?-->\n/, '');
 ---
@@ -148,7 +150,7 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
     font: 15px/1.5 var(--sans);
   }
 
-  .paper-body :global(math) {
+  .paper-body :global(.katex) {
     font-size: 1.05em;
   }
 
