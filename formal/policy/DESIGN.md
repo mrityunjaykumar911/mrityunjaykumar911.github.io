@@ -58,7 +58,9 @@ enumeration gap are both unmanaged, and each produced a real defect.
 
 ```
 policy.json ──> gen_policy_tla.py ──> Policy*.tla ──> TLC     (is the policy coherent?)
-            └─> check_artifacts.py ────────────────> dist/    (does the build obey it?)
+            ├─> check_artifacts.py ────────────────> dist/    (does the build obey it?)
+            └─> rendered pages ─> observe_surfaces.py ─> PolicyObserved ──> TLC
+                                                              (does the live page obey it? F3)
 ```
 
 Neither half suffices, and the reason is the whole design:
@@ -151,7 +153,36 @@ across sinks, because tests cover the sinks somebody remembered. In the fixed po
 carries `allows_pii: true` with a written reason, which is the correct outcome: the engine's
 job was to force the decision to be made once and recorded, not to make it.
 
-### Both, reproduced mechanically
+### F3 — the address printed on the homepage, and every check passed
+
+PR #52 (Dec 9 2026) added a Contact row that printed the email as text with a Copy button.
+The owner had not decided to show the address; it shipped from a review checklist. Every
+disclosure check passed, for two reasons that are both design gaps, not test gaps:
+
+- **The model had one bit per sink.** `index_html` carries `allows_pii: true` so its Email
+  button can link to the address. A bit cannot tell that link from the address printed on the
+  page, so `SinkWithinClearance` held.
+- **The checker read only bytes.** The served HTML holds the address reversed, as before; the
+  printed copy was assembled by JavaScript after load. No check ever looked at the rendered
+  page.
+
+The first fix was a Playwright assertion that the address is not in the page text. That is the
+pattern this design exists to replace: a hand-written string match for one case, outside the
+model. The fix that went in instead:
+
+- **Surfaces (P5, `PIIOnAllowedSurface`).** Each PII flow lands on surfaces, `text`, `link`,
+  `source_literal`, `source_encoded`, and the policy says which are allowed per sink. The
+  homepage allows the email as `link` and `source_encoded` only. The anti-scraping rule that a
+  test used to hard-code (no plain address in the bytes) is now this one line of policy.
+- **The rendered site as an instance (`PolicyObserved`).** `scripts/check-disclosure-observed.mjs`
+  renders every HTML sink after its scripts run, `observe_surfaces.py` records where each value
+  lands, and TLC model-checks that. The verdict on the real site is TLC's.
+- **A mutant for it.** `MutVisibleEmail` prints the email as text on the homepage. TLC rejects
+  it by `PIIOnAllowedSurface`, and with only P1-P3 it passes: the old model could not see F3.
+  `tests/e2e/disclosure.spec.ts` also replays F3 itself on a copy of the built site (the
+  address printed by a script after load) and requires `PolicyObserved` to be rejected.
+
+### F1 and F2, reproduced mechanically
 
 `PolicyCurrent` encodes the repository as it actually is, and TLC refutes it:
 

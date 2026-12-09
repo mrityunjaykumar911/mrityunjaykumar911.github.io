@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -81,6 +81,76 @@ test('a PDF the checker cannot read fails instead of passing uncertified', async
     const { code, out } = check('fixed', repo);
     expect(code).toBe(1);
     expect(out).toContain('cannot be certified, so this FAILS');
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// The rendered site, judged by TLC (Disclosure.tla, P5 PIIOnAllowedSurface).
+// check-disclosure-observed.mjs renders every HTML sink after its scripts run,
+// records where each PII value lands, and model-checks that as PolicyObserved.
+// These tests only run it; the verdict is TLC's.
+
+function observed(dist = 'dist') {
+  const r = spawnSync(process.execPath, ['scripts/check-disclosure-observed.mjs', '--dist', dist], { encoding: 'utf8' });
+  if (r.error) throw r.error;
+  return { code: r.status, out: `${r.stdout}${r.stderr}` };
+}
+
+/** Plant markup in a scratch copy of dist/index.html, before </body>. */
+function plant(repo: string, markup: string) {
+  const file = path.join(repo, 'dist', 'index.html');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('</body>', `${markup}</body>`));
+}
+
+test('TLC accepts the site as rendered: PII lands only where the policy allows', async () => {
+  const { code, out } = observed();
+  expect(out, out).toContain('[tla] policy/observed passed');
+  expect(code).toBe(0);
+});
+
+test('F3: an address printed by JavaScript after load is rejected by PIIOnAllowedSurface', async () => {
+  const repo = scratchRepo();
+  try {
+    // The reverted Contact row, reduced to its mechanism: the bytes hold only the
+    // reversed address (allowed); a script prints it as text once the page runs.
+    plant(repo, `<p id="f3"></p><script>document.getElementById('f3').textContent =
+      [...document.querySelector('[data-email-reversed]').dataset.emailReversed].reverse().join('');</script>`);
+    const { code, out } = observed(path.join(repo, 'dist'));
+    expect(out).toMatch(/OBSERVED index_html\s+<- profile_email\s+on link, source_encoded, text/);
+    expect(out).toContain('REJECTED by PIIOnAllowedSurface');
+    expect(code).toBe(1);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('the plain address in the served bytes is rejected (anti-scraping is policy, not a test)', async () => {
+  const repo = scratchRepo();
+  try {
+    // Decode it from the page's own reversed copy, so no test file holds the value.
+    const html = readFileSync(path.join(repo, 'dist', 'index.html'), 'utf8');
+    const reversed = html.match(/data-email-reversed="([^"]+)"/)![1];
+    plant(repo, `<!-- ${[...reversed].reverse().join('')} -->`);
+    const { code, out } = observed(path.join(repo, 'dist'));
+    expect(out).toMatch(/OBSERVED index_html\s+<- profile_email\s+on link, source_literal/);
+    expect(out).toContain('REJECTED by PIIOnAllowedSurface');
+    expect(code).toBe(1);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('a phone number printed on the homepage is rejected', async () => {
+  const repo = scratchRepo();
+  try {
+    plant(repo, '<p>Call +1-555-010-0199</p>');
+    const { code, out } = observed(path.join(repo, 'dist'));
+    expect(out).toMatch(/OBSERVED index_html\s+<- profile_phone\s+on source_literal, text/);
+    expect(code).toBe(1);
+    // The homepage is already allowed PII (the email), so only the surface rule sees it.
+    expect(out).toContain('REJECTED by PIIOnAllowedSurface');
   } finally {
     rmSync(repo, { recursive: true, force: true });
   }

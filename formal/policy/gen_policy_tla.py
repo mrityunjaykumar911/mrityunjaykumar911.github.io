@@ -35,10 +35,29 @@ def tla_fn(keys, val):
     return "[ " + parts + " ]"
 
 
+def surface_triples(table):
+    """{sink: {source: [surface, ...]}} -> {(sink, source, surface), ...}"""
+    return {(k, s, u) for k, row in table.items() if not k.startswith("_")
+            for s, us in row.items() for u in us}
+
+
+def tla_triples(ts):
+    if not ts:
+        return "{}"
+    return "{" + ", ".join(f'<<"{k}", "{s}", "{u}">>' for k, s, u in sorted(ts)) + "}"
+
+
 def emit(variant, P, out_dir):
     sources = {k: v for k, v in P["sources"].items() if not k.startswith("_")}
     sinks = {k: v for k, v in P["sinks"].items() if not k.startswith("_")}
     sinks = apply_flow_patch(variant, sinks)
+    surf = P["surfaces"]
+    carried = surface_triples(surf["carried"][variant])
+    allowed = surface_triples({k: v for k, v in surf["allowed"][variant].items() if not k.startswith("_")})
+    # A PII value seen on a sink whose flows do not list it is still a flow; the
+    # observed instance adds it so the invariants judge it instead of ignoring it.
+    sinks = {k: dict(v, flows=sorted(set(v["flows"]) | {s for (kk, s, _) in carried if kk == k}))
+             for k, v in sinks.items()}
 
     over = P.get("overrides", {}).get(variant, {})
     over = {k: v for k, v in over.items() if not k.startswith("_")}
@@ -67,11 +86,15 @@ def emit(variant, P, out_dir):
                bool(over.get(k, {}).get("allows_pii", sinks[k]["allows_pii"])),
                tuple(sorted(sinks[k]["flows"])),
                tuple(sorted(decl.get(k, []))),
-               k in audited)
+               k in audited,
+               tuple(sorted((s, u) for (kk, s, u) in carried if kk == k)),
+               tuple(sorted((s, u) for (kk, s, u) in allowed if kk == k)))
         classes.setdefault(sig, []).append(k)
     members = {ks[0]: ks for ks in classes.values()}
     sinks = {k: sinks[k] for k in members}
     audited = [a for a in audited if a in members]
+    carried = {t for t in carried if t[0] in members}
+    allowed = {t for t in allowed if t[0] in members}
 
     mod = f"Policy{variant.capitalize()}"
     L = []
@@ -109,6 +132,10 @@ def emit(variant, P, out_dir):
     L.append("AuditedC == " + tla_set(audited))
     L.append("StripsLocalC == " + ("TRUE" if P.get("strips_local", {}).get(variant, True) else "FALSE"))
     L.append("")
+    L.append("SurfaceC == " + tla_set(surf["kinds"]))
+    L.append("CarriedC == " + tla_triples(carried))
+    L.append("AllowedC == " + tla_triples(allowed))
+    L.append("")
     L.append("D == INSTANCE Disclosure WITH")
     L.append("    Source        <- SourceC,")
     L.append("    Sink          <- SinkC,")
@@ -119,7 +146,10 @@ def emit(variant, P, out_dir):
     L.append("    Flows         <- FlowsC,")
     L.append("    Declassed     <- DeclassedC,")
     L.append("    Audited       <- AuditedC,")
-    L.append("    StripsLocal   <- StripsLocalC")
+    L.append("    StripsLocal   <- StripsLocalC,")
+    L.append("    Surface       <- SurfaceC,")
+    L.append("    Carried       <- CarriedC,")
+    L.append("    Allowed       <- AllowedC")
     L.append("")
     L.append("Spec    == D!SafeSpec")
     L.append("Safety  == D!Safety")
@@ -127,16 +157,22 @@ def emit(variant, P, out_dir):
     L.append("SinkWithinClearance      == D!SinkWithinClearance")
     L.append("PublishedSinksAreAudited == D!PublishedSinksAreAudited")
     L.append("ProdCarriesNoLocal       == D!ProdCarriesNoLocal")
+    L.append("PIIOnAllowedSurface      == D!PIIOnAllowedSurface")
     L.append("")
     L.append("=" * 77)
     open(os.path.join(out_dir, f"{mod}.tla"), "w").write("\n".join(L) + "\n")
 
-    inv = {"mutunaudited": "PublishedSinksAreAudited",
-           "mutpiiblind":  "SinkWithinClearance",
-           "mutlocalleak": "ProdCarriesNoLocal"}.get(variant)
-    cfgs = {f"{mod.lower()}-safe.cfg":
-            (f"SPECIFICATION Spec\nINVARIANT {inv}\n" if inv
-             else "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT Safety\n")}
+    inv = MUTANT_INVARIANT.get(variant)
+    if inv:
+        body = f"SPECIFICATION Spec\nINVARIANT {inv}\n"
+    elif variant == "observed":
+        # The verdict on the real site names the property it breaks, not just Safety.
+        body = "SPECIFICATION Spec\n" + "".join(f"INVARIANT {i}\n" for i in (
+            "TypeOK", "SinkWithinClearance", "PublishedSinksAreAudited",
+            "ProdCarriesNoLocal", "PIIOnAllowedSurface"))
+    else:
+        body = "SPECIFICATION Spec\nINVARIANT TypeOK\nINVARIANT Safety\n"
+    cfgs = {f"{mod.lower()}-safe.cfg": body}
     for name, body in cfgs.items():
         open(os.path.join(out_dir, name), "w").write(body)
     return mod, list(cfgs)
@@ -152,10 +188,13 @@ def build_mutants(P):
     and must produce a counterexample.
     """
     import copy
-    for v in ("mutunaudited", "mutpiiblind", "mutlocalleak"):
+    for v in MUTANT_INVARIANT:
         P["audited"][v] = list(P["audited"]["fixed"])
         P["declassified"][v] = copy.deepcopy(P["declassified"]["fixed"])
         P["overrides"][v] = copy.deepcopy(P["overrides"].get("fixed", {}))
+        P["strips_local"][v] = True
+        for part in ("carried", "allowed"):
+            P["surfaces"][part][v] = copy.deepcopy(P["surfaces"][part]["fixed"])
 
     # M1: forget one sink. Finding F2 as a mutant.
     P["audited"]["mutunaudited"] = [k for k in P["audited"]["fixed"] if k != "cv_pdf"]
@@ -170,10 +209,34 @@ def build_mutants(P):
     # M3: delete the `import.meta.env.DEV &&` guard in resume.ts, so a prod build
     # keeps the local overlay. This is the mutation that makes ProdCarriesNoLocal
     # falsifiable at all; with the strip hard-coded it was a tautology.
-    P["strips_local"]["mutunaudited"] = True
-    P["strips_local"]["mutpiiblind"] = True
     P["strips_local"]["mutlocalleak"] = False
     P["_flow_patch_mutlocalleak"] = True
+    # M4: print the email as text on the homepage. Finding F3, the address row: the
+    # page was already allowed the email for its Email button, so P1-P3 all hold and
+    # only the surface invariant can tell the button from the printed address.
+    P["surfaces"]["carried"]["mutvisibleemail"].setdefault("index_html", {}) \
+        .setdefault("profile_email", []).append("text")
+
+
+def add_observed(P, observed):
+    """The real site as an instance: the fixed policy, with Carried replaced by
+    what scripts/check-disclosure-observed.mjs saw on the rendered pages."""
+    import copy
+    for part in ("audited",):
+        P[part]["observed"] = list(P[part]["fixed"])
+    P["declassified"]["observed"] = copy.deepcopy(P["declassified"]["fixed"])
+    P["overrides"]["observed"] = copy.deepcopy(P["overrides"].get("fixed", {}))
+    P["strips_local"]["observed"] = P["strips_local"]["fixed"]
+    P["surfaces"]["allowed"]["observed"] = copy.deepcopy(P["surfaces"]["allowed"]["fixed"])
+    P["surfaces"]["carried"]["observed"] = observed
+
+
+MUTANT_INVARIANT = {
+    "mutunaudited":    "PublishedSinksAreAudited",
+    "mutpiiblind":     "SinkWithinClearance",
+    "mutlocalleak":    "ProdCarriesNoLocal",
+    "mutvisibleemail": "PIIOnAllowedSurface",
+}
 
 
 def apply_flow_patch(variant, sinks):
@@ -187,10 +250,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--policy", default="policy.json")
     ap.add_argument("--out", default=".")
+    ap.add_argument("--observed", default=None,
+                    help="JSON from check-disclosure-observed.mjs; also emits PolicyObserved")
     a = ap.parse_args()
     P = json.load(open(a.policy))
     build_mutants(P)
-    for variant in ("current", "fixed", "mutunaudited", "mutpiiblind", "mutlocalleak"):
+    variants = ["current", "fixed", *MUTANT_INVARIANT]
+    if a.observed:
+        add_observed(P, json.load(open(a.observed)))
+        variants.append("observed")
+    for variant in variants:
         mod, cfgs = emit(variant, P, a.out)
         print(f"wrote {mod}.tla  + {len(cfgs)} cfg: {', '.join(cfgs)}")
 

@@ -30,7 +30,7 @@ try {
     python gen_policy_tla.py --policy policy.json --out . | Out-Host
 
     # instance -> expected outcome. PolicyCurrent is expected to FAIL: it encodes the
-    # repository as it is. The three mutants are expected to fail too, which is what
+    # repository as it is. The four mutants are expected to fail too, which is what
     # makes a passing PolicyFixed mean something.
     $expect = [ordered]@{
         "current"      = "VIOLATION"
@@ -38,6 +38,7 @@ try {
         "mutunaudited" = "VIOLATION"
         "mutpiiblind"  = "VIOLATION"
         "mutlocalleak" = "VIOLATION"
+        "mutvisibleemail" = "VIOLATION"
     }
 
     $failed = 0

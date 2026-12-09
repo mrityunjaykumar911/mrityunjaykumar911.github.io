@@ -292,5 +292,95 @@
     "_comment": "does the production build drop local-labelled sources, i.e. is the `import.meta.env.DEV &&` guard in src/data/resume.ts present. The mutant deletes it.",
     "current": true,
     "fixed": true
+  },
+  "surfaces": {
+    "_comment": [
+      "Where each PII value lands on a sink, and where it may land (Disclosure.tla, P5 PIIOnAllowedSurface).",
+      "kinds: text = visible on the rendered page (after JavaScript); link = a link target, not shown;",
+      "source_literal = the plain value in the served bytes; source_encoded = only an encoded form there.",
+      "'carried' is the declared picture. CI also checks the real site: check-disclosure-observed.mjs renders",
+      "every page, records where values land, and TLC judges that as PolicyObserved against 'allowed'."
+    ],
+    "kinds": [
+      "text",
+      "link",
+      "source_literal",
+      "source_encoded"
+    ],
+    "carried": {
+      "current": {
+        "index_html": {
+          "profile_email": [
+            "link",
+            "source_encoded"
+          ]
+        },
+        "latest_html": {
+          "profile_email": [
+            "link",
+            "source_encoded"
+          ]
+        },
+        "cv_pdf": {
+          "profile_email": [
+            "link",
+            "text"
+          ],
+          "profile_phone": [
+            "text"
+          ]
+        }
+      },
+      "fixed": {
+        "index_html": {
+          "profile_email": [
+            "link",
+            "source_encoded"
+          ]
+        },
+        "latest_html": {
+          "profile_email": [
+            "link",
+            "source_encoded"
+          ]
+        },
+        "cv_pdf": {
+          "profile_email": [
+            "link",
+            "text"
+          ],
+          "profile_phone": [
+            "text"
+          ]
+        }
+      }
+    },
+    "allowed": {
+      "_comment": "owner decisions. Homepage and latest.html (Dec 9 2026, after finding F3): the email only as the Email button's link target and, for anti-scraping, only encoded in the bytes; never as visible text. CV PDF (Dec 4 2026): email and phone as text, email as a link.",
+      "current": {},
+      "fixed": {
+        "index_html": {
+          "profile_email": [
+            "link",
+            "source_encoded"
+          ]
+        },
+        "latest_html": {
+          "profile_email": [
+            "link",
+            "source_encoded"
+          ]
+        },
+        "cv_pdf": {
+          "profile_email": [
+            "link",
+            "text"
+          ],
+          "profile_phone": [
+            "text"
+          ]
+        }
+      }
+    }
   }
 }

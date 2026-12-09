@@ -88,6 +88,9 @@ runModel(java, 'ResumePublication', 'mutant-deploy.cfg', 'DeployRequiresValidate
     mutunaudited: 'PublishedSinksAreAudited',
     mutpiiblind: 'SinkWithinClearance',
     mutlocalleak: 'ProdCarriesNoLocal',
+    // Finding F3: the email printed as text on the homepage. P1-P3 hold for it;
+    // only the surface invariant can tell it from the Email button.
+    mutvisibleemail: 'PIIOnAllowedSurface',
   };
   for (const [variant, invariant] of Object.entries(expected)) {
     const module = `Policy${variant[0].toUpperCase()}${variant.slice(1)}`;

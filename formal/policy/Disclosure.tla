@@ -33,7 +33,10 @@ CONSTANTS
     Flows,           \* [Sink -> SUBSET Source]  which sources feed which sink
     Declassed,       \* [Sink -> SUBSET Source]  declared declassification points
     Audited,         \* SUBSET Sink -- the sinks the artifact checker actually opens
-    StripsLocal      \* does the production build actually drop local-labelled sources
+    StripsLocal,     \* does the production build actually drop local-labelled sources
+    Surface,         \* where on a sink a value can land; see PIIOnAllowedSurface
+    Carried,         \* SUBSET (Sink \X Source \X Surface): where each source DOES land
+    Allowed          \* SUBSET (Sink \X Source \X Surface): where PII MAY land
 
 (***************************************************************************)
 (* The lattice. Audience is a total order; PII is an orthogonal flag. A     *)
@@ -92,6 +95,11 @@ JoinAud(k, S) ==
 ContentAud(k) == JoinAud(k, ActiveFlows(k))
 ContentPII(k) == \E s \in ActiveFlows(k) : EffPII(k, s)
 
+(* Every PII flow into k lands only on surfaces the policy allows (P5). *)
+SurfacesAllowed(k) ==
+    \A s \in ActiveFlows(k) : EffPII(k, s) =>
+        \A u \in Surface : <<k, s, u>> \in Carried => <<k, s, u>> \in Allowed
+
 TypeOK ==
     /\ mode \in {"dev", "prod"}
     /\ published \subseteq Sink
@@ -119,6 +127,7 @@ RunAudit ==
     /\ audit' = IF \A k \in (published \cap Audited) :
                       /\ Rank(ContentAud(k)) =< Rank(Clearance[k])
                       /\ ContentPII(k) => SinkAllowsPII[k]
+                      /\ SurfacesAllowed(k)
                  THEN "pass" ELSE "fail"
     /\ UNCHANGED << mode, published >>
 
@@ -166,6 +175,21 @@ PublishedSinksAreAudited == published \subseteq Audited
 ProdCarriesNoLocal ==
     mode = "prod" => \A k \in published : ActiveFlows(k) \cap LocalSources = {}
 
+(* P5. WHERE, not just whether. SinkAllowsPII is one bit per sink, so once  *)
+(*     a page may carry the email for its Email button, the model cannot     *)
+(*     tell that button apart from the address printed on the page. Finding *)
+(*     F3 (DESIGN.md) is exactly that: an address row shipped on the         *)
+(*     homepage and every invariant above still held. A surface says where  *)
+(*     a value lands:                                                       *)
+(*       text            what a reader sees on the rendered page            *)
+(*       link            a link target (href, PDF link), not shown as text  *)
+(*       source_literal  the plain value in the bytes as served             *)
+(*       source_encoded  only an encoded form in the bytes (an encoding is  *)
+(*                       not a declassifier: the label is kept, but where   *)
+(*                       it lands is a different, declarable fact)          *)
+(*     Each PII flow must land only on surfaces the policy allows.          *)
+PIIOnAllowedSurface == \A k \in published : SurfacesAllowed(k)
+
 (* P4. Shipping requires a passing audit over a complete sink set.          *)
 PublishRequiresAudit ==
     published # {} => (audit = "pass" \/ mode = "dev")
@@ -175,6 +199,7 @@ Safety ==
     /\ SinkWithinClearance
     /\ PublishedSinksAreAudited
     /\ ProdCarriesNoLocal
+    /\ PIIOnAllowedSurface
 
 (***************************************************************************)
 (* NON-VACUITY.                                                            *)
@@ -195,9 +220,20 @@ Safety ==
 (*                    -> must violate SinkWithinClearance        (F1)       *)
 (*   MutLocalLeak  let the local overlay reach the index page               *)
 (*                    -> must violate ProdCarriesNoLocal                    *)
+(*   MutVisibleEmail  print the email as text on the homepage (finding F3)  *)
+(*                    -> must violate PIIOnAllowedSurface, while P1-P3 all  *)
+(*                       still hold: the bit-per-sink model could not see it *)
 (*                                                                         *)
 (* PolicyCurrent is a fourth, non-synthetic counterexample: the repository  *)
 (* as it stands already violates Safety.                                    *)
+(*                                                                         *)
+(* PolicyObserved closes the loop to the real site. Its Carried set is not  *)
+(* declared: scripts/check-disclosure-observed.mjs renders every built page *)
+(* in a browser, after its scripts run, records where each PII value lands  *)
+(* and generates this instance from that. TLC's verdict on it is the        *)
+(* verdict on the site. A value that only appears once JavaScript runs      *)
+(* (the F3 address row) is therefore in scope, which a byte scan of dist/   *)
+(* alone could never be.                                                    *)
 (***************************************************************************)
 
 =============================================================================

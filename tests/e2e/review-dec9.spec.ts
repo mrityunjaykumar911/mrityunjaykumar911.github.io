@@ -152,23 +152,10 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
   });
 });
 
-test.describe('P2: email and callouts (the address row was removed on request)', () => {
-  test('the email address is never printed on the page; the Email button links to it', async ({ page }) => {
-    await page.goto('/');
-    const mailto = await page.locator('#contact-email').getAttribute('href');
-    expect(mailto).toMatch(/^mailto:.+@/);
-    const address = mailto!.replace(/^mailto:/, '');
-    expect(await page.locator('body').innerText()).not.toContain(address);
-    await expect(page.locator('#contact button')).toHaveCount(0);
-  });
-
-  test('the static HTML still never holds the address in readable form', async ({ page, request }) => {
-    await page.goto('/');
-    const address = (await page.locator('#contact-email').getAttribute('href'))!.replace(/^mailto:/, '');
-    expect(address).toContain('@');
-    const html = await (await request.get('/')).text();
-    expect(html).not.toContain(address);
-  });
+test.describe('P2: callouts', () => {
+  // Where the email may appear is no longer asserted here: it is policy, judged by TLC
+  // (formal/policy, PIIOnAllowedSurface; tests/e2e/disclosure.spec.ts runs it on the
+  // rendered site). Hand-written privacy checks are what let finding F3 through.
 
   test('the method page callout uses the card radius', async ({ page }) => {
     await page.goto('/method.html');
