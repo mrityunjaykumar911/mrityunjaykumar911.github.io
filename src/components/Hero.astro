@@ -1,43 +1,45 @@
 ---
 import { withBase } from '../lib/url';
 import type { Resume } from '../data/schema';
-import { PORTRAIT_SIZES, portraitSrc, portraitSrcset } from '../lib/portrait';
 
 interface Props {
   profile: Resume['profile'];
 }
 
 const { profile } = Astro.props;
-// The name is the product: it leads, large, and rises in word by word on load.
-// The spaces stay real text, so copy, search and screen readers see one name.
-const nameWords = profile.name.trim().split(/\s+/);
-const claim = profile.headline.replace(/\*/g, '').trim();
 ---
 
 <section id="hero" class="hero band band-night" aria-labelledby="hero-title">
-  <div class="hero-identity">
-    <img
-      src={portraitSrc(profile.avatar)}
-      srcset={portraitSrcset(profile.avatar)}
-      sizes={PORTRAIT_SIZES}
-      alt={`Portrait of ${profile.name}`}
-      width="148"
-      height="148"
-      loading="eager"
-      decoding="async"
-    />
+  {/* The name is already in the bar, so the hero does not repeat it on screen. It stays the
+      page's h1 for search engines and screen readers. */}
+  <h1 id="hero-title" class="sr-only" translate="no">{profile.name}</h1>
+
+  {/* The proof video: one real change through its browser tests and its TLA+ check. It plays
+      once and rests on its last frame. Desktop: right of the words, fading into the band.
+      Phones: on top, the words below. Its content stays inside 22-92% across and 12-87% down
+      the frame, so the words never sit over it (tests/e2e/site.spec.ts). */}
+  <div class="hero-media">
+    <div class="hero-stage" aria-hidden="true">
+      <video
+        class="hero-video"
+        muted
+        playsinline
+        preload="none"
+        disablepictureinpicture
+        poster={withBase('/media/hero/hero-poster-1920.webp')}
+        width="1920"
+        height="1080"
+      >
+        <source src={withBase('/media/hero/hero-1920.webm')} type="video/webm" />
+        <source src={withBase('/media/hero/hero-1920.mp4')} type="video/mp4" />
+      </video>
+    </div>
+    <button class="hero-video-toggle" type="button" data-state="paused" aria-label="Pause video" hidden>
+      <span class="icon" aria-hidden="true"></span><span class="label">Pause video</span>
+    </button>
   </div>
 
-  <h1 id="hero-title" class="hero-name" translate="no">
-    {nameWords.map((word, i) => (
-      <Fragment>
-        <span class="word" style={`--i: ${i}`}><span>{word}</span></span>{i < nameWords.length - 1 ? ' ' : ''}
-      </Fragment>
-    ))}
-  </h1>
-  <p class="hero-headline">{claim}</p>
-
-  <div class="hero-bottom">
+  <div class="hero-copy">
     <p class="hero-intro">{profile.intro}</p>
     <div class="hero-actions">
       <a class="hero-primary" href={withBase(profile.resumePdf)} download target="_blank" rel="noreferrer">View résumé</a>
@@ -47,49 +49,84 @@ const claim = profile.headline.replace(/\*/g, '').trim();
   </div>
 </section>
 
+<script>
+  // Plays once when motion is welcome; otherwise the poster stays. No JS: poster only.
+  const video = document.querySelector<HTMLVideoElement>('#hero .hero-video');
+  const toggle = document.querySelector<HTMLButtonElement>('#hero .hero-video-toggle');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (video && toggle && !still.matches) {
+    const set = (state: 'playing' | 'paused' | 'ended') => {
+      toggle.dataset.state = state;
+      const text = state === 'playing' ? 'Pause video' : state === 'ended' ? 'Replay video' : 'Play video';
+      toggle.setAttribute('aria-label', text);
+      toggle.querySelector('.label')!.textContent = text;
+    };
+    video.addEventListener('playing', () => set('playing'));
+    video.addEventListener('pause', () => set(video.ended ? 'ended' : 'paused'));
+    video.addEventListener('ended', () => set('ended'));
+    toggle.addEventListener('click', () => {
+      if (video.paused || video.ended) void video.play(); else video.pause();
+    });
+    toggle.hidden = false;
+    video.preload = 'auto';
+    video.play().catch(() => set('paused'));
+  }
+</script>
+
 <style>
-  /* A product-page hero: black band, centred, the name as the product and the claim as its line. */
+  /* Desktop: the words on the left, the proof video on the right, bleeding to the screen edge
+     and fading into the black band. The words are the only text; the video carries the proof. */
   .hero {
+    --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    isolation: isolate;
     width: var(--content);
+    min-height: clamp(520px, calc(100svh - 108px), 860px);
     margin: 0 auto;
-    padding: 88px 0 120px;
-    text-align: center;
+    padding: 56px 0;
+    display: grid;
+    align-content: center;
   }
 
-  .hero-identity { display: flex; justify-content: center; }
-  .hero-identity img {
-    width: 148px; height: 148px; object-fit: cover; object-position: center 22%;
-    border-radius: 50%;
-    outline: 1px solid rgba(255, 255, 255, 0.16); outline-offset: -1px;
+  .hero-media {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    /* Bleed to the screen edge, but on very wide screens stay near the words. */
+    right: max(calc(50% - 50vw), -160px);
+    width: min(68vw, 1180px);
+    transform: translateY(-50%);
+  }
+  .hero-stage {
+    aspect-ratio: 16 / 9;
+    /* Fade into the band on every side; the left fade is long, so the video melts toward
+       the words. Content starts at 22% across, past the fade. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 30%, #000 94%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 4%, #000 30%, #000 94%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+  .hero-video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    max-width: min(max(30vw, 340px), 440px);
   }
 
-  .hero-name {
-    margin-top: 36px;
-    font: 600 clamp(48px, 7.4vw, 96px)/1.02 var(--display);
-    letter-spacing: -0.045em;
+  /* The lead line is the hero's only headline-sized text. */
+  .hero-intro {
+    font: 600 clamp(26px, 2.4vw, 34px)/1.2 var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
     color: var(--night-ink);
   }
 
-  /* The claim is one line in one gradient, end to end: no word is set apart from the rest. */
-  .hero-headline {
-    max-width: 22ch; margin: 14px auto 0;
-    font: 600 clamp(28px, 3.6vw, 48px)/1.1 var(--display);
-    letter-spacing: -0.035em; text-wrap: balance;
-    color: var(--tagline-from);
-    background: linear-gradient(90deg, var(--tagline-from), var(--tagline-to));
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .hero-bottom { display: grid; justify-items: center; }
-  .hero-intro {
-    max-width: 36em; margin-top: 26px;
-    font-size: 21px; line-height: 1.45; color: var(--night-soft);
-  }
-
   .hero-actions {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-    gap: 12px 28px; margin-top: 36px;
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 12px 28px; margin-top: 30px;
   }
   .hero-primary {
     display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px;
@@ -109,41 +146,74 @@ const claim = profile.headline.replace(/\*/g, '').trim();
   }
 
   /* Small metadata keeps a high contrast on black (about 12:1). */
-  .hero-meta { margin-top: 30px; font-size: 15px; line-height: 1.45; color: #d2d2d7; }
+  .hero-meta { margin-top: 24px; font-size: 15px; line-height: 1.45; color: #d2d2d7; }
   .hero-meta strong { color: var(--night-ink); font-weight: 600; }
 
-  /* Load sequence (about 1.2 s): the portrait opens in a circle, the name rises in word by word,
-     then the claim, the intro and the actions fade up. The static state is the default; the
-     sequence is opted into only when motion is welcome and the page was not reached by a view
-     transition (then the transition moves the hero instead). */
-  .hero { --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1); }
-  .hero-identity img { view-transition-name: hero-portrait; }
-  /* No clipping masks: each word fades up a short distance, so every frame reads as whole text. */
-  .hero-name .word { display: inline-block; vertical-align: top; }
-  .hero-name .word > span { display: inline-block; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-arrival='transition'])) .hero-identity img { animation: portrait-open 720ms var(--ease-entrance) 40ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-name .word > span {
-      animation: word-rise 620ms var(--ease-entrance) calc(160ms + var(--i) * 60ms) both;
-    }
-    :global(html:not([data-arrival='transition'])) .hero-headline { animation: detail-in 620ms var(--ease-entrance) 300ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-bottom > * { animation: detail-in 620ms var(--ease-entrance) 420ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * { animation-delay: 500ms; }
-    :global(html:not([data-arrival='transition'])) .hero-bottom > * + * + * { animation-delay: 580ms; }
+  /* Pause control: WCAG 2.2.2, motion over 5 s needs a way to stop it. Frosted, quiet, findable. */
+  .hero-video-toggle {
+    position: absolute; top: 6%; right: 6%; z-index: 1;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 36px; padding: 0 14px; border-radius: 980px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(30, 30, 32, 0.55);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    color: var(--night-ink); font: 500 13px/1 inherit; cursor: pointer;
   }
-  @keyframes word-rise { from { opacity: 0; transform: translateY(0.3em); } to { opacity: 1; transform: none; } }
-  @keyframes portrait-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
+  .hero-video-toggle:hover { background: rgba(50, 50, 54, 0.7); }
+  .hero-video-toggle:focus-visible { outline: 2px solid var(--accent-on-dark); outline-offset: 2px; }
+  .hero-video-toggle[hidden] { display: none; }
+  .hero-video-toggle .icon::before { content: '\275A\275A'; font-size: 9px; letter-spacing: -1px; }
+  .hero-video-toggle[data-state='paused'] .icon::before { content: '\25B6'; font-size: 10px; letter-spacing: 0; }
+  .hero-video-toggle[data-state='ended'] .icon::before { content: '\21BB'; font-size: 14px; letter-spacing: 0; }
+
+  /* Load sequence (under 1.3 s): the video fades in, then the lead, the actions and the
+     metadata rise in. The static state is the default; the sequence is opted into only when
+     motion is welcome and the page was not reached by a view transition. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-arrival='transition'])) .hero-stage { animation: stage-in 900ms var(--ease-entrance) 40ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-copy > * { animation: detail-in 620ms var(--ease-entrance) 160ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-copy > * + * { animation-delay: 280ms; }
+    :global(html:not([data-arrival='transition'])) .hero-copy > * + * + * { animation-delay: 380ms; }
+  }
+  @keyframes stage-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes detail-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
-  @media (max-width: 700px) {
-    .hero { padding: 48px 0 72px; }
-    .hero-identity img { width: 120px; height: 120px; }
-    .hero-name { margin-top: 28px; }
-    .hero-intro { font-size: 18px; }
+  /* 900px and below (the site's narrow layout): the video on top, the words centred under it.
+     The lead may overlap only the empty band under the video's content (its last 13%). */
+  @media (max-width: 900px) {
+    .hero { --media-w: min(100vw, max(320px, calc((100svh - 380px) * 16 / 9))); min-height: 0; padding: 0 0 72px; display: block; text-align: center; }
+    /* Full bleed on phones; on short, wide screens (a landscape tablet) the height caps the
+       width, so the actions still land on the first screen. */
+    .hero-media {
+      position: relative; top: auto; right: auto; transform: none;
+      width: var(--media-w); margin: 0 auto;
+      left: 50%; translate: -50% 0;
+    }
+    .hero-stage {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
+        linear-gradient(transparent, #000 4%, #000 80%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
+        linear-gradient(transparent, #000 4%, #000 80%, transparent);
+      mask-composite: intersect;
+    }
+    .hero-copy { max-width: 34em; margin: calc(var(--media-w) * 9 / 16 * -0.13 + 16px) auto 0; }
+    .hero-intro { font-size: clamp(22px, 5.6vw, 28px); line-height: 1.25; }
+    .hero-actions { justify-content: center; margin-top: 26px; }
     .hero-meta { font-size: 14px; }
+    /* Icon only, so it never covers the video. 44px hit area. */
+    .hero-video-toggle {
+      top: 2px; right: 6px; width: 44px; min-height: 44px; padding: 0; justify-content: center;
+      background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+    .hero-video-toggle .icon {
+      display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(30, 30, 32, 0.6); border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .hero-video-toggle .label { display: none; }
   }
 
-  @media (forced-colors: active) {
-    .hero-headline { -webkit-text-fill-color: CanvasText; background: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-video-toggle { display: none; }
   }
 </style>

@@ -33,11 +33,11 @@ test('the homepage strip links to the newest item and sits above the bar', async
   await expect(page).toHaveURL(/\/studies\/run-broke-not-model\.html$/);
 });
 
-test('the strip wraps cleanly on a phone and keeps the claim on the first screen', async ({ page }) => {
+test('the strip wraps cleanly on a phone and keeps the lead line on the first screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   await expect(page.getByRole('complementary', { name: 'Latest' })).toBeVisible();
-  await expect(page.locator('.hero-headline')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hero-intro')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 

@@ -24,12 +24,12 @@ const REPO = 'mrityunjaykumar911/mrityunjaykumar911.github.io';
 
 // ── Deliverable specs ──────────────────────────────────────────────────
 
+// One cut serves every screen: on phones the page shows the 16:9 cut at full width, which keeps
+// both data columns; a 4:5 centre crop cut off the state count. Two phases: tests, then TLA+.
 const DELIVERABLES = {
-  'hero-1920.mp4':        { w: 1920, h: 1080, maxBytes: 2.5 * 1024 * 1024, minDur: 12.5, maxDur: 17 },
-  'hero-1920.webm':       { w: 1920, h: 1080, maxBytes: 2   * 1024 * 1024, minDur: 12.5, maxDur: 17 },
-  'hero-1080x1350.mp4':   { w: 1080, h: 1350, maxBytes: 1.2 * 1024 * 1024, minDur: 12.5, maxDur: 17 },
+  'hero-1920.mp4':        { w: 1920, h: 1080, maxBytes: 2.5 * 1024 * 1024, minDur: 8, maxDur: 10 },
+  'hero-1920.webm':       { w: 1920, h: 1080, maxBytes: 2   * 1024 * 1024, minDur: 8, maxDur: 10 },
   'hero-poster-1920.webp': { w: 1920, h: 1080, maxBytes: 120 * 1024, still: true },
-  'hero-poster-1080.webp': { w: 1080, h: 1350, maxBytes:  80 * 1024, still: true },
 };
 
 // ── Helpers ─────────────────────────────────────────────────────────────
@@ -153,7 +153,7 @@ function checkSizes() {
 function checkDark() {
   console.log('\n3. Dark (whole-frame luminance)');
 
-  for (const name of ['hero-1920.mp4', 'hero-1080x1350.mp4']) {
+  for (const name of ['hero-1920.mp4']) {
     const p = join(OUTPUT, name);
     if (!existsSync(p)) { fail(`dark/${name}`, 'file not found'); continue; }
 
@@ -255,7 +255,7 @@ function checkDark() {
 function checkTextZone() {
   console.log('\n4. Text zone (bottom 40 % luminance)');
 
-  for (const name of ['hero-1920.mp4', 'hero-1080x1350.mp4']) {
+  for (const name of ['hero-1920.mp4']) {
     const p = join(OUTPUT, name);
     if (!existsSync(p)) { fail(`textzone/${name}`, 'file not found'); continue; }
 
@@ -358,7 +358,7 @@ function checkSmooth() {
 function checkFlashes() {
   console.log('\n6. Flashes (WCAG 2.3.1)');
 
-  for (const name of ['hero-1920.mp4', 'hero-1080x1350.mp4']) {
+  for (const name of ['hero-1920.mp4']) {
     const p = join(OUTPUT, name);
     if (!existsSync(p)) { fail(`flash/${name}`, 'file not found'); continue; }
 
@@ -424,8 +424,8 @@ function checkFraming() {
 
   // Manim positions content via scene layout (move_to / arrange).
   // Verify the manifest has the expected shot structure.
-  if (!manifest.shots || manifest.shots.length !== 3) {
-    fail('framing', `expected 3 shots, got ${manifest.shots?.length ?? 0}`);
+  if (!manifest.shots || manifest.shots.length !== 2) {
+    fail('framing', `expected 2 shots, got ${manifest.shots?.length ?? 0}`);
     return;
   }
 
@@ -585,9 +585,8 @@ function checkColors() {
 
   // Sample one frame from the middle of each phase.
   const phases = [
-    { time: '2.5',  label: 'code' },
-    { time: '7.5',  label: 'tests' },
-    { time: '12.0', label: 'verify' },
+    { time: '2.5',  label: 'tests' },
+    { time: '7.0',  label: 'verify' },
   ];
 
   for (const { time, label } of phases) {
@@ -742,13 +741,12 @@ function checkFrameBounds() {
 
   // Safe margins (pixels)
   const MARGIN_LR = Math.round(W * 0.03);  // 58 px
-  const MARGIN_TOP = Math.round(H * 0.015); // 16 px (pipeline strip is intentionally near top)
+  const MARGIN_TOP = Math.round(H * 0.015); // 16 px
   const MARGIN_BOT = Math.round(H * 0.05);  // 54 px
 
   const phases = [
-    { time: '2.5',  label: 'code' },
-    { time: '7.5',  label: 'tests' },
-    { time: '12.0', label: 'verify' },
+    { time: '2.5',  label: 'tests' },
+    { time: '7.0',  label: 'verify' },
   ];
 
   for (const { time, label } of phases) {
@@ -887,9 +885,8 @@ function checkPhaseTransitions() {
 
   // Midpoints should have visible content
   const midpoints = [
-    { time: '2.5', label: 'mid-code',   minPct: 0.5 },
-    { time: '7.5', label: 'mid-tests',  minPct: 0.5 },
-    { time: '12.0', label: 'mid-verify', minPct: 0.5 },
+    { time: '2.5', label: 'mid-tests',  minPct: 0.5 },
+    { time: '7.0', label: 'mid-verify', minPct: 0.5 },
   ];
 
   for (const { time, label, minPct } of midpoints) {
@@ -955,6 +952,8 @@ function main() {
   catch { console.error('ffmpeg not found on PATH'); process.exit(1); }
 
   // Run all checks.
+  // Checks write scratch frames here; a fresh clone has no build scratch yet.
+  mkdirSync(SCRATCH, { recursive: true });
   checkFormat();
   checkSizes();
   checkDark();

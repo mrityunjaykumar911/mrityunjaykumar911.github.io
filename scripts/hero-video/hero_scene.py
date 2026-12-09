@@ -1,12 +1,13 @@
 """Hero video for mrityunjaykumar911.github.io — rendered with Manim.
 
-Three cinematic phases visualising real content from GitHub Actions
-run #47883697700 (PR #47, commit 582f440), framed by a persistent
-architecture pipeline strip showing: Code → Tests → TLA+ → Deploy.
+Two cinematic phases visualising real results from GitHub Actions
+run #47883697700 (PR #47, commit 582f440):
 
-  1. Code diff   — syntax-highlighted listing, addition markers, tech badges
-  2. Browser tests — 102 dots in diagonal wave, progress bar, counters
-  3. Formal proof  — state-space graph, light traces, rings, spec names
+  1. Browser tests — 102 dots in diagonal wave, progress bar, counters
+  2. Formal proof  — state-space graph, light traces, rings, spec names
+
+No code and no pipeline strip: the homepage shows the outcome of the checks,
+not source to read, and the strip only repeated what the shots already say.
 
 Fonts: JetBrains Mono (the site's code font).
 Palette: --tagline-from #2997ff, --tagline-to #5ac8fa, --night-ink #f5f5f7,
@@ -41,22 +42,6 @@ O_NUM    = 0.45
 O_BG     = 0.06
 
 
-# ── Syntax-colour map ────────────────────────────────────────────────
-_SYN = {
-    "+": SOFT, "---": SOFT,
-    "interface": CYAN, "const": CYAN,
-    "Props": INK, "string": CYAN, "Astro": INK,
-    "aside": CYAN, "span": CYAN, "strong": CYAN,
-    "{": SOFT, "}": SOFT, ";": SOFT, "=": SOFT,
-}
-
-
-def _syn(text, size=18, opacity=O_TEXT):
-    t2c = {tok: col for tok, col in _SYN.items() if tok in text}
-    return Text(text, font=FONT, font_size=size, color=ACCENT,
-                fill_opacity=opacity, t2c=t2c)
-
-
 def _ln(text, color=ACCENT, size=18, opacity=O_TEXT):
     return Text(text, font=FONT, font_size=size, color=color,
                 fill_opacity=opacity)
@@ -74,7 +59,7 @@ def _lerp_hex(c1, c2, t):
 
 
 class HeroVideo(Scene):
-    """14-second cinematic hero background: code → tests → proof."""
+    """About 9.5-second hero background: browser tests, then the TLA+ proof."""
 
     def construct(self):
         self.camera.background_color = NIGHT
@@ -87,149 +72,10 @@ class HeroVideo(Scene):
                            color=ACCENT, fill_opacity=O_BG, stroke_width=0))
         self.add(bg)
 
-        # ── architecture pipeline strip ──
-        self._build_pipeline()
-        self.play(FadeIn(self.pipeline), run_time=0.3)
+        self._phase_tests()         # 0.0 s – 4.7 s
+        self._phase_verification()  # 4.7 s – 9.0 s
 
-        self._phase_code()          # 0.3 s – 5.0 s
-        self._phase_tests()         # 5.0 s – 9.7 s
-        self._phase_verification()  # 9.7 s – 14.0 s
-
-    # ── Pipeline strip ───────────────────────────────────────────────
-
-    def _build_pipeline(self):
-        names = ["Code", "Tests", "TLA+", "Deploy"]
-        self.pipe_rects = []
-        self.pipe_labels = []
-        stages = VGroup()
-
-        for name in names:
-            rect = RoundedRectangle(
-                width=1.3, height=0.32, corner_radius=0.08,
-                fill_color=ACCENT, fill_opacity=O_DIM,
-                stroke_color=ACCENT, stroke_opacity=O_DIM, stroke_width=1,
-            )
-            lbl = _ln(name, SOFT, 11, O_NUM * 0.6)
-            lbl.move_to(rect)
-            self.pipe_rects.append(rect)
-            self.pipe_labels.append(lbl)
-            stages.add(VGroup(rect, lbl))
-
-        stages.arrange(RIGHT, buff=0.35)
-        stages.to_edge(UP, buff=0.15)
-
-        # connecting lines
-        lines = VGroup()
-        for i in range(3):
-            ln = Line(
-                self.pipe_rects[i].get_right() + RIGHT * 0.04,
-                self.pipe_rects[i + 1].get_left() + LEFT * 0.04,
-                stroke_color=SOFT, stroke_opacity=O_DIM, stroke_width=1,
-            )
-            lines.add(ln)
-
-        self.pipeline = VGroup(stages, lines)
-
-    def _highlight_stage(self, idx):
-        """Return animations to highlight pipeline stage idx."""
-        anims = []
-        for i, (rect, lbl) in enumerate(
-                zip(self.pipe_rects, self.pipe_labels)):
-            if i == idx:
-                anims.append(rect.animate.set_fill(
-                    color=CYAN, opacity=O_GLOW
-                ).set_stroke(color=CYAN, opacity=O_GLOW))
-                anims.append(lbl.animate.set_fill(opacity=O_TEXT))
-            else:
-                anims.append(rect.animate.set_fill(
-                    color=ACCENT, opacity=O_DIM
-                ).set_stroke(color=ACCENT, opacity=O_DIM))
-                anims.append(lbl.animate.set_fill(opacity=O_NUM * 0.6))
-        return anims
-
-    # ── Phase 1: Code diff (4.7 s) ───────────────────────────────────
-
-    def _phase_code(self):
-        # ── header ──
-        path = _ln("src/components/LatestStrip.astro", CYAN, 22, O_HEAD)
-        path.to_edge(LEFT, buff=1.2).shift(UP * 2.8)
-
-        rule = Line(ORIGIN, RIGHT * (path.width + 0.3),
-                    stroke_color=CYAN, stroke_opacity=0.5, stroke_width=2)
-        rule.next_to(path, DOWN, buff=0.08, aligned_edge=LEFT)
-
-        # ── commit ref ──
-        badge = _ln("582f440  +17 lines", SOFT, 13, O_NUM)
-        badge.to_edge(RIGHT, buff=1.2).align_to(path, UP)
-
-        # ── diff lines with line numbers + addition markers ──
-        raw = [
-            "+ ---",
-            "+ interface Props {",
-            "+   label: string;",
-            "+   title: string;",
-            "+   href: string;",
-            "+ }",
-            "+ const { label, title, href } = Astro.props;",
-            "+ ---",
-            '+ <aside class="latest-strip">',
-            "+   <p>",
-            '+     <span class="latest-label">',
-            "+       {label}:",
-            "+     </span>",
-            "+     <strong>{title}.</strong>",
-            '+     <a href={href}>Read it</a>',
-            "+   </p>",
-            "+ </aside>",
-        ]
-
-        lines = VGroup()
-        markers = VGroup()
-        for i, text in enumerate(raw):
-            num = _ln(f"{i + 1:>2}", SOFT, 14, O_NUM)
-            code = _syn(text, 18, O_TEXT)
-            row = VGroup(num, code).arrange(RIGHT, buff=0.3)
-            lines.add(row)
-
-        lines.arrange(DOWN, aligned_edge=LEFT, buff=0.06)
-        lines.next_to(rule, DOWN, buff=0.25, aligned_edge=LEFT)
-
-        for ln in lines:
-            bar = Rectangle(width=0.04, height=ln.height * 0.85,
-                            fill_color=CYAN, fill_opacity=O_GLOW,
-                            stroke_width=0)
-            bar.next_to(ln, LEFT, buff=0.08)
-            markers.add(bar)
-
-        scan = Rectangle(
-            width=lines.width + 0.8, height=0.32,
-            fill_color=ACCENT, fill_opacity=0.18,
-            stroke_color=ACCENT, stroke_opacity=0.10, stroke_width=1.5,
-        )
-        scan.move_to(lines[0])
-
-        # ── animate ──
-        all_phase = VGroup(path, rule,
-                           badge, lines, markers, scan)
-        self.play(
-            Write(path, run_time=0.6),
-            Create(rule, run_time=0.5),
-            FadeIn(badge, shift=LEFT * 0.2, run_time=0.5),
-            *self._highlight_stage(0),
-        )
-
-        line_anims = [FadeIn(VGroup(ln, bar), shift=RIGHT * 0.15)
-                      for ln, bar in zip(lines, markers)]
-        self.play(LaggedStart(*line_anims, lag_ratio=0.06), run_time=2.2)
-
-        self.add(scan)
-        self.play(scan.animate.move_to(lines[-1]),
-                  rate_func=smooth, run_time=1.1)
-
-        self.wait(0.15)
-        self.play(FadeOut(all_phase, shift=UP * 0.2), run_time=0.4)
-
-    # ── Phase 2: Browser tests (4.7 s) ──────────────────────────────
+    # ── Phase 1: Browser tests (4.7 s) ──────────────────────────────
 
     def _phase_tests(self):
         TOTAL = 102
@@ -297,7 +143,6 @@ class HeroVideo(Scene):
         # ── animate ──
         self.play(
             Write(header, run_time=0.4),
-            *self._highlight_stage(1),
         )
 
         self.play(
@@ -333,7 +178,7 @@ class HeroVideo(Scene):
                            bar_bg, bar_fill)
         self.play(FadeOut(all_phase, shift=UP * 0.2), run_time=0.4)
 
-    # ── Phase 3: Formal verification (4.3 s) ─────────────────────────
+    # ── Phase 2: Formal verification (4.3 s) ─────────────────────────
 
     def _phase_verification(self):
         header = _ln("TLA+ formal verification", CYAN, 22, O_HEAD)
@@ -415,7 +260,6 @@ class HeroVideo(Scene):
         # ── animate ──
         self.play(
             Write(header, run_time=0.3),
-            *self._highlight_stage(2),
         )
         self.play(
             Create(graph),
@@ -481,6 +325,5 @@ class HeroVideo(Scene):
             m.clear_updaters()
         self.play(
             Write(verified, run_time=0.4),
-            *self._highlight_stage(3),
         )
         self.wait(0.4)

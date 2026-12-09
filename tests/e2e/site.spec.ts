@@ -108,11 +108,16 @@ test('published page stays generic and exposes complete metadata', async ({ page
     'mailto:mjay.cse@gmail.com'
   );
 
-  const portrait = page.getByRole('img', { name: 'Portrait of Mrityunjay Kumar' });
-  await expect(portrait).toBeVisible();
-  expect(
-    await portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)
-  ).toBe(true);
+  // The hero leads with the proof video, not a portrait. It is decorative to assistive tech,
+  // muted and inline, and its poster is real media that loads.
+  await expect(page.locator('#hero img')).toHaveCount(0);
+  const video = page.locator('#hero .hero-video');
+  await expect(page.locator('#hero .hero-stage')).toHaveAttribute('aria-hidden', 'true');
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveAttribute('playsinline', '');
+  const poster = await video.getAttribute('poster');
+  expect(poster).toBe('/media/hero/hero-poster-1920.webp');
+  expect((await page.request.get(poster!)).ok()).toBe(true);
 });
 
 test('email link degrades gracefully without JavaScript', async ({ browser }) => {
@@ -135,13 +140,14 @@ test('homepage leads with the author and features the design proposal under Rese
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  // The name is the product: it is the visible h1, and the claim is its one-line tagline.
+  // The name is in the bar, so the hero does not repeat it on screen; it stays the page's h1 for
+  // search and screen readers. The lead line is the hero's visible headline.
   const heroHeading = page.getByRole('heading', { level: 1 });
   await expect(heroHeading).toHaveText('Mrityunjay Kumar');
-  await expect(heroHeading).not.toHaveClass(/sr-only/);
-  await expect(heroHeading).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.hero-headline')).toHaveText('Reliable agents, in production.');
-  await expect(page.locator('.hero-headline')).toBeInViewport({ ratio: 1 });
+  await expect(heroHeading).toHaveClass(/sr-only/);
+  await expect(page.locator('.site-header .wordmark')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hero-headline')).toHaveCount(0);
+  await expect(page.locator('.hero-intro')).toBeInViewport({ ratio: 1 });
   await expect(page.getByText('Member of Technical Staff', { exact: false }).first()).toBeInViewport();
   // One primary action in the hero: the résumé. The research is the secondary link (the work
   // starts right below the hero, so a jump to it adds nothing).
@@ -212,24 +218,27 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
   await page.goto('/');
 
   const hero = await page.locator('.hero').boundingBox();
-  const portrait = await page.locator('.hero-identity img').boundingBox();
-  // The name carries the visual weight; the claim sits under it.
+  const stage = await page.locator('.hero-stage').boundingBox();
+  // The lead line carries the hero's text weight.
   const headlineSize = await page
-    .locator('.hero-name')
+    .locator('.hero-intro')
     .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+  const copy = await page.locator('.hero-copy').boundingBox();
 
   expect(hero).not.toBeNull();
-  expect(portrait).not.toBeNull();
+  expect(stage).not.toBeNull();
   expect(hero!.width).toBeGreaterThanOrEqual(1120);
   expect(hero!.width).toBeLessThanOrEqual(1440);
-  expect(portrait!.width).toBe(148);
-  expect(headlineSize).toBeGreaterThanOrEqual(64);
+  // The video is capped and stays near the words, so it never drifts to a far screen edge.
+  expect(stage!.width).toBeLessThanOrEqual(1180);
+  expect(stage!.x + stage!.width).toBeLessThanOrEqual(hero!.x + hero!.width + 160 + 1);
+  expect(stage!.x - (copy!.x + copy!.width)).toBeLessThanOrEqual(240);
+  expect(headlineSize).toBeGreaterThanOrEqual(26);
 
   for (const [selector, minimum] of [
     ['.site-nav', 14],
     ['.work-summary', 18],
-    ['.hero-headline', 26],
-    ['.hero-intro', 18],
+    ['.hero-intro', 26],
     ['.featured-summary', 18],
     ['.research-note h3', 20],
     ['.backstory p', 18],
@@ -521,7 +530,7 @@ test('mobile navigation works without horizontal overflow', async ({ page }) => 
   await page.goto('/');
 
   const menu = page.locator('[data-menu-button]');
-  await expect(page.locator('.hero-headline')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hero-intro')).toBeInViewport({ ratio: 1 });
   await expect(menu).toBeVisible();
   await expect(menu).toHaveAccessibleName('Open navigation');
   await menu.click();
@@ -536,19 +545,31 @@ test('mobile navigation works without horizontal overflow', async ({ page }) => 
   ).toBe(true);
 });
 
-test('portrait and identity remain aligned without overlap', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto('/?flags=latest');
+// Over every frame of public/media/hero/hero-1920.webm, the video's content stays inside 22-92%
+// across and 12-87% down the frame. Above 900px the words sit left of the content; at 900px and
+// below (the site's narrow layout) they sit under it, overlapping only the empty band. Checked from
+// a small phone to a large desktop, on both sides of the 900px switch.
+for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [900, 700], [901, 700], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
+  test(`the hero words stay clear of the video content at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
 
-  // Centred stack: the portrait sits above the name, on the same axis, never over it.
-  const frame = await page.locator('.hero-identity img').boundingBox();
-  const name = await page.locator('.hero-name').boundingBox();
+    const stage = await page.locator('.hero-stage').boundingBox();
+    const copy = await page.locator('.hero-copy').boundingBox();
+    const actions = await page.locator('.hero-actions').boundingBox();
 
-  expect(frame).not.toBeNull();
-  expect(name).not.toBeNull();
-  expect(name!.y).toBeGreaterThanOrEqual(frame!.y + frame!.height);
-  expect(Math.abs(frame!.x + frame!.width / 2 - (name!.x + name!.width / 2))).toBeLessThanOrEqual(2);
-});
+    expect(stage).not.toBeNull();
+    expect(copy).not.toBeNull();
+    if (width > 900) {
+      expect(copy!.x + copy!.width).toBeLessThanOrEqual(stage!.x + stage!.width * 0.22);
+    } else {
+      expect(copy!.y).toBeGreaterThanOrEqual(stage!.y + stage!.height * 0.87);
+    }
+    // The résumé action is on the first screen everywhere, and nothing scrolls sideways.
+    expect(actions!.y + actions!.height).toBeLessThanOrEqual(height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
 
 test('research notes read as one article with correctly scoped evidence', async ({ page, request }) => {
   await page.goto('/');
