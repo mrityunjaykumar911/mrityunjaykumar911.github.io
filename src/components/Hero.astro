@@ -99,7 +99,8 @@ const { profile } = Astro.props;
     position: relative;
     isolation: isolate;
     width: var(--content);
-    min-height: clamp(520px, calc(100svh - 108px), 860px);
+    /* About 88% of the screen, so the next band shows at the bottom and invites a scroll. */
+    min-height: clamp(520px, calc(88svh - 108px), 820px);
     margin: 0 auto;
     padding: 56px 0;
     display: grid;
@@ -152,8 +153,11 @@ const { profile } = Astro.props;
     font-size: 17px; text-decoration: none;
   }
   .hero-primary:hover { background: #0077ed; }
+  /* Padded so the whole pill-sized area takes the tap, not just the words; the negative
+     margin keeps the words where they were. */
   .hero-secondary {
     display: inline-flex; align-items: center; min-height: 48px;
+    padding: 10px 16px; margin-inline: -16px;
     font-size: 17px; color: var(--accent-on-dark); text-decoration: none;
   }
   .hero-secondary:hover { text-decoration: underline; text-underline-offset: 4px; }

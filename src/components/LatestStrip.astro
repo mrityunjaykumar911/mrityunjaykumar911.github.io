@@ -15,6 +15,7 @@ const { label, title, href } = Astro.props;
 <style>
   /* One line above the bar, pointing at the newest published item. It scrolls away; the bar stays. */
   .latest-strip {
+    position: relative;
     padding: 10px 20px;
     background: var(--paper);
     color: var(--ink);
@@ -38,6 +39,12 @@ const { label, title, href } = Astro.props;
     text-decoration: none;
   }
 
+  /* The whole strip is the target: the link stretches over it, so a tap anywhere on it opens
+     the item (the strip's short "Read it" alone was a small target on phones). */
+  .latest-strip a::after { content: ''; position: absolute; inset: 0; }
+  .latest-strip a:focus-visible { outline: none; }
+  .latest-strip a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .latest-strip:hover a,
   .latest-strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   @media print { .latest-strip { display: none; } }
