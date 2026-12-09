@@ -174,6 +174,36 @@
       "clearance": "public",
       "allows_pii": false,
       "flows": []
+    },
+    "hero_mp4": {
+      "path": "dist/media/hero/hero-1920.mp4",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "hero_phone_mp4": {
+      "path": "dist/media/hero/hero-1080x1350.mp4",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "hero_webm": {
+      "path": "dist/media/hero/hero-1920.webm",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "hero_manifest": {
+      "path": "dist/media/hero/manifest.json",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
+    },
+    "hero_video_md": {
+      "path": "dist/media/hero/hero-video.md",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
     }
   },
   "declassified": {
@@ -219,7 +249,12 @@
       "paper_web_pdf",
       "note_ten_prs_html",
       "study_run_broke_html",
-      "paper_run_broke_pdf"
+      "paper_run_broke_pdf",
+      "hero_mp4",
+      "hero_phone_mp4",
+      "hero_webm",
+      "hero_manifest",
+      "hero_video_md"
     ]
   },
   "overrides": {
