@@ -135,12 +135,11 @@ const videoState = (page: Page) =>
     paused: v.paused, ended: v.ended, loop: v.loop, time: v.currentTime,
   }));
 
-test('video: plays once with motion, never loops, and the button pauses and resumes it', async ({ page }) => {
+test('video: plays with motion, and the button pauses and resumes it', async ({ page }) => {
   await page.goto('/');
   const toggle = page.getByRole('button', { name: 'Pause video' });
   await expect(toggle).toBeVisible();
   await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0.2);
-  expect((await videoState(page)).loop).toBe(false);
   await toggle.click();
   await expect(page.getByRole('button', { name: 'Play video' })).toBeVisible();
   const paused = await videoState(page);
@@ -149,14 +148,39 @@ test('video: plays once with motion, never loops, and the button pauses and resu
   expect((await videoState(page)).time).toBe(paused.time);
   await page.getByRole('button', { name: 'Play video' }).click();
   await expect(page.getByRole('button', { name: 'Pause video' })).toBeVisible();
+  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(paused.time);
 });
 
-test('video: when it ends it rests on its last frame and offers a replay', async ({ page }) => {
+test('video: holds its last frame for 3 s, then loops; Pause during the hold stops the loop', async ({ page }) => {
   await page.goto('/');
   await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0);
-  await page.locator('#hero .hero-video').evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.2; });
-  await expect(page.getByRole('button', { name: 'Replay video' })).toBeVisible({ timeout: 5000 });
+  const seekToEnd = () => page.locator('#hero .hero-video').evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.1; });
+  await seekToEnd();
+  await expect.poll(async () => (await videoState(page)).ended).toBe(true);
+  // Holding the verdict: still ended a moment later, and the control still offers Pause.
+  await page.waitForTimeout(1500);
   expect((await videoState(page)).ended).toBe(true);
+  await expect(page.getByRole('button', { name: 'Pause video' })).toBeVisible();
+  // Then it starts over from the beginning.
+  await expect.poll(async () => (await videoState(page)).ended, { timeout: 4000 }).toBe(false);
+  expect((await videoState(page)).time).toBeLessThan(2);
+
+  // Pausing during a hold cancels the restart.
+  await seekToEnd();
+  await expect.poll(async () => (await videoState(page)).ended).toBe(true);
+  await page.getByRole('button', { name: 'Pause video' }).click();
+  await page.waitForTimeout(3500);
+  expect((await videoState(page)).ended).toBe(true);
+  await expect(page.getByRole('button', { name: 'Play video' })).toBeVisible();
+});
+
+test('video: waits while the hero is off screen', async ({ page }) => {
+  await page.goto('/');
+  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0.2);
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.body.scrollHeight); });
+  await expect.poll(async () => (await videoState(page)).paused).toBe(true);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(async () => (await videoState(page)).paused).toBe(false);
 });
 
 test('reduced motion: the video never plays and only its poster shows', async ({ page }) => {

@@ -40,7 +40,7 @@ elevation:
 
 motion:
   load: "every landing that is not a page transition, CSS, ends by 1.3s: the bar slides in, the video fades in, then the lead line, the actions and the metadata rise in, in reading order (cubic-bezier(0.16, 1, 0.3, 1))"
-  video: "the hero's proof video (one real change: its browser tests, then its TLA+ check; results only, no code) plays once for about 9 s, muted and inline, then rests on its last frame; a Pause / Play / Replay button sits on its corner (icon only on phones); with reduced motion or without JavaScript only the poster shows"
+  video: "the hero's proof video (one real change: its browser tests, then its TLA+ check; results only, no code) plays for about 9 s, muted and inline, holds its last frame (the verdict) for 3 s, then loops; it waits while off screen; a Pause / Play button sits on its corner (icon only on phones); with reduced motion or without JavaScript only the poster (that last frame) shows. Every label in it is at least #8e8e93 at full strength"
   navigate: "cross-document View Transitions: the header is shared and morphs; the new page opens in a circle from the tapped point (600ms, ease-in-out); no hero entrance on arrival"
   press: "links and pills scale to 0.97 on :active"
   scroll: "sections and cards rise in once (fade, 32px, slight scale) the first time any part is on screen; items that arrive together stagger by 80ms; anything scrolled past unseen is shown at once. A 2px blue bar under the sticky bar tracks reading progress (scroll-driven, CSS only). Targets are listed once in src/lib/reveal.ts"
@@ -85,8 +85,8 @@ No card casts a shadow at rest. A lead card is marked by size (it spans the row)
 - Motion happens on landing, on scroll (a one-time rise-in per section and card, plus the reading
   bar) and on page change. Nothing loops and nothing moves once it has arrived; reduced motion
   disables all of it (`tests/e2e/hero-motion.spec.ts`). The one exception is the hero video: it
-  is evidence, not decoration, so it plays once for about 9 s, then rests on its last frame, and
-  its button stops it at any time (WCAG 2.2.2).
+  is evidence, not decoration. It loops so a visitor who reads the words first still sees it run,
+  holding its verdict for 3 s between runs; its button stops it at any time (WCAG 2.2.2).
 - Words never sit on the video's content. Over every frame, the content stays inside 22-92% across
   and 12-87% down the frame: on desktop the words end left of 22%, on phones they start below 87%
   (`tests/e2e/site.spec.ts`, 320px to 1920px). A new cut of the video must keep those margins,

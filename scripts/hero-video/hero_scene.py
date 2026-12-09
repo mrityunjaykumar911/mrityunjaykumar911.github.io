@@ -26,6 +26,7 @@ import numpy as np
 NIGHT   = "#000000"
 INK     = "#f5f5f7"
 SOFT    = "#a1a1a6"
+SOFT2   = "#8e8e93"   # floor for any readable label on black (review, Dec 9)
 ACCENT  = "#2997ff"
 CYAN    = "#5ac8fa"
 AMBER   = "#d29922"
@@ -38,7 +39,7 @@ O_HEAD   = 0.95
 O_DIM    = 0.18
 O_BRIGHT = 0.95
 O_GLOW   = 0.60
-O_NUM    = 0.45
+O_LABEL  = 1.0    # labels are drawn in SOFT / SOFT2 at full strength, never dimmed
 O_BG     = 0.06
 
 
@@ -129,9 +130,9 @@ class HeroVideo(Scene):
 
         label = _ln("passed", SOFT, 17, O_TEXT)
         label.add_updater(lambda m: m.next_to(counter, DOWN, buff=0.12))
-        time_lbl = _ln("4.5 m", SOFT, 14, O_NUM)
+        time_lbl = _ln("4.5 m", SOFT, 16, O_LABEL)
         time_lbl.add_updater(lambda m: m.next_to(label, DOWN, buff=0.07))
-        fail_lbl = _ln("0 failed", SOFT, 13, O_NUM)
+        fail_lbl = _ln("0 failed", SOFT, 16, O_LABEL)
         fail_lbl.add_updater(lambda m: m.next_to(time_lbl, DOWN, buff=0.15))
 
         def update_bar(m):
@@ -184,14 +185,13 @@ class HeroVideo(Scene):
         header = _ln("TLA+ formal verification", CYAN, 22, O_HEAD)
         header.to_edge(UP, buff=1.0)
 
-        # ── spec filenames (faint, left side) ──
+        # ── the specs checked: one readable row under the heading ──
+        # (They sat in a faint column at the far left, which the page's fade hides on desktop.)
         spec_names = ["PageLoad", "Disclosure", "ReleaseGate",
                       "ResumePublication", "VisualVariant", "FlexFacets"]
-        specs = VGroup()
-        for name in spec_names:
-            specs.add(_ln(f"{name}.tla", SOFT, 9, O_BG * 3))
-        specs.arrange(DOWN, aligned_edge=LEFT, buff=0.04)
-        specs.to_edge(LEFT, buff=0.5).shift(DOWN * 0.3)
+        specs = VGroup(*[_ln(name, SOFT2, 12, O_LABEL) for name in spec_names])
+        specs.arrange(RIGHT, buff=0.24, aligned_edge=UP)
+        specs.next_to(header, DOWN, buff=0.18)
 
         # ── state-space graph ──
         V = list(range(16))
@@ -221,14 +221,7 @@ class HeroVideo(Scene):
                                    "stroke_opacity": O_DIM,
                                    "stroke_width": 2})
         graph.scale(0.88)
-        graph.move_to(DOWN * 0.05)
-
-        # node labels
-        node_labels = VGroup()
-        for v_id in V:
-            lbl = _ln(f"S{v_id}", SOFT, 8, O_BG * 3)
-            lbl.move_to(graph.vertices[v_id]).shift(DOWN * 0.22)
-            node_labels.add(lbl)
+        graph.move_to(UP * 0.02)
 
         # state counter + stats
         st = ValueTracker(0)
@@ -236,23 +229,23 @@ class HeroVideo(Scene):
         state_num.set_fill(opacity=O_BRIGHT)
         state_num.add_updater(lambda m: m.set_value(int(st.get_value())))
 
-        state_lbl = _ln("states explored", SOFT, 13, O_NUM)
+        state_lbl = _ln("states explored", SOFT, 16, O_LABEL)
         state_grp = VGroup(state_num, state_lbl).arrange(DOWN, buff=0.10)
-        state_grp.to_edge(RIGHT, buff=1.5).shift(DOWN * 0.3)
+        state_grp.to_edge(RIGHT, buff=1.8).shift(DOWN * 0.3)
         state_lbl.add_updater(
             lambda m: m.next_to(state_num, DOWN, buff=0.10))
 
-        edge_lbl = _ln("20 transitions", SOFT, 11, O_NUM * 0.7)
+        edge_lbl = _ln("20 transitions", SOFT, 15, O_LABEL)
         edge_lbl.next_to(state_lbl, DOWN, buff=0.22)
         edge_lbl.add_updater(
             lambda m: m.next_to(state_lbl, DOWN, buff=0.22))
 
-        dead_lbl = _ln("0 deadlocks", SOFT, 11, O_NUM * 0.7)
+        dead_lbl = _ln("0 deadlocks", SOFT, 15, O_LABEL)
         dead_lbl.next_to(edge_lbl, DOWN, buff=0.06)
         dead_lbl.add_updater(
             lambda m: m.next_to(edge_lbl, DOWN, buff=0.06))
 
-        model_lbl = _ln("6 models, 11 specs", SOFT, 11, O_NUM * 0.7)
+        model_lbl = _ln("6 models, 11 specs", SOFT, 15, O_LABEL)
         model_lbl.next_to(dead_lbl, DOWN, buff=0.06)
         model_lbl.add_updater(
             lambda m: m.next_to(dead_lbl, DOWN, buff=0.06))
@@ -263,7 +256,6 @@ class HeroVideo(Scene):
         )
         self.play(
             Create(graph),
-            FadeIn(node_labels, run_time=0.8),
             FadeIn(specs, run_time=0.8),
             run_time=1.0,
         )
