@@ -5,6 +5,11 @@ import yaml from '@rollup/plugin-yaml';
 import { loadEnv } from 'vite';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { readFileSync } from 'node:fs';
+
+// The engine floor is data, shared with the TLA+ model and the dist checker.
+const engineFloor = JSON.parse(readFileSync(new URL('./formal/engines/floor.json', import.meta.url), 'utf8'));
+const floorCssTarget = `chrome${Math.min(...engineFloor.engines.map((engine) => engine.chromium))}`;
 
 /**
  * In design-study markdown under src/data/studies/, replace each ```mermaid
@@ -92,6 +97,14 @@ export default defineConfig({
     // Lets `import resume from './resume.yaml'` work as a plain module import,
     // so the data file stays human-editable YAML rather than JSON or TS.
     plugins: [yaml()],
+    build: {
+      // Pin the CSS target to the oldest browser engine the site serves (a 2022 LG TV,
+      // Chromium 87; see formal/engines). Left at Vite's default, the minifier rewrites
+      // `max-width` media queries into range syntax (`width<=900px`, Chromium 104+) and
+      // drops vh fallbacks it thinks are dead, so the layout falls apart on TV browsers.
+      // scripts/check-engine-floor.mjs fails the build check if this drifts from floor.json.
+      cssTarget: floorCssTarget,
+    },
     server: {
       allowedHosts: env.DEV_ALLOWED_HOST ? [env.DEV_ALLOWED_HOST] : [],
     },

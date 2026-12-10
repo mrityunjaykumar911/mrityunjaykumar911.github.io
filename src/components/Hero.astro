@@ -99,7 +99,9 @@ const { profile } = Astro.props;
     position: relative;
     isolation: isolate;
     width: var(--content);
-    /* About 88% of the screen, so the next band shows at the bottom and invites a scroll. */
+    /* About 88% of the screen, so the next band shows at the bottom and invites a scroll.
+       The vh line is the fallback for engines without svh (TV browsers, formal/engines). */
+    min-height: clamp(520px, calc(88vh - 108px), 820px);
     min-height: clamp(520px, calc(88svh - 108px), 820px);
     margin: 0 auto;
     padding: 56px 0;
@@ -116,8 +118,12 @@ const { profile } = Astro.props;
     width: min(68vw, 1180px);
     transform: translateY(-50%);
   }
+  /* 16:9 box. The padding box is the fallback for engines without aspect-ratio
+     (Chromium < 88, e.g. 2022 TVs); the @supports block below swaps in aspect-ratio. */
   .hero-stage {
-    aspect-ratio: 16 / 9;
+    position: relative;
+    height: 0;
+    padding-top: 56.25%;
     /* Fade into the band on every side; the left fade is long, so the video melts toward
        the words. Content starts at 22% across, past the fade. */
     -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 30%, #000 94%, transparent),
@@ -127,7 +133,10 @@ const { profile } = Astro.props;
       linear-gradient(transparent, #000 6%, #000 88%, transparent);
     mask-composite: intersect;
   }
-  .hero-video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .hero-video { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  @supports (aspect-ratio: 16 / 9) {
+    .hero-stage { height: auto; padding-top: 0; aspect-ratio: 16 / 9; }
+  }
 
   .hero-copy {
     position: relative;
@@ -202,13 +211,18 @@ const { profile } = Astro.props;
   /* 900px and below (the site's narrow layout): the video on top, the words centred under it.
      The lead may overlap only the empty band under the video's content (its last 13%). */
   @media (max-width: 900px) {
-    .hero { --media-w: min(100vw, max(320px, calc((100svh - 380px) * 16 / 9))); min-height: 0; padding: 0 0 72px; display: block; text-align: center; }
+    /* A custom property cannot carry a fallback declaration (the later one always wins), so
+       the vh value is the base and @supports upgrades it to svh. */
+    .hero { --media-w: min(100vw, max(320px, calc((100vh - 380px) * 16 / 9))); min-height: 0; padding: 0 0 72px; display: block; text-align: center; }
     /* Full bleed on phones; on short, wide screens (a landscape tablet) the height caps the
        width, so the actions still land on the first screen. */
     .hero-media {
-      position: relative; top: auto; right: auto; transform: none;
-      width: var(--media-w); margin: 0 auto;
-      left: 50%; translate: -50% 0;
+      position: relative; top: auto; right: auto;
+      /* Centred by left + transform alone. margin: 0 auto on top of them shifted the video
+         right whenever it was narrower than the column (154px at 800x600). transform, not
+         the translate property: translate needs Chromium 104 (formal/engines). */
+      width: var(--media-w); margin: 0;
+      left: 50%; transform: translateX(-50%);
     }
     .hero-stage {
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
@@ -232,6 +246,11 @@ const { profile } = Astro.props;
       background: rgba(30, 30, 32, 0.6); border: 1px solid rgba(255, 255, 255, 0.18);
     }
     .hero-video-toggle .label { display: none; }
+  }
+  @supports (height: 1svh) {
+    @media (max-width: 900px) {
+      .hero { --media-w: min(100vw, max(320px, calc((100svh - 380px) * 16 / 9))); }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

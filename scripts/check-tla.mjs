@@ -108,6 +108,33 @@ runModel(java, 'ResumePublication', 'mutant-deploy.cfg', 'DeployRequiresValidate
   }
 }
 
+// Engine floor (formal/engines): instantiate EngineFloor.tla from floor.json and
+// the usage classes scanned out of src/, then require each outcome. 'fixed' is the
+// repository and must pass and must reach a loaded page; each mutant (applied to
+// the instance, not the spec) must fail at NoLayoutLoss. The dist/ bytes are
+// checked by tests/e2e/engine-floor.spec.ts with the same scanner.
+{
+  const engines = path.join(toolsDir, 'engines');
+  const { rmSync } = await import('node:fs');
+  rmSync(engines, { recursive: true, force: true });
+  const { generate } = await import('./gen-engine-floor-tla.mjs');
+  for (const run of generate(engines)) {
+    const r = spawnSync(java, ['-XX:+UseParallelGC', '-cp', jarPath, 'tlc2.TLC', '-workers', '1', '-nowarning',
+      '-metadir', path.join(engines, 'states', run.variant), '-config', run.cfg, run.module], { cwd: engines, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+    const out = `${r.stdout}${r.stderr}`;
+    if (run.expect === null) {
+      if (r.status !== 0 || !out.includes('No error has been found')) { process.stderr.write(out.slice(-4000)); throw new Error(`EngineFloor ${run.variant} did not pass.`); }
+      console.log(`[tla] engines/${run.variant} passed (${run.uses} usage classes, pinned=${run.pinned})`);
+    } else {
+      if (!out.includes(`Invariant ${run.expect} is violated`)) { process.stderr.write(out.slice(-4000)); throw new Error(`EngineFloor ${run.variant} did not expose ${run.expect}.`); }
+      console.log(`[tla] engines/${run.variant} rejected by ${run.expect}`);
+    }
+  }
+  const self = spawnSync(process.execPath, [path.join(root, 'scripts', 'check-engine-floor.mjs'), '--self-test'], { cwd: root, encoding: 'utf8' });
+  process.stdout.write(self.stdout);
+  if (self.status !== 0) throw new Error('Engine-floor checker self-test failed.');
+}
+
 // Page-load reveal machine (formal/page). Design checks only; conformance of
 // every built page is checked by tests/e2e/page-load-model.spec.ts.
 runModel(java, 'page/PageLoad', 'page/normal.cfg');

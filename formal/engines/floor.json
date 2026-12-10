@@ -1,0 +1,132 @@
+{
+  "_doc": "Engine floor: the oldest browser engines the site must lay out correctly. One file feeds the build target (astro.config.mjs), the TLA+ model (EngineFloor.tla, via gen_floor_tla.mjs) and the byte-level checker of dist/ (scripts/check-engine-floor.mjs). See formal/engines/DESIGN.md.",
+  "engines": [
+    {
+      "id": "lg-webos-22",
+      "label": "LG webOS TV 22 (2022 LG OLED/QNED) built-in browser",
+      "chromium": 87,
+      "source": "https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine"
+    }
+  ],
+  "toolchainDefaults": [
+    87,
+    107,
+    111,
+    120,
+    140
+  ],
+  "_toolchainDefaults": "Chromium majors a bundler's default CSS target may move to across upgrades. Vite's 'baseline-widely-available' is about 107 today and only rises. TLC quantifies over all of them.",
+  "features": {
+    "mq-minmax": {
+      "since": 1,
+      "kind": "essential",
+      "_": "min-width / max-width media queries; model-only, the source form"
+    },
+    "mq-range": {
+      "since": 104,
+      "kind": "essential",
+      "detect": "media-range",
+      "probe": null
+    },
+    "small-vh": {
+      "since": 108,
+      "kind": "essential",
+      "detect": "value:\\b\\d*\\.?\\d+(svh|lvh|dvh|svw|lvw|dvw|svmin|svmax|dvmin|dvmax|lvmin|lvmax)\\b",
+      "probe": "svh"
+    },
+    "aspect-ratio": {
+      "since": 88,
+      "kind": "essential",
+      "detect": "prop:aspect-ratio",
+      "probe": "aspect-ratio"
+    },
+    "indiv-transform": {
+      "since": 104,
+      "kind": "essential",
+      "detect": "prop:(translate|scale|rotate)",
+      "probe": "translate"
+    },
+    "is-where": {
+      "since": 88,
+      "kind": "essential",
+      "detect": "selector::(is|where)\\(",
+      "probe": "selector(:is"
+    },
+    "has": {
+      "since": 105,
+      "kind": "essential",
+      "detect": "selector::has\\(",
+      "probe": "selector(:has"
+    },
+    "not-list": {
+      "since": 88,
+      "kind": "essential",
+      "detect": "selector::not\\([^()]*,",
+      "probe": "selector(:not"
+    },
+    "inset": {
+      "since": 87,
+      "kind": "essential",
+      "detect": "prop:inset",
+      "probe": "inset"
+    },
+    "overflow-clip": {
+      "since": 90,
+      "kind": "essential",
+      "detect": "decl:overflow(-x|-y)?\\s*:\\s*clip\\b",
+      "probe": "clip"
+    },
+    "container": {
+      "since": 105,
+      "kind": "essential",
+      "detect": "atrule:@container",
+      "probe": null
+    },
+    "cascade-layer": {
+      "since": 99,
+      "kind": "essential",
+      "detect": "atrule:@layer",
+      "probe": null
+    },
+    "color-mix": {
+      "since": 111,
+      "kind": "essential",
+      "detect": "value:color-mix\\(",
+      "probe": "color-mix"
+    },
+    "oklab": {
+      "since": 111,
+      "kind": "essential",
+      "detect": "value:\\bokl(ab|ch)\\(",
+      "probe": "oklch"
+    },
+    "text-wrap": {
+      "since": 114,
+      "kind": "cosmetic",
+      "detect": "prop:text-wrap(-mode|-style)?",
+      "probe": null
+    },
+    "tlbr": {
+      "since": 1,
+      "kind": "essential",
+      "_": "top+right+bottom+left in one rule; model-only, the source form a minifier merges into inset"
+    },
+    "scroll-timeline": {
+      "since": 115,
+      "kind": "cosmetic",
+      "detect": "prop:(animation-timeline|scroll-timeline|view-timeline)(-name|-axis)?",
+      "probe": "animation-timeline"
+    }
+  },
+  "modernize": {
+    "mq-minmax": "mq-range",
+    "tlbr": "inset"
+  },
+  "_modernize": "Rewrites a CSS minifier performs once its target allows the newer form (Lightning CSS turns max-width into width<=). Fallback elision is modelled separately: a minifier drops a fallback declaration once its target supports the declaration that overrides it.",
+  "exemptContexts": {
+    "keyframes": "inside @keyframes: motion only",
+    "motion": "selector has [data-reveal], or inside @media (prefers-reduced-motion ...): motion only",
+    "interaction": "selector has :hover, :active or :focus: hover/press feedback only"
+  },
+  "_kind": "essential: losing the declaration changes layout or legibility, so a floor engine must keep it or a fallback. cosmetic: losing it only loses polish (balanced line breaks, scroll-linked effects)."
+}
