@@ -152,29 +152,10 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
   });
 });
 
-test.describe('P2: email and callouts', () => {
-  test('the email address shows beside the links, and Copy puts it on the clipboard', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('/');
-    const row = page.locator('[data-email-row]');
-    await expect(row).toBeVisible();
-    const mailto = await page.locator('#contact-email').getAttribute('href');
-    const address = mailto!.replace(/^mailto:/, '');
-    await expect(row.locator('[data-email-text]')).toHaveText(address);
-    await row.getByRole('button', { name: 'Copy' }).click();
-    await expect(row.getByRole('button', { name: 'Copied' })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(address);
-    await expect(row.locator('[data-copy-status]')).toHaveText('Email address copied');
-    await expect(row.locator('[data-copy-status]')).toHaveAttribute('aria-live', 'polite');
-  });
-
-  test('the static HTML still never holds the address in readable form', async ({ page, request }) => {
-    await page.goto('/');
-    const address = (await page.locator('#contact-email').getAttribute('href'))!.replace(/^mailto:/, '');
-    expect(address).toContain('@');
-    const html = await (await request.get('/')).text();
-    expect(html).not.toContain(address);
-  });
+test.describe('P2: callouts', () => {
+  // Where the email may appear is no longer asserted here: it is policy, judged by TLC
+  // (formal/policy, PIIOnAllowedSurface; tests/e2e/disclosure.spec.ts runs it on the
+  // rendered site). Hand-written privacy checks are what let finding F3 through.
 
   test('the method page callout uses the card radius', async ({ page }) => {
     await page.goto('/method.html');

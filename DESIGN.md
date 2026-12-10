@@ -58,7 +58,7 @@ On the homepage a one-line strip above the bar points at the newest published it
 (`research.latest` in `resume.yaml`); the whole strip is the link.
 Each chapter after that sits on its own full-bleed band: what I have built (parchment, bento of
 white cards), what I write (white, bento of parchment cards), the background (black, centred),
-and contact (parchment, with the email address shown beside a Copy button). In both bentos the
+and contact (parchment; the Email button links to the address, which is never printed). In both bentos the
 lead card spans the row and splits in two above 900px (title left, summary and action right),
 and every card ends in a blue action line. There is no figures card: claims are made in words, and proof is one
 click away in the résumé and the papers.
