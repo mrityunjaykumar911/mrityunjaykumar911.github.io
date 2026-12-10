@@ -1650,7 +1650,7 @@ const decisions = [
   }
 
   /* Default view fits width only: a height cap shrank tall diagrams to unreadable text. */
-  .diagram .diagram-scroll[data-expanded='true'] { max-height: min(80svh, 900px); }
+  .diagram .diagram-scroll[data-expanded='true'] { max-height: min(80vh, 900px); max-height: min(80svh, 900px); }
   .diagram .diagram-scroll[data-expanded='true'] pre.mermaid { width: max-content; max-width: none; overflow: visible; }
   .diagram .diagram-scroll[data-expanded='true'] pre.mermaid :global(svg) { max-width: none; max-height: none; }
   .diagram figcaption :global([data-diagram-size]) { min-height: 44px; margin-left: auto; padding: 4px 0; border: 0; background: transparent; color: var(--accent-strong); font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
@@ -2194,7 +2194,7 @@ const decisions = [
   table.retry-table caption { caption-side: top; padding: 0 0 10px; text-align: left; color: var(--ink-soft); font-size: 14px; }
   table.workload-table td { font-variant-numeric: tabular-nums; }
   .src { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--ink-soft); font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .src-estimate { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-strong); }
+  .src-estimate { background: rgba(0, 102, 204, 0.14); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-strong); }
   .status-split {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2382,7 +2382,8 @@ const decisions = [
     max-width: none;
     margin-inline: auto;
   }
-  .study-section > :not(.section-intro, .prose, h3, .staff-lesson, aside.definition-band) {
+  /* Chained :not() rather than a selector list: :not(a, b) needs Chromium 88 (formal/engines). */
+  .study-section > :not(.section-intro):not(.prose):not(h3):not(.staff-lesson):not(aside.definition-band) {
     margin-inline: auto;
     max-width: 1120px;
   }

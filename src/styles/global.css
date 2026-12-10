@@ -129,7 +129,14 @@ body {
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: clip;
+  /* hidden is the base for engines without clip (Chromium < 90, e.g. 2022 TVs). On body it
+     propagates to the viewport, so it does not break position: sticky. clip comes in through
+     @supports below: as a plain fallback pair, Lightning CSS deletes the hidden line even with
+     the target pinned to Chromium 87 (its compat data is wrong for clip). formal/engines. */
+  overflow-x: hidden;
+}
+@supports (overflow-x: clip) {
+  body { overflow-x: clip; }
 }
 
 body::before {
