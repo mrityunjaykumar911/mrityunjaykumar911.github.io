@@ -53,14 +53,48 @@ test('the checker rejects dist/ with the Dec 9 defects put back', async () => {
 });
 
 /** Serve every HTML document with its stylesheets as the floor engine parses them. */
-async function asFloorEngine(page: Page, mutate: (css: string) => string = (css) => css) {
+/** Serve every HTML document with its stylesheets as the floor engine parses them.
+ *  Flex gap is parsed but not laid out there, so stripForEngine moves it to --flexgap-*
+ *  (registered non-inheriting) and the page's shim runs in 'emulate' mode to read it. */
+async function asFloorEngine(
+  page: Page,
+  mutate: (css: string) => string = (css) => css,
+  mutateHtml: (html: string) => string = (html) => html,
+) {
+  await page.addInitScript(() => {
+    for (const name of ['--flexgap-gap', '--flexgap-row-gap', '--flexgap-column-gap']) {
+      try { CSS.registerProperty({ name, syntax: '*', inherits: false }); } catch { /* registered already */ }
+    }
+    (window as unknown as { __flexGapShim?: string }).__flexGapShim = 'emulate';
+  });
   await page.route('**/*', async (route) => {
     const request = route.request();
     if (request.resourceType() !== 'document') return route.continue();
     const response = await route.fetch();
-    const html = (await response.text()).replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
+    const html = mutateHtml(await response.text()).replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
       (_m, open, css, close) => `${open}${stripForEngine(mutate(css), floor)}${close}`);
     await route.fulfill({ response, body: html });
+  });
+}
+
+/** What broke on the TV on Dec 11: the header bar, and flex spacing in the header and footer. */
+async function chromeGeometry(page: Page) {
+  return page.evaluate(() => {
+    const header = document.querySelector('.site-header')!;
+    const bar = getComputedStyle(header, '::before');
+    const gaps = (selector: string) => {
+      const items = [...document.querySelectorAll(selector)].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+      const out: number[] = [];
+      for (let i = 1; i < items.length; i++) if (Math.abs(items[i].top - items[i - 1].top) < 4) out.push(items[i].left - items[i - 1].right);
+      return out;
+    };
+    return {
+      barWidth: parseFloat(bar.width),
+      barHeight: parseFloat(bar.height),
+      headerHeight: header.getBoundingClientRect().height,
+      navGaps: gaps('.site-header .site-nav a'),
+      footerGaps: gaps('.site-footer nav a'),
+    };
   });
 }
 
@@ -127,4 +161,46 @@ test('the layout check fires when the film loses its vh fallback (the Dec 9 TV f
   expect(removed).toBeGreaterThan(0); // non-vacuity: the mutation hit the built CSS
   const g = await heroGeometry(page);
   expect(g.fillsFirstScreen).toBe(false);
+});
+
+for (const viewport of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }]) {
+  test(`header bar and link spacing hold on the floor engine at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await asFloorEngine(page);
+    await page.goto('/');
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-flexgap-shim'));
+    await page.waitForTimeout(150);
+    const g = await chromeGeometry(page);
+    // The near-black bar spans the viewport behind the header, so the white wordmark reads on it.
+    expect(g.barWidth).toBeGreaterThanOrEqual(viewport.width - 1);
+    expect(g.barHeight).toBeGreaterThanOrEqual(g.headerHeight - 1);
+    // Header links keep their 28px spacing; footer links their 24px.
+    expect(g.navGaps.length).toBeGreaterThanOrEqual(3);
+    for (const gap of g.navGaps) expect(gap).toBeGreaterThanOrEqual(26);
+    expect(g.footerGaps.length).toBeGreaterThanOrEqual(1);
+    for (const gap of g.footerGaps) expect(gap).toBeGreaterThanOrEqual(22);
+  });
+}
+
+test('the spacing check fires without the flex-gap shim (the Dec 11 TV render)', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  let removed = 0;
+  await asFloorEngine(page, undefined, (html) => html.replace(/<script\b[^>]*data-flexgap-shim-src[^>]*>[\s\S]*?<\/script>/, () => { removed++; return ''; }));
+  await page.goto('/');
+  await page.waitForTimeout(300);
+  expect(removed).toBe(1); // non-vacuity: the shim was in the page and is now gone
+  const g = await chromeGeometry(page);
+  expect(Math.max(...g.navGaps)).toBeLessThan(2); // "EngineeringWritingAboutContactRésumé"
+});
+
+test('the bar check fires when the header bar uses inset (the Dec 11 TV render)', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const longhands = /(\.site-header\[[^\]]*\]:before\{[^}]*?)top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\)/g;
+  let removed = 0;
+  await asFloorEngine(page, (css) => css.replace(longhands, (_m, head) => { removed++; return `${head}inset:0 calc(50% - 50vw)`; }));
+  await page.goto('/');
+  await page.waitForTimeout(300);
+  expect(removed).toBeGreaterThan(0);
+  const g = await chromeGeometry(page);
+  expect(g.barWidth).toBeLessThan(10); // no bar: white wordmark on a white page
 });

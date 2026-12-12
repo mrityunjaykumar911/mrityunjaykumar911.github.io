@@ -23,6 +23,7 @@
     "test:study-c:offline": "node scripts/study-c/test-offline.mjs",
     "optimize:visual": "node scripts/optimize-visual.mjs",
     "test:e2e": "playwright test",
+    "test:engine79": "astro build && node scripts/engine79/compare.mjs --mutants",
     "test:e2e:ui": "playwright test --ui",
     "pretest:method:vqa": "node --test scripts/visual-vqa.test.mjs",
     "test:method:vqa": "playwright test --config playwright.vqa.config.ts",
@@ -48,6 +49,8 @@
   "devDependencies": {
     "@ai-sdk/xai": "5.0.48",
     "@playwright/test": "^1.65.1",
-    "ai": "7.0.177"
+    "ai": "7.0.177",
+    "chrome-aws-lambda": "2.0.2",
+    "puppeteer-core": "2.0.0"
   }
 }

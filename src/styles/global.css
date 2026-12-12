@@ -516,7 +516,7 @@ main[tabindex='-1']:focus {
   .section,
   .research-section,
   .contact-section {
-    padding-block: 1rem;
+    padding-top: 1rem; padding-bottom: 1rem;
     background: #fff !important;
     color: #000 !important;
   }

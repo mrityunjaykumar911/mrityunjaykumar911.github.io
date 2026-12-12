@@ -37,6 +37,8 @@ export function variants() {
     mutnofallback: { uses: classes([...source, { ...svh, guard: 'none' }]), pinned, expect: 'NoLayoutLoss' },
     // Fallbacks alone do not survive an unpinned target: the minifier elides them.
     mutelided: { uses: [{ ...svh, guard: 'fallback' }], pinned: false, expect: 'NoLayoutLoss' },
+    // The Dec 11 TV bug: flex gap with no shim (header links run together on Chromium 79).
+    mutnoshim: { uses: classes([...source.filter((u) => u.feature !== 'flex-gap'), { feature: 'flex-gap', ctx: 'essential', guard: 'none' }]), pinned, expect: 'NoLayoutLoss' },
   };
 }
 

@@ -1926,12 +1926,12 @@ const decisions = [
   .study-section,
   .reference-overview,
   .study-nav {
-    padding-inline: var(--gutter);
+    padding-left: var(--gutter); padding-right: var(--gutter);
   }
 
   .study-hero, .reading-column, .article-return, .technical-reference > summary {
     width: min(680px, calc(100% - 40px));
-    margin-inline: auto;
+    margin-left: auto; margin-right: auto;
   }
 
   .study-hero { padding: 48px 0 24px; }
@@ -1941,14 +1941,14 @@ const decisions = [
   .reading-column { font: 20px/1.65 var(--sans); }
   .reading-column > p { margin: 0 0 22px; }
   .reading-column > h2 { margin: 40px 0 14px; font-size: 28px; font-weight: 600; line-height: 1.24; }
-  .report-example { margin: 30px 0 36px; padding: 20px 0; border-block: 1px solid var(--line-strong); font: 16px/1.6 var(--sans); }
+  .report-example { margin: 30px 0 36px; padding: 20px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); font: 16px/1.6 var(--sans); }
   .report-example figcaption { font-size: 18px; font-weight: 600; }
   .report-example > p { margin: 10px 0 16px; color: var(--ink-soft); }
   .report-example table { width: 100%; min-width: 0; border-collapse: collapse; }
   .report-example th, .report-example td { padding: 10px 8px; font-size: 15px; text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
   .report-example th:first-child, .report-example td:first-child { padding-left: 0; }
   .report-example th:last-child, .report-example td:last-child { padding-right: 0; text-align: right; }
-  .technical-reference > summary { margin-top: 40px; padding: 18px 0; border-block: 1px solid var(--line-strong); cursor: pointer; font-size: 18px; font-weight: 600; }
+  .technical-reference > summary { margin-top: 40px; padding: 18px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); cursor: pointer; font-size: 18px; font-weight: 600; }
   .technical-reference > summary span { display: block; margin-left: 20px; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
   .technical-reference[open] > summary { margin-bottom: 32px; }
   .technical-reference[open] .hero-facts { border-top: 0; }
@@ -2380,16 +2380,16 @@ const decisions = [
   .study-section > aside.definition-band {
     width: min(680px, 100%);
     max-width: none;
-    margin-inline: auto;
+    margin-left: auto; margin-right: auto;
   }
   /* Chained :not() rather than a selector list: :not(a, b) needs Chromium 88 (formal/engines). */
-  .study-section > :not(.section-intro):not(.prose):not(h3):not(.staff-lesson):not(aside.definition-band) {
-    margin-inline: auto;
+  .study-section > :not(.section-intro):not(.prose):not(h3):not(.staff-lesson):not(.definition-band) {
+    margin-left: auto; margin-right: auto;
     max-width: 1120px;
   }
   .section-intro h2 { margin-top: 0; text-wrap: pretty; }
   .prose { max-width: none; }
-  .study-section { padding-block: clamp(40px, 4.5vw, 64px); scroll-margin-top: 132px; }
+  .study-section { padding-top: clamp(40px, 4.5vw, 64px); padding-bottom: clamp(40px, 4.5vw, 64px); scroll-margin-top: 132px; }
 
   /* Chapter bar: one row that stays under the site bar while you read, and scrolls sideways
      instead of stacking fifteen links down the screen. The current chapter is marked. */
@@ -2397,7 +2397,7 @@ const decisions = [
     position: sticky;
     top: 64px;
     z-index: 30;
-    padding-inline: 0;
+    padding-left: 0; padding-right: 0;
     background: var(--frost);
     border-bottom: 1px solid var(--hairline);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -2430,7 +2430,7 @@ const decisions = [
   }
   .study-nav a:hover { color: var(--ink); background: var(--panel); }
   .study-nav a[aria-current='true'] { color: #fff; background: var(--ink); }
-  @media (min-width: 1200px) { .study-nav ol { padding-inline: 0; } }
+  @media (min-width: 1200px) { .study-nav ol { padding-left: 0; padding-right: 0; } }
 
   /* Surfaces: one radius, hairline edges (DESIGN.md). */
   .glance div { border: 1px solid var(--hairline); border-radius: 18px; background: var(--surface); }
@@ -2479,7 +2479,7 @@ const decisions = [
     }
     .table-wrap { overflow-x: visible; }
 
-    .study-section { padding-block: 36px; }
+    .study-section { padding-top: 36px; padding-bottom: 36px; }
     .diagram[data-scrollable='true'] figcaption::before {
       content: 'Swipe sideways to see the whole diagram.';
       display: block;

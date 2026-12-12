@@ -80,11 +80,37 @@ The 800x600 render also found a defect that was live on master in current browse
 narrow hero added `margin: 0 auto` on top of `left: 50%`, so a video narrower than the
 column sat 154px right of centre.
 
+## The real engine (Dec 12 2026)
+
+The Dec 11 TV photos showed the table itself was incomplete: flex `gap` (84) was not in it,
+and `inset` (87) passed at a floor of 87. The TV runs optional chaining (the film's pause
+control appears) but not flex gap, so it behaves like Chromium 80 to 83; the floor is now 79.
+
+`npm run test:engine79` (`scripts/engine79/compare.mjs`, in CI) loads every built page in a
+real HeadlessChrome 79 (`chrome-aws-lambda@2.0.2`) and in current Chromium, at 1920x1080 and
+1280x720. It fails on a page error, a non-text box that moves or resizes by more than
+max(30px, 6%), header links closer than 20px, a header bar narrower than the viewport, study
+diagrams that do not render, or a hero film that does not play. Two mutants must fail: the
+page without the flex-gap shim (links touch, as on the TV) and without the runtime polyfills
+(Mermaid throws). Its first run found what the table missed:
+
+| Found in Chromium 79 | Since | Fix |
+|---|---|---|
+| `?.` in four homepage scripts: whole script is a syntax error | 80 | client JS target from `floor.json` (Astro pins `esnext`) |
+| `Object.hasOwn`, `Array.prototype.at` called by Mermaid | 93, 92 | `src/scripts/floor-polyfills.js` |
+| `padding-inline: var(--gutter)` kept by the minifier | 87 | physical sides; feature `logical-shorthand` |
+| `:not(aside.definition-band)`: whole rule dropped | 88 | `:not(.definition-band)`; `not-list` flags any non-simple argument |
+| flex-gap shim re-flowed wrapped items onto one line | n/a | line ends keep their margin |
+
+The byte check and the model still matter: they fail at build time and name the declaration.
+The real engine is the oracle for what neither knows to look for.
+
 ## Limits
 
 - `stripForEngine` models parse-time drops of the features in `floor.json` and nothing
   else. It runs in current Chromium, so it does not cover JavaScript features, Chromium 87
-  rendering bugs, or features missing from the table. The table is the trust boundary.
+  rendering bugs, or features missing from the table. The real-engine check above covers
+  those for Chromium 79, at two viewport sizes and only for the built pages.
 - `@supports` evaluation in the emulation is conservative string matching.
 - The floor is one engine today. Samsung 2022 TVs run Chromium 85; adding them is one line
   in `floor.json`, and the checker will then list what else needs a fallback (`inset`, 87).

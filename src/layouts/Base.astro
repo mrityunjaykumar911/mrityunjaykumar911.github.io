@@ -5,6 +5,10 @@ import '@fontsource-variable/inter/opsz-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import { withBase } from '../lib/url';
 import { REVEAL_STYLE, REVEAL_TARGETS, revealScript } from '../lib/reveal';
+// Flex-gap shim for the floor engines in formal/engines/floor.json (no-op where flex gap works).
+import flexGapShim from '../scripts/flex-gap-shim.js?raw';
+// Missing runtime APIs on the floor engine (no-op where present).
+import floorPolyfills from '../scripts/floor-polyfills.js?raw';
 
 interface Props {
   title: string;
@@ -55,6 +59,7 @@ const markdownResume = withBase('/resume.md');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline data-floor-polyfills set:html={floorPolyfills} />
     <script is:inline>
       // Page transitions (View Transitions API, CSS in global.css). Remember
       // where a link was clicked, so the next page opens in a circle from there.
@@ -91,6 +96,7 @@ const markdownResume = withBase('/resume.md');
     </script>
     <style is:inline set:html={REVEAL_STYLE} />
     <script is:inline set:html={revealScript(REVEAL_TARGETS)} />
+    <script is:inline data-flexgap-shim-src set:html={flexGapShim} />
     <link rel="expect" href="#top" blocking="render" />
     {transitionAnchor && <link rel="expect" href={`#${transitionAnchor}`} blocking="render" />}
 
