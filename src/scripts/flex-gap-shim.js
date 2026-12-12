@@ -84,9 +84,12 @@
         if (n < j.kids.length - 1 && mainGap) add(j.kids[n], main, mainGap, j.base[n][mainBase]);
       }
       if (!j.wrap) continue;
-      // Wrapped lines: space between lines, and no trailing main-axis margin at a line's end.
+      // Wrapped lines: space between lines. A line-end item keeps its main-axis margin:
+      // removing it frees room, the lines re-flow, and items that wrapped with a real gap
+      // would sit touching on one line (seen on /404 in a real Chromium 79).
       // Lines are read once, after the main-axis margins and before any cross-axis write moves them.
       var cross = horizontal ? j.row : j.col;
+      if (!cross) continue;
       var line = [0];
       for (var w = 1; w < j.kids.length; w++) {
         var prev = j.kids[w - 1], cur = j.kids[w];
@@ -94,9 +97,7 @@
         line.push(line[w - 1] + (wrapped ? 1 : 0));
       }
       for (var m = 0; m < j.kids.length; m++) {
-        var endsLine = m < j.kids.length - 1 && line[m + 1] > line[m];
-        if (endsLine && mainGap) j.kids[m].style[main] = j.base[m][mainBase];
-        if (line[m] > 0 && cross) add(j.kids[m], horizontal ? 'marginTop' : 'marginLeft', cross, j.base[m][horizontal ? 'top' : 'left']);
+        if (line[m] > 0) add(j.kids[m], horizontal ? 'marginTop' : 'marginLeft', cross, j.base[m][horizontal ? 'top' : 'left']);
       }
     }
   }

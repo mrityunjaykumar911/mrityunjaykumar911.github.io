@@ -37,6 +37,21 @@ function remarkStudyFigureRefs() {
   };
 }
 
+/**
+ * Build browser JavaScript for the same engine floor as the CSS. Astro hard-codes the client
+ * environment's target to 'esnext', so a top-level build.target is ignored; this hook sets it
+ * per environment. Without it, optional chaining and ?? (Chromium 80) reach the floor engine
+ * and each script that uses them is a syntax error there (seen in a real Chromium 79).
+ */
+function floorJsTarget(target) {
+  return {
+    name: 'engine-floor-js-target',
+    configEnvironment(name) {
+      if (name === 'client') return { build: { target } };
+    },
+  };
+}
+
 const isDevelopmentServer = process.argv.includes('dev');
 const mode = isDevelopmentServer ? 'development' : 'production';
 const env = loadEnv(mode, process.cwd(), '');
@@ -96,12 +111,13 @@ export default defineConfig({
   vite: {
     // Lets `import resume from './resume.yaml'` work as a plain module import,
     // so the data file stays human-editable YAML rather than JSON or TS.
-    plugins: [yaml()],
+    plugins: [yaml(), floorJsTarget(floorCssTarget)],
     build: {
-      // Pin the CSS target to the oldest browser engine the site serves (a 2022 LG TV,
-      // Chromium 87; see formal/engines). Left at Vite's default, the minifier rewrites
-      // `max-width` media queries into range syntax (`width<=900px`, Chromium 104+) and
-      // drops vh fallbacks it thinks are dead, so the layout falls apart on TV browsers.
+      // Pin the CSS target to the oldest browser engine the site serves (the 55-inch LG
+      // OLED, observed to behave like Chromium <= 83; floor 79, see formal/engines). Left at
+      // Vite's default, the minifier rewrites `max-width` media queries into range syntax
+      // (`width<=900px`, Chromium 104+) and drops vh fallbacks it thinks are dead, so the
+      // layout falls apart on TV browsers.
       // scripts/check-engine-floor.mjs fails the build check if this drifts from floor.json.
       cssTarget: floorCssTarget,
     },

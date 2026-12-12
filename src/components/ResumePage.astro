@@ -112,7 +112,10 @@ const flaggedResumeLoader = `
         parsed.head.appendChild(robots);
       }
       robots.setAttribute('content', 'noindex, follow');
-      parsed.querySelector('.preview-banner')?.removeAttribute('hidden');
+      // No optional chaining: inline scripts are not transpiled, and it is a syntax error
+      // on the floor engine (Chromium 79, formal/engines/floor.json).
+      var banner = parsed.querySelector('.preview-banner');
+      if (banner) banner.removeAttribute('hidden');
       document.open();
       document.write('<!doctype html>' + parsed.documentElement.outerHTML);
       document.close();

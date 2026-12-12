@@ -67,14 +67,22 @@
     "not-list": {
       "since": 88,
       "kind": "essential",
-      "detect": "selector::not\\([^()]*,",
-      "probe": "selector(:not"
+      "detect": "selector::not\\((?![a-z*][\\w-]*\\)|\\.[\\w-]+\\)|#[\\w-]+\\)|\\[[^\\]()]*\\]\\)|::?[\\w-]+\\))[^()]*\\)",
+      "probe": "selector(:not",
+      "_": "Any :not() argument other than one simple selector: a list (:not(.a,.b)) or a compound/complex selector (:not(aside.x)). Selectors 4, Chromium 88; on older engines the whole rule is dropped. The compound case was found in a real Chromium 79 (studies/eval-pipeline figures lost their 1120px cap)."
     },
     "inset": {
       "since": 87,
       "kind": "essential",
       "detect": "prop:inset",
       "probe": "inset"
+    },
+    "logical-shorthand": {
+      "since": 87,
+      "kind": "essential",
+      "detect": "prop:(?:padding|margin|border|inset)-(?:inline|block)",
+      "probe": "padding-inline",
+      "_": "The two-sided logical shorthands (padding-inline, margin-block, border-block, ...). The -start/-end longhands date from Chromium 69 and are fine. Found by loading studies/eval-pipeline in a real Chromium 79: padding-inline:var(--gutter) was dropped and the reference section ran edge to edge."
     },
     "flex-gap": {
       "since": 84,
