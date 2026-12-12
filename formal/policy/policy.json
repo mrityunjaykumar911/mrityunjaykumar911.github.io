@@ -198,6 +198,12 @@
       "clearance": "public",
       "allows_pii": false,
       "flows": []
+    },
+    "hero_film_html": {
+      "path": "dist/media/hero/film/index.html",
+      "clearance": "public",
+      "allows_pii": false,
+      "flows": []
     }
   },
   "declassified": {
@@ -247,7 +253,8 @@
       "hero_mp4",
       "hero_webm",
       "hero_manifest",
-      "hero_video_md"
+      "hero_video_md",
+      "hero_film_html"
     ]
   },
   "overrides": {

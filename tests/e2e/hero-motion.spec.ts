@@ -3,7 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 // Three kinds of motion:
 // 1. Load: a CSS-only hero sequence that ends within 1.3 s (the video stage fades
 //    in, then the lead line, the actions and the metadata rise in). The proof
-//    video then plays once and rests on its last frame; a button pauses it.
+//    film then plays, rests 3 s on its closing frame and plays again; a button
+//    pauses it.
 // 2. Scroll: sections and cards rise in once as they enter the viewport, and a
 //    thin bar under the sticky header tracks reading progress.
 // 3. Moving between pages: a cross-document view transition. Shared elements
@@ -103,7 +104,7 @@ test('moving between pages: nothing from the hero flies in', async ({ page }) =>
   await page.goto('/');
   await page.waitForTimeout(700);
   const link = page.getByRole('link', { name: 'Full experience' });
-  // Scroll the hero video just off screen (the link may already be visible on a phone).
+  // Scroll the hero film just off screen (the link may already be visible on a phone).
   await page.evaluate(() => {
     document.documentElement.style.scrollBehavior = 'auto';
     scrollTo(0, document.querySelector('.hero-stage')!.getBoundingClientRect().bottom + scrollY + 1);
@@ -130,68 +131,76 @@ test('new page waits for its above-the-fold content before the transition snapsh
   await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveCount(0);
 });
 
-const videoState = (page: Page) =>
-  page.locator('#hero .hero-video').evaluate((v: HTMLVideoElement) => ({
-    paused: v.paused, ended: v.ended, loop: v.loop, time: v.currentTime,
-  }));
+// The hero film is a live SVG page in an iframe (public/media/hero/film/). It exposes its clock
+// as window.filmState() and window.filmSeek(t) so these checks read the film, not pixels.
+type FilmState = { playing: boolean; t: number; end: number; resting: boolean };
+type FilmWindow = { filmState?: () => FilmState; filmSeek?: (t: number) => void };
+const film = (page: Page) => page.frames().find((f) => f.url().includes('/media/hero/film/'));
+const filmState = async (page: Page): Promise<FilmState | null> => {
+  const frame = film(page);
+  return frame ? frame.evaluate(() => (window as unknown as FilmWindow).filmState?.() ?? null).catch(() => null) : null;
+};
+const filmTime = async (page: Page) => (await filmState(page))?.t ?? -1;
+const seekToEnd = (page: Page) => film(page)!.evaluate(() => {
+  const w = window as unknown as FilmWindow; w.filmSeek!(w.filmState!().end - 0.1);
+});
 
-test('video: plays with motion, and the button pauses and resumes it', async ({ page }) => {
+test('film: plays with motion, and the button pauses and resumes it', async ({ page }) => {
   await page.goto('/');
   const toggle = page.getByRole('button', { name: 'Pause video' });
   await expect(toggle).toBeVisible();
-  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0.2);
+  await expect.poll(() => filmTime(page)).toBeGreaterThan(0.2);
   await toggle.click();
   await expect(page.getByRole('button', { name: 'Play video' })).toBeVisible();
-  const paused = await videoState(page);
-  expect(paused.paused).toBe(true);
+  await expect.poll(async () => (await filmState(page))?.playing).toBe(false);
+  const paused = await filmTime(page);
   await page.waitForTimeout(400);
-  expect((await videoState(page)).time).toBe(paused.time);
+  expect(await filmTime(page)).toBe(paused);
   await page.getByRole('button', { name: 'Play video' }).click();
   await expect(page.getByRole('button', { name: 'Pause video' })).toBeVisible();
-  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(paused.time);
+  await expect.poll(() => filmTime(page)).toBeGreaterThan(paused);
 });
 
-test('video: holds its last frame for 3 s, then loops; Pause during the hold stops the loop', async ({ page }) => {
+test('film: holds its last frame for 3 s, then loops; Pause during the hold stops the loop', async ({ page }) => {
   await page.goto('/');
-  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0);
-  const seekToEnd = () => page.locator('#hero .hero-video').evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.1; });
-  await seekToEnd();
-  await expect.poll(async () => (await videoState(page)).ended).toBe(true);
-  // Holding the verdict: still ended a moment later, and the control still offers Pause.
+  await expect.poll(() => filmTime(page)).toBeGreaterThan(0);
+  await seekToEnd(page);
+  await expect.poll(async () => (await filmState(page))?.resting).toBe(true);
+  // Holding the closing frame: still resting a moment later, and the control still offers Pause.
   await page.waitForTimeout(1500);
-  expect((await videoState(page)).ended).toBe(true);
+  expect((await filmState(page))?.resting).toBe(true);
   await expect(page.getByRole('button', { name: 'Pause video' })).toBeVisible();
   // Then it starts over from the beginning.
-  await expect.poll(async () => (await videoState(page)).ended, { timeout: 4000 }).toBe(false);
-  expect((await videoState(page)).time).toBeLessThan(2);
+  await expect.poll(async () => (await filmState(page))?.resting, { timeout: 4000 }).toBe(false);
+  expect(await filmTime(page)).toBeLessThan(2);
 
   // Pausing during a hold cancels the restart.
-  await seekToEnd();
-  await expect.poll(async () => (await videoState(page)).ended).toBe(true);
+  await seekToEnd(page);
+  await expect.poll(async () => (await filmState(page))?.resting).toBe(true);
   await page.getByRole('button', { name: 'Pause video' }).click();
   await page.waitForTimeout(3500);
-  expect((await videoState(page)).ended).toBe(true);
+  expect((await filmState(page))?.resting).toBe(true);
   await expect(page.getByRole('button', { name: 'Play video' })).toBeVisible();
 });
 
-test('video: waits while the hero is off screen', async ({ page }) => {
+test('film: waits while the hero is off screen', async ({ page }) => {
   await page.goto('/');
-  await expect.poll(async () => (await videoState(page)).time).toBeGreaterThan(0.2);
+  await expect.poll(() => filmTime(page)).toBeGreaterThan(0.2);
   await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.body.scrollHeight); });
-  await expect.poll(async () => (await videoState(page)).paused).toBe(true);
+  await expect.poll(async () => (await filmState(page))?.playing).toBe(false);
   await page.evaluate(() => scrollTo(0, 0));
-  await expect.poll(async () => (await videoState(page)).paused).toBe(false);
+  await expect.poll(async () => (await filmState(page))?.playing).toBe(true);
 });
 
-test('reduced motion: the video never plays and only its poster shows', async ({ page }) => {
+test('reduced motion: the film never plays and rests on its closing frame', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect.poll(() => filmState(page)).not.toBeNull();
   await page.waitForTimeout(800);
-  const state = await videoState(page);
-  expect(state.paused).toBe(true);
-  expect(state.time).toBe(0);
+  const state = await filmState(page);
+  expect(state!.playing).toBe(false);
+  expect(state!.resting).toBe(true);
   await expect(page.locator('#hero .hero-video-toggle')).toBeHidden();
-  await expect(page.locator('#hero .hero-video')).toHaveAttribute('preload', 'none');
 });
 
 test('reduced motion keeps color transitions and drops movement', async ({ page }) => {

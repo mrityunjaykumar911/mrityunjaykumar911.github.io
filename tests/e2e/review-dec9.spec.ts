@@ -144,11 +144,15 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   });
 
-  test('the desktop hero leaves the next band showing, as a cue to scroll', async ({ page }) => {
+  // Superseded Dec 11: the film now takes the whole first screen, by request. The cue to scroll
+  // is that the film ends exactly at the fold and the hero's words start right under it.
+  test('the desktop film ends at the fold and the words follow right under it', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const next = await page.locator('#work').boundingBox();
-    expect(next!.y).toBeLessThan(900 - 60);
+    const stage = (await page.locator('.hero-stage').boundingBox())!;
+    const copy = (await page.locator('.hero-copy').boundingBox())!;
+    expect(Math.abs(stage.y + stage.height - 900)).toBeLessThanOrEqual(1);
+    expect(copy.y - 900).toBeLessThanOrEqual(96);
   });
 });
 

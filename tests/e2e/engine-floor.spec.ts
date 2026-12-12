@@ -75,6 +75,9 @@ async function heroGeometry(page: Page) {
       overflowTop: Math.max(0, hero.top - media.top),
       overflowBottom: Math.max(0, media.bottom - hero.bottom),
       stageHeight: stage.height,
+      stageBottom: stage.bottom,
+      // the film fills the first screen: full width, or full height under the header and strip
+      fillsFirstScreen: Math.abs(stage.width - innerWidth) <= 2 || Math.abs(stage.bottom - innerHeight) <= 2,
       stageRatio: stage.width / stage.height,
       mediaCenterOffset: Math.abs((media.left + media.right) / 2 - innerWidth / 2),
       nextBelowHero: next.top >= hero.bottom - 1,
@@ -105,16 +108,23 @@ for (const viewport of [
       expect(g.overflowTop).toBeLessThanOrEqual(1);
       expect(g.overflowBottom).toBeLessThanOrEqual(1);
       expect(g.nextBelowHero).toBe(true);
+      // The film fills, and fits, the first screen (its width comes from a vh fallback here).
+      expect(g.stageBottom).toBeLessThanOrEqual(viewport.height + 1);
+      expect(g.fillsFirstScreen).toBe(true);
     }
   });
 }
 
-test('the layout check fires when the hero loses its vh fallback (the Dec 9 TV render)', async ({ page }) => {
+test('the layout check fires when the film loses its vh fallback (the Dec 9 TV failure, today)', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  // Delete the vh fallback the minifier would elide at a modern target; the floor
-  // engine then drops the svh line too and the hero shrinks to its text.
-  await asFloorEngine(page, (css) => css.replace(/min-height:clamp\(520px,88vh - 108px,820px\);?/g, ''));
+  // Delete the vh line of the film's width, as the minifier would at a modern target; the
+  // floor engine then drops the svh line too, the width falls back to the 1120px content
+  // column, and the film shrinks to a box in the middle of the TV.
+  const vhLine = /--media-w:min\(100vw, ?max\(320px, ?calc\(\(100vh - 108px\) \* 16 \/ 9\)\)\);?/g;
+  let removed = 0;
+  await asFloorEngine(page, (css) => css.replace(vhLine, () => { removed++; return ''; }));
   await page.goto('/');
+  expect(removed).toBeGreaterThan(0); // non-vacuity: the mutation hit the built CSS
   const g = await heroGeometry(page);
-  expect(g.overflowTop + g.overflowBottom).toBeGreaterThan(50);
+  expect(g.fillsFirstScreen).toBe(false);
 });
