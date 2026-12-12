@@ -5,7 +5,8 @@
 //   node scripts/check-engine-floor.mjs [--dist dist]   -> RESULT: PASS | FAIL
 //   node scripts/check-engine-floor.mjs --self-test     -> each known failure must fire
 import path from 'node:path';
-import { configPinsFloor, cssOfFile, filesUnder, loadFloor, lost, scanCss } from './engine-floor.mjs';
+import { configPinsFloor, cssOfFile, filesUnder, loadFloor, lost, pageShips, scanCss } from './engine-floor.mjs';
+import { readFileSync } from 'node:fs';
 
 const root = process.cwd();
 const floor = loadFloor(root);
@@ -13,8 +14,12 @@ const floor = loadFloor(root);
 export function checkDist(dist) {
   const problems = [];
   if (!configPinsFloor(root)) problems.push('astro.config.mjs does not pin vite.build.cssTarget to floor.json');
-  for (const file of filesUnder(dist, ['.html', '.css'])) {
-    const uses = scanCss(cssOfFile(file), floor);
+  const files = filesUnder(dist, ['.html', '.css']);
+  // A stylesheet file is shimmed only if every page that could load it ships the shim.
+  const allPagesShip = files.filter((f) => f.endsWith('.html')).every((f) => pageShips(readFileSync(f, 'utf8'), floor));
+  for (const file of files) {
+    const shimmed = file.endsWith('.html') ? pageShips(readFileSync(file, 'utf8'), floor) : allPagesShip;
+    const uses = scanCss(cssOfFile(file), floor, { shimmed });
     for (const engine of floor.engines) {
       for (const use of lost(uses, floor, engine.chromium)) {
         problems.push(`${path.relative(root, file)}: ${engine.id} (Chromium ${engine.chromium}) drops ${use.feature} (since ${floor.features[use.feature].since}) with no fallback: ${use.where}`);
@@ -46,12 +51,26 @@ const selfTests = [
   ['text-wrap is cosmetic', 'h1{text-wrap:balance}', 0],
   ['color-mix with no fallback', '.x{background:color-mix(in srgb,red 14%,transparent)}', 1],
   ['@container', '@container (min-width:400px){.a{display:grid}}', 1],
+  ['flex gap on a page without the shim (the Dec 11 TV bug)', '.nav{display:flex;gap:28px}', 1],
+  ['grid gap is not flex gap', '.g{display:grid;gap:28px}', 0],
+  ['zero gap is no gap', '.n{display:flex;gap:0}', 0],
+  ['inset with no fallback', '.b:before{position:absolute;inset:0}', 1],
+];
+
+// Cases judged on a page that ships the runtime shim.
+const shimTests = [
+  ['flex gap on a page with the shim', '.nav{display:flex;gap:28px}', 0],
+  ['the shim does not cover inset', '.b:before{position:absolute;inset:0}', 1],
 ];
 
 export function selfTest() {
   const failures = [];
   for (const [name, css, expected] of selfTests) {
     const got = lost(scanCss(css, floor), floor).length;
+    if (got !== expected) failures.push(`${name}: expected ${expected} lost, got ${got}`);
+  }
+  for (const [name, css, expected] of shimTests) {
+    const got = lost(scanCss(css, floor, { shimmed: true }), floor).length;
     if (got !== expected) failures.push(`${name}: expected ${expected} lost, got ${got}`);
   }
   return failures;

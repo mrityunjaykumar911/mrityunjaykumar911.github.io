@@ -26,7 +26,9 @@ CONSTANTS
   Pinned,     \* TRUE iff the build pins its CSS target to the floor
   Defaults    \* Chromium majors the toolchain's default CSS target may move to
 
-Guards == {"none", "fallback", "supports"}
+\* "shim": a runtime polyfill that ships with every page (src/scripts/flex-gap-shim.js). Unlike a
+\* fallback declaration, no minifier target can elide it, so Rewrite leaves it unchanged.
+Guards == {"none", "fallback", "supports", "shim"}
 
 ASSUME /\ Floor # {} /\ Floor \subseteq Nat /\ Defaults \subseteq Nat
        /\ Pinned \in BOOLEAN

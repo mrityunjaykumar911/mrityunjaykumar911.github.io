@@ -103,8 +103,16 @@ function blockFeatures(prelude, compiled) {
   return found;
 }
 
-function declFeatures(decl, compiled) {
+const GAP_PROP = /^(gap|row-gap|column-gap)$/;
+/** Flex gap: a gap on a rule that does not make a grid. Needs the rule's other declarations. */
+function isFlexGap(decl, siblings) {
+  if (!GAP_PROP.test(decl.prop) || /^(0[a-z%]*\s*)+$/i.test(decl.value)) return false;
+  return !siblings.some((n) => n.type === 'decl' && n.prop === 'display' && /grid/i.test(n.value));
+}
+
+function declFeatures(decl, compiled, siblings = []) {
   const found = [];
+  if (compiled.some((f) => f.where === 'flexgap') && isFlexGap(decl, siblings)) found.push('flex-gap');
   for (const f of compiled) {
     if (f.where === 'prop' && f.re.test(decl.prop)) found.push(f.id);
     else if (f.where === 'value' && f.re.test(decl.value)) found.push(f.id);
@@ -135,8 +143,10 @@ function supportsGuards(stack, floor, feature) {
  * Every use of a tracked feature in a stylesheet, as
  * {feature, ctx: 'essential'|'exempt', guard: 'none'|'fallback'|'supports', where}.
  */
-export function scanCss(text, floor) {
+export function scanCss(text, floor, { shimmed = false } = {}) {
   const compiled = compile(floor);
+  // A feature with a runtime shim is guarded wherever the page ships that shim.
+  const shimGuard = (feature) => (shimmed && floor.features[feature].shim ? 'shim' : 'none');
   const uses = [];
   const beyond = (ids) => ids.some((id) => floor.features[id].since > floor.min);
   function classify(stack, feature) {
@@ -159,10 +169,10 @@ export function scanCss(text, floor) {
         return;
       }
       if (node.type !== 'decl') return;
-      for (const feature of declFeatures(node, compiled)) {
-        let guard = 'none';
+      for (const feature of declFeatures(node, compiled, nodes)) {
+        let guard = shimGuard(feature);
         if (supportsGuards(stack, floor, feature)) guard = 'supports';
-        else if (nodes.slice(0, index).some((prev) => prev.type === 'decl' && prev.prop === node.prop && !beyond(declFeatures(prev, compiled)))) guard = 'fallback';
+        else if (nodes.slice(0, index).some((prev) => prev.type === 'decl' && prev.prop === node.prop && !beyond(declFeatures(prev, compiled, nodes)))) guard = 'fallback';
         uses.push({ feature, ctx: classify(stack, feature), guard, where: `${stack.at(-1) ?? ''} { ${node.prop}: ${node.value} }`.slice(0, 160) });
       }
     });
@@ -194,10 +204,24 @@ export function filesUnder(dir, exts) {
   return out.sort();
 }
 
+/** Does the shared layout ship every runtime shim named in floor.json? */
+export function layoutShips(root, floor) {
+  return Object.values(floor.features).filter((spec) => spec.shim).every((spec) => {
+    const layout = readFileSync(path.join(root, spec.shim.layout), 'utf8');
+    return layout.includes(spec.shim.marker) && layout.includes(path.basename(spec.shim.source));
+  });
+}
+
+/** Does a built HTML page carry the shim's marker? */
+export function pageShips(html, floor) {
+  return Object.values(floor.features).filter((spec) => spec.shim).every((spec) => html.includes(spec.shim.marker));
+}
+
 export function scanSource(root, floor) {
   const uses = [];
+  const shimmed = layoutShips(root, floor);
   for (const file of filesUnder(path.join(root, 'src'), ['.astro', '.css'])) {
-    for (const use of scanCss(cssOfFile(file), floor)) uses.push({ ...use, file: path.relative(root, file) });
+    for (const use of scanCss(cssOfFile(file), floor, { shimmed })) uses.push({ ...use, file: path.relative(root, file) });
   }
   return uses;
 }
@@ -229,7 +253,10 @@ export function stripForEngine(text, floor, version = floor.min) {
     const out = [];
     for (const node of nodes) {
       if (node.type === 'decl') {
-        if (!tooNew(declFeatures(node, compiled))) out.push(node);
+        const features = declFeatures(node, compiled, nodes);
+        if (!tooNew(features)) out.push(node);
+        // Parsed but not laid out (flex gap): keep the value where only the shim can read it.
+        else if (features.length === 1 && floor.features[features[0]].shim) out.push({ ...node, prop: `--flexgap-${node.prop}` });
         continue;
       }
       if (node.type !== 'block') { out.push(node); continue; }
