@@ -243,7 +243,7 @@ const actionText = (type: string, href?: string) => {
   .is-index .research-note h3 { font-size: 23px; line-height: 1.2; letter-spacing: -0.02em; }
   .is-index h3 a,
   .is-index .research-note a { color: var(--ink); text-decoration: none; }
-  .is-index h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .is-index h3 a::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; }
   .is-index h3 a:hover { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 4px; }
   .is-index h3 a:focus-visible { outline: none; }
   /* The card's call to action: blue like every link, pinned to the card's foot. */

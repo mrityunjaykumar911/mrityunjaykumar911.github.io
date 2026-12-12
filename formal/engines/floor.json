@@ -6,6 +6,12 @@
       "label": "LG webOS TV 22 (2022 LG OLED/QNED) built-in browser",
       "chromium": 87,
       "source": "https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine"
+    },
+    {
+      "id": "lg-oled-observed",
+      "label": "The 55-inch 2022 LG OLED the site is checked on, as observed 2026-12-11",
+      "chromium": 79,
+      "source": "Photos of the live homepage on the TV: flex gap and inset are ignored (header links run together, the header bar's inset layer never paints). Both arrived by Chromium 87, so the browser behaves like Chromium <= 83; 79 is webOS TV 6.0's engine. LG lists 87 for webOS TV 22, so the observation, not the spec sheet, sets the floor."
     }
   ],
   "toolchainDefaults": [
@@ -69,6 +75,18 @@
       "kind": "essential",
       "detect": "prop:inset",
       "probe": "inset"
+    },
+    "flex-gap": {
+      "since": 84,
+      "kind": "essential",
+      "detect": "flexgap:",
+      "probe": "inset",
+      "_": "gap/row-gap/column-gap on a rule that is not a grid. @supports cannot detect flex gap (grid gap makes it true), so guards probe inset (87), a later feature.",
+      "shim": {
+        "marker": "data-flexgap-shim-src",
+        "source": "src/scripts/flex-gap-shim.js",
+        "layout": "src/layouts/Base.astro"
+      }
     },
     "overflow-clip": {
       "since": 90,
