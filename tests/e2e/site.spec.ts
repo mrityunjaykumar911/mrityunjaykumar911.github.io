@@ -108,16 +108,17 @@ test('published page stays generic and exposes complete metadata', async ({ page
     'mailto:mjay.cse@gmail.com'
   );
 
-  // The hero leads with the proof video, not a portrait. It is decorative to assistive tech,
-  // muted and inline, and its poster is real media that loads.
+  // The hero leads with the live SVG proof film, not a portrait. It is decorative to assistive
+  // tech, kept out of the tab order, and both the film page and its poster frame load.
   await expect(page.locator('#hero img')).toHaveCount(0);
-  const video = page.locator('#hero .hero-video');
+  const film = page.locator('#hero .hero-film');
   await expect(page.locator('#hero .hero-stage')).toHaveAttribute('aria-hidden', 'true');
-  await expect(video).toHaveJSProperty('muted', true);
-  await expect(video).toHaveAttribute('playsinline', '');
-  const poster = await video.getAttribute('poster');
-  expect(poster).toBe('/media/hero/hero-poster-1920.webp');
-  expect((await page.request.get(poster!)).ok()).toBe(true);
+  await expect(film).toHaveAttribute('tabindex', '-1');
+  expect(await film.getAttribute('src')).toBe('/media/hero/film/');
+  expect((await page.request.get('/media/hero/film/')).ok()).toBe(true);
+  const stageBg = await page.locator('#hero .hero-stage').getAttribute('style');
+  expect(stageBg).toContain('/media/hero/film/poster.webp');
+  expect((await page.request.get('/media/hero/film/poster.webp')).ok()).toBe(true);
 });
 
 test('email link degrades gracefully without JavaScript', async ({ browser }) => {
@@ -147,7 +148,13 @@ test('homepage leads with the author and features the design proposal under Rese
   await expect(heroHeading).toHaveClass(/sr-only/);
   await expect(page.locator('.site-header .wordmark')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.hero-headline')).toHaveCount(0);
-  await expect(page.locator('.hero-intro')).toBeInViewport({ ratio: 1 });
+  // The film takes the first screen; the lead line and role follow directly under it.
+  await expect(page.locator('.hero-film')).toBeInViewport({ ratio: 0.99 });
+  const filmBox = (await page.locator('.hero-stage').boundingBox())!;
+  const intro = (await page.locator('.hero-intro').boundingBox())!;
+  expect(intro.y).toBeGreaterThanOrEqual(filmBox.y + filmBox.height);
+  expect(intro.y).toBeLessThanOrEqual(filmBox.y + filmBox.height + 96);
+  await page.locator('.hero-meta').scrollIntoViewIfNeeded();
   await expect(page.getByText('Member of Technical Staff', { exact: false }).first()).toBeInViewport();
   // One primary action in the hero: the résumé. The research is the secondary link (the work
   // starts right below the hero, so a jump to it adds nothing).
@@ -229,10 +236,11 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
   expect(stage).not.toBeNull();
   expect(hero!.width).toBeGreaterThanOrEqual(1120);
   expect(hero!.width).toBeLessThanOrEqual(1440);
-  // The video is capped and stays near the words, so it never drifts to a far screen edge.
-  expect(stage!.width).toBeLessThanOrEqual(1180);
-  expect(stage!.x + stage!.width).toBeLessThanOrEqual(hero!.x + hero!.width + 160 + 1);
-  expect(stage!.x - (copy!.x + copy!.width)).toBeLessThanOrEqual(240);
+  // The film fills the first screen, centred; the words under it keep a reading width.
+  expect(stage!.y + stage!.height).toBeLessThanOrEqual(1600 + 1);
+  expect(Math.abs(stage!.x + stage!.width / 2 - 3840 / 2)).toBeLessThanOrEqual(1);
+  expect(copy!.y).toBeGreaterThanOrEqual(stage!.y + stage!.height);
+  expect(copy!.width).toBeLessThanOrEqual(680);
   expect(headlineSize).toBeGreaterThanOrEqual(26);
 
   for (const [selector, minimum] of [
@@ -545,28 +553,24 @@ test('mobile navigation works without horizontal overflow', async ({ page }) => 
   ).toBe(true);
 });
 
-// Over every frame of public/media/hero/hero-1920.webm, the video's content stays inside 22-92%
-// across and 12-87% down the frame. Above 900px the words sit left of the content; at 900px and
-// below (the site's narrow layout) they sit under it, overlapping only the empty band. Checked from
-// a small phone to a large desktop, on both sides of the 900px switch.
+// The live film (public/media/hero/film/) uses its whole 16:9 frame, so nothing may sit on it.
+// At every width the film fits the first screen, centred, and the words sit wholly below it.
+// The header's Résumé link stays on the first screen; the hero's own actions follow the film.
+// Checked from a small phone to a large desktop and a 1080p TV.
 for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [900, 700], [901, 700], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
-  test(`the hero words stay clear of the video content at ${width}x${height}`, async ({ page }) => {
+  test(`the hero words stay clear of the film at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
 
     const stage = await page.locator('.hero-stage').boundingBox();
     const copy = await page.locator('.hero-copy').boundingBox();
-    const actions = await page.locator('.hero-actions').boundingBox();
 
     expect(stage).not.toBeNull();
     expect(copy).not.toBeNull();
-    if (width > 900) {
-      expect(copy!.x + copy!.width).toBeLessThanOrEqual(stage!.x + stage!.width * 0.22);
-    } else {
-      expect(copy!.y).toBeGreaterThanOrEqual(stage!.y + stage!.height * 0.87);
-    }
-    // The résumé action is on the first screen everywhere, and nothing scrolls sideways.
-    expect(actions!.y + actions!.height).toBeLessThanOrEqual(height);
+    expect(Math.abs(stage!.width / stage!.height - 16 / 9)).toBeLessThan(0.01);
+    expect(stage!.y + stage!.height).toBeLessThanOrEqual(height + 1);
+    expect(Math.abs(stage!.x + stage!.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+    expect(copy!.y).toBeGreaterThanOrEqual(stage!.y + stage!.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }

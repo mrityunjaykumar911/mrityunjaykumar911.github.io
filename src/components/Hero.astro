@@ -19,26 +19,17 @@ const { profile } = Astro.props;
       Phones: on top, the words below. Its content stays inside 22-92% across and 12-87% down
       the frame, so the words never sit over it (tests/e2e/site.spec.ts). */}
   <div class="hero-media">
-    <div class="hero-stage" aria-hidden="true">
-      <video
-        class="hero-video"
-        muted
-        playsinline
-        preload="none"
-        disablepictureinpicture
-        poster={withBase('/media/hero/hero-poster-1920.webp')}
-        width="1920"
-        height="1080"
-      >
-        <source src={withBase('/media/hero/hero-1920.webm')} type="video/webm" />
-        <source src={withBase('/media/hero/hero-1920.mp4')} type="video/mp4" />
-      </video>
+    {/* The proof film: the site's history from its first commit to the formal checks, drawn
+        live in SVG from real data (public/media/hero/film). It plays, rests on its verdict and
+        plays again. The poster (its last frame) shows until it loads, and stays under reduced
+        motion. */}
+    <div class="hero-stage" aria-hidden="true" style={`background-image: url(${withBase('/media/hero/film/poster.webp')})`}>
+      <iframe class="hero-video hero-film" src={withBase('/media/hero/film/')} title="Proof film" tabindex="-1" loading="eager"></iframe>
     </div>
     <button class="hero-video-toggle" type="button" data-state="paused" aria-label="Pause video" hidden>
       <span class="icon" aria-hidden="true"></span><span class="label">Pause video</span>
     </button>
   </div>
-
   <div class="hero-copy">
     <p class="hero-intro">{profile.intro}</p>
     <div class="hero-actions">
@@ -50,44 +41,24 @@ const { profile } = Astro.props;
 </section>
 
 <script>
-  // Loops when motion is welcome: plays, holds its last frame (the verdict) for HOLD_MS, plays
-  // again. The button stops it at any time; it also waits while the hero is off screen.
-  // Reduced motion or no JS: the poster (that same last frame) only.
-  const HOLD_MS = 3000;
-  const video = document.querySelector<HTMLVideoElement>('#hero .hero-video');
+  // The film runs in its own page. This button pauses and resumes it, and it pauses while the
+  // hero is off screen. Reduced motion: the film page shows its last frame and the button stays hidden.
+  const film = document.querySelector<HTMLIFrameElement>('#hero .hero-film');
   const toggle = document.querySelector<HTMLButtonElement>('#hero .hero-video-toggle');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  if (video && toggle && !still.matches) {
-    let stopped = false; // the visitor pressed Pause
+  if (film && toggle && !still.matches) {
+    let stopped = false;
     let onScreen = true;
-    let hold: number | undefined;
     const set = (state: 'playing' | 'paused') => {
       toggle.dataset.state = state;
       const text = state === 'playing' ? 'Pause video' : 'Play video';
       toggle.setAttribute('aria-label', text);
       toggle.querySelector('.label')!.textContent = text;
     };
-    const cancelHold = () => { window.clearTimeout(hold); hold = undefined; };
-    const run = () => { if (!stopped && onScreen && !hold) void video.play().catch(() => set('paused')); };
-
-    video.addEventListener('playing', () => set('playing'));
-    // At the end the video rests on the verdict, then starts over. Still "playing" to the visitor.
-    video.addEventListener('ended', () => {
-      hold = window.setTimeout(() => { hold = undefined; video.currentTime = 0; run(); }, HOLD_MS);
-    });
-    toggle.addEventListener('click', () => {
-      stopped = !stopped;
-      if (stopped) { cancelHold(); video.pause(); set('paused'); } else { set('playing'); run(); }
-    });
-    new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      if (!onScreen && !video.ended) video.pause();
-      else if (onScreen) run();
-    }).observe(video);
-
-    toggle.hidden = false;
-    video.preload = 'auto';
-    run();
+    const send = () => film.contentWindow?.postMessage({ film: !stopped && onScreen ? 'play' : 'pause' }, '*');
+    window.addEventListener('message', (e) => { if (e.source === film.contentWindow && e.data?.film === 'ready') { set('playing'); toggle.hidden = false; send(); } });
+    toggle.addEventListener('click', () => { stopped = !stopped; set(stopped ? 'paused' : 'playing'); send(); });
+    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; send(); }).observe(film);
   }
 </script>
 
@@ -210,10 +181,10 @@ const { profile } = Astro.props;
 
   /* 900px and below (the site's narrow layout): the video on top, the words centred under it.
      The lead may overlap only the empty band under the video's content (its last 13%). */
-  @media (max-width: 900px) {
+  @media all {
     /* A custom property cannot carry a fallback declaration (the later one always wins), so
        the vh value is the base and @supports upgrades it to svh. */
-    .hero { --media-w: min(100vw, max(320px, calc((100vh - 380px) * 16 / 9))); min-height: 0; padding: 0 0 72px; display: block; text-align: center; }
+    .hero { --media-w: min(100vw, max(320px, calc((100vh - 108px) * 16 / 9))); min-height: 0; padding: 0 0 72px; display: block; text-align: center; }
     /* Full bleed on phones; on short, wide screens (a landscape tablet) the height caps the
        width, so the actions still land on the first screen. */
     .hero-media {
@@ -248,12 +219,20 @@ const { profile } = Astro.props;
     .hero-video-toggle .label { display: none; }
   }
   @supports (height: 1svh) {
-    @media (max-width: 900px) {
-      .hero { --media-w: min(100vw, max(320px, calc((100svh - 380px) * 16 / 9))); }
+    @media all {
+      .hero { --media-w: min(100vw, max(320px, calc((100svh - 108px) * 16 / 9))); }
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .hero-video-toggle { display: none; }
   }
+
+  /* The film fills its frame edge to edge on a black ground: no side fades, and the words sit
+     below it rather than over its last tenth, where the verdict is. */
+  .hero-stage { -webkit-mask-image: none; mask-image: none; background: #000 center / cover no-repeat; }
+  .hero-film { border: 0; }
+  .hero-copy { margin-top: 56px; }
+  /* keep the pause control off the picture: bottom corner of the film */
+  .hero-video-toggle { top: auto; bottom: 10px; right: 10px; }
 </style>
