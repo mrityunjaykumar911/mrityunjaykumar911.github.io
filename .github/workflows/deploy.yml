@@ -61,6 +61,11 @@ jobs:
         run: npm run test:study-c:offline
       - name: Run browser tests
         run: npm run test:e2e
+      - name: Check every page in a real Chromium 79 (the TV floor)
+        # chrome-aws-lambda@2.0.2 ships HeadlessChrome 79; each page's layout is compared with
+        # current Chromium, plus page errors, header spacing and study diagrams. Two mutants
+        # (no flex-gap shim, no polyfills) must fail, so a pass is not vacuous. Blocks deploy.
+        run: npm run test:engine79
       - name: Visual QA gate
         # Deterministic preflight: every page at four viewports, no model call. Blocks deploy.
         # The generative judge (tests/vqa/method.spec.ts) needs an xAI key, which CI does not
