@@ -12,6 +12,10 @@ import Contact from './Contact.astro';
 import SiteFooter from './SiteFooter.astro';
 import PreviewBanner from './PreviewBanner.astro';
 import LatestStrip from './LatestStrip.astro';
+import HomeResearch from './HomeResearch.astro';
+import Trajectory from './Trajectory.astro';
+import NextStep from './NextStep.astro';
+import KeywordStrip from './KeywordStrip.astro';
 
 import { resolveResume } from '../data/resume';
 import { stripMarkup } from '../lib/text';
@@ -58,17 +62,18 @@ const research = {
   latest: latest && { ...latest, href: researchHref(latest.href) },
 };
 
-const nav = [
-  { href: '#work', label: 'Engineering' },
-  { href: '#research', label: 'Writing' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
-];
 
 const title = `${profile.name} | ${profile.role}`;
 const description = stripMarkup(profile.tagline);
 const buildYear = new Date().getFullYear();
 const isPublicationHome = canonicalPath === '/' && !preview.active;
+const nav = [
+  { href: '#work', label: 'Engineering' },
+  { href: '#research', label: 'Research' },
+  { href: '#about', label: isPublicationHome ? 'Trajectory' : 'About' },
+  ...(isPublicationHome && profile.next ? [{ href: '#next', label: 'Next' }] : []),
+  { href: '#contact', label: 'Contact' },
+];
 const featuredStudy = isPublicationHome
   ? research.notes.find((note) => note.href === withBase('/studies/eval-pipeline.html'))
   : undefined;
@@ -188,11 +193,26 @@ const consoleHint = `
   <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} />
 
   <main id="main">
-    <Hero profile={profile} />
-    {isPublicationHome ? <SelectedWork /> : <><SignalStrip signals={profile.signals} /><Work id="work" roles={experience} /></>}
-    <Research id="research" research={research} featuredStudy={featuredStudy} />
-    {!isPublicationHome && <Projects id="projects" projects={resolved.projects} />}
-    <About id="about" paragraphs={profile.about} capabilities={capabilities} education={education} compact={isPublicationHome} pronunciation={profile.pronunciation} />
+    <Hero profile={profile} pronounce={isPublicationHome} />
+    {
+      isPublicationHome ? (
+        <>
+          <KeywordStrip items={['RL infrastructure', 'Distributed execution', 'Storage recovery', 'EuroSys 2022, US11573860B1']} />
+          <SelectedWork />
+          <HomeResearch id="research" research={research} />
+          <Trajectory id="about" education={education} />
+          {profile.next && <NextStep id="next" next={profile.next} />}
+        </>
+      ) : (
+        <>
+          <SignalStrip signals={profile.signals} />
+          <Work id="work" roles={experience} />
+          <Research id="research" research={research} featuredStudy={featuredStudy} />
+          <Projects id="projects" projects={resolved.projects} />
+          <About id="about" paragraphs={profile.about} capabilities={capabilities} education={education} compact={false} pronunciation={profile.pronunciation} />
+        </>
+      )
+    }
     <Contact links={links} heading={profile.contactHeading} />
   </main>
 

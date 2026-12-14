@@ -1,0 +1,62 @@
+---
+import type { Resume } from '../data/schema';
+
+interface Props {
+  id: string;
+  education: Resume['education'];
+}
+
+const { id, education } = Astro.props;
+const year = (ym: string) => ym.slice(0, 4);
+// Four eras, oldest first. Each line is a sentence with a verb, so it reads as prose.
+const eras = [
+  { from: '2014', to: '2019', title: 'Embedded and data', body: 'Audio and Bluetooth firmware at MediaTek, then C++ delta-sync and ML pipelines on Storm and Kafka at Talentica.' },
+  { from: '2019', to: '2020', title: 'Systems research', body: 'An M.S. at Stony Brook University, and replicated multi-core transactions in Rolis (EuroSys 2022).' },
+  { from: '2020', to: '2022', title: 'Distributed storage', body: 'Distributed FSCK and WAL snapshot recovery for VMware vSAN, with patent US11573860B1.' },
+  { from: '2022', to: '2026', title: 'AI infrastructure', body: 'Distributed agent execution, reward grading and RL pipelines for PowerPoint at Microsoft.' },
+];
+const degrees = education.map((school) => `${school.degree}, ${school.school} (${year(school.end)})`).join('. ');
+---
+
+<section class="trajectory ed-section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="ed-head">
+    <p class="ed-label">Trajectory</p>
+    <div>
+      <h2 id={`${id}-title`} class="ed-title">From firmware to frontier AI.</h2>
+      <p class="ed-lede">{degrees}.</p>
+    </div>
+  </div>
+
+  <ol class="timeline">
+    {
+      eras.map((era) => (
+        <li class="era">
+          <p class="era-date">{era.from} to {era.to}</p>
+          <h3>{era.title}</h3>
+          <p class="era-body">{era.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+  .era { padding: 20px 24px 0 0; }
+  .era-date { color: var(--ink-soft); font: 400 12px/1.4 var(--mono); }
+  .era h3 { margin-top: 10px; font: 500 18px/1.25 var(--display); letter-spacing: -0.025em; }
+  .era-body { margin-top: 6px; color: var(--ink-soft); font-size: 14px; line-height: 1.58; }
+
+  @media (max-width: 820px) {
+    .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+  }
+  @media (max-width: 480px) {
+    .timeline { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+    .era { padding-right: 0; }
+  }
+</style>

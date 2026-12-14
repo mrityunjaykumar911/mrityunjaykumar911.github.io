@@ -31,35 +31,35 @@ test.describe('homepage hero on first paint', () => {
     expect(delays.actions - delays.lead).toBeLessThanOrEqual(200);
   });
 
-  test('hero metadata is clearly legible on the black band (7:1 or better)', async ({ page }) => {
+  test('hero metadata stays legible on the paper (4.5:1 or better, even at 11px)', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(1500);
-    const meta = page.locator('.hero-meta, .hero-meta strong');
+    const paper = await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
+    const meta = page.locator('.hero-kicker, .hero-facts dt, .hero-facts dd, .hero-note');
     expect(await meta.count()).toBeGreaterThan(0);
     for (const fg of await meta.evaluateAll((els) => els.map((el) => getComputedStyle(el).color))) {
-      expect(contrast(fg, 'rgb(0, 0, 0)')).toBeGreaterThanOrEqual(7);
+      expect(contrast(fg, paper)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  test('What I write fills the row: the study leads, the index shares the row below', async ({ page }) => {
+  test('What I write: the proposal and the study share a row, the index spans it below', async ({ page }) => {
     await page.goto('/');
-    // Measure once the cards have risen in: before that they are still scaled down slightly.
     await page.locator('.research-note').last().scrollIntoViewIfNeeded();
     await page.locator('.featured-study').scrollIntoViewIfNeeded();
     const settled = () =>
-      page.locator('.featured-study, .research-note').evaluateAll((els) =>
+      page.locator('.feature-panel, .featured-study, .research-note').evaluateAll((els) =>
         els.every((el) => el.getAnimations().length === 0 && getComputedStyle(el).scale !== '0.985'));
     await expect.poll(settled).toBe(true);
+    const lead = (await page.locator('.feature-panel').boundingBox())!;
     const study = (await page.locator('.featured-study').boundingBox())!;
     const index = (await page.locator('.research-notes').boundingBox())!;
-    const notes = await page.locator('.research-note').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
-    // The study spans the full row, with the index directly beneath it at the same width.
-    expect(Math.abs(index!.x - study!.x)).toBeLessThan(2);
-    expect(Math.abs(index!.width - study!.width)).toBeLessThan(2);
-    expect(index!.y).toBeGreaterThan(study!.y + study!.height);
-    // Two notes per row, and both columns end at the edges of the row.
-    expect(Math.abs(notes[0].top - notes[1].top)).toBeLessThan(2);
-    expect(Math.abs(notes[1].right - (study!.x + study!.width))).toBeLessThan(2);
+    // The proposal leads on the left and is the wider panel; the study sits beside it.
+    expect(Math.abs(lead.y - study.y)).toBeLessThan(2);
+    expect(lead.width).toBeGreaterThan(study.width);
+    // The index starts at the proposal's left edge, ends at the study's right edge, and sits below both.
+    expect(Math.abs(index.x - lead.x)).toBeLessThan(2);
+    expect(Math.abs(index.x + index.width - (study.x + study.width))).toBeLessThan(2);
+    expect(index.y).toBeGreaterThan(Math.max(lead.y + lead.height, study.y + study.height));
   });
 });
 
@@ -74,7 +74,7 @@ const heroGroups = (page: Page) =>
   }));
 
 for (const [name, selector, url] of [
-  ['a study page without a hero', '.featured-study h3 a', '**/studies/eval-pipeline.html'],
+  ['a study page without a hero', '.featured-study', '**/studies/eval-pipeline.html'],
   ['a hero page opened at an anchor', 'a[href="/latest.html#work"]', '**/latest.html#work'],
 ] as const) {
   test(`nothing from the hero floats over ${name}`, async ({ page }) => {
@@ -84,7 +84,7 @@ for (const [name, selector, url] of [
     await page.waitForTimeout(1300);
     const link = page.locator(selector).first();
     await link.scrollIntoViewIfNeeded();
-    // The hero video must still be on screen, or an off-screen rule alone would pass.
+    // The hero must still be on screen, or an off-screen rule alone would pass.
     await page.evaluate(() => scrollTo(0, 0));
     await link.evaluate((a: HTMLAnchorElement) => a.click());
     await page.waitForURL(url);
@@ -136,15 +136,15 @@ test.describe('navigation', () => {
   test('only the current section is underlined, even with the pointer on another link', async ({ page }) => {
     await page.goto('/');
     await page.locator('.site-nav a[href="#about"]').click();
-    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('About');
+    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('Trajectory');
     // Move the pointer by coordinates: locator.hover() would scroll the page and change the section.
     const writing = (await page.locator('.site-nav a[href="#research"]').boundingBox())!;
     await page.mouse.move(writing.x + writing.width / 2, writing.y + writing.height / 2);
     await page.waitForTimeout(300);
-    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('About');
+    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('Trajectory');
     const underlined = await page.evaluate(() =>
       [...document.querySelectorAll('.site-nav a')].filter((a) => getComputedStyle(a).textDecorationLine.includes('underline')).map((a) => a.textContent?.trim()));
-    expect(underlined).toEqual(['About']);
+    expect(underlined).toEqual(['Trajectory']);
   });
 
   test('Skip to content works from the keyboard: focus and scroll move to <main>', async ({ page }) => {

@@ -1,9 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('pronunciation renders once, visibly, in Background', async ({ page }) => {
-  for (const path of ['/', '/latest.html']) {
+test('pronunciation renders once, visibly', async ({ page }) => {
+  // Homepage: beside the spec rows in the hero. Detailed résumé: in Background.
+  for (const [path, where, text] of [
+    ['/', '#hero', 'Pronounced MRIT-yen-jay koo-MARR.'],
+    ['/latest.html', '#about', 'My name is pronounced MRIT-yen-jay koo-MARR.'],
+  ] as const) {
     await page.goto(path);
-    const line = page.locator('#about').getByText('My name is pronounced MRIT-yen-jay koo-MARR.');
+    const line = page.locator(where).getByText(text);
     await expect(line, path).toHaveCount(1);
     await expect(line, path).toBeVisible();
     await expect(page.getByText('MRIT-yen-jay koo-MARR'), path).toHaveCount(1);
@@ -13,9 +17,9 @@ test('pronunciation renders once, visibly, in Background', async ({ page }) => {
 
 test('pronounced name stays on one line on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ['/', '/latest.html']) {
+  for (const [path, selector] of [['/', '#hero .hero-note em'], ['/latest.html', '#about .pronunciation .pronounced-name']] as const) {
     await page.goto(path);
-    const name = page.locator('#about .pronunciation .pronounced-name');
+    const name = page.locator(selector);
     await expect(name, path).toHaveText('MRIT-yen-jay koo-MARR');
     expect(await name.evaluate((el) => el.getClientRects().length), path).toBe(1);
   }

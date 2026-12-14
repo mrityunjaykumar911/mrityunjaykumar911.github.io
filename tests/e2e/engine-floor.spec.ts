@@ -102,19 +102,16 @@ async function heroGeometry(page: Page) {
   return page.evaluate(() => {
     const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
     const hero = box('#hero');
-    const media = box('#hero .hero-media');
-    const stage = box('#hero .hero-stage');
-    const next = box('#hero ~ section');
+    const copy = box('#hero .hero-copy');
+    const aside = box('#hero .hero-aside');
+    const title = box('#hero .hero-title');
+    const facts = [...document.querySelectorAll('#hero .hero-facts dd')].map((el) => el.getBoundingClientRect());
     return {
-      overflowTop: Math.max(0, hero.top - media.top),
-      overflowBottom: Math.max(0, media.bottom - hero.bottom),
-      stageHeight: stage.height,
-      stageBottom: stage.bottom,
-      // the film fills the first screen: full width, or full height under the header and strip
-      fillsFirstScreen: Math.abs(stage.width - innerWidth) <= 2 || Math.abs(stage.bottom - innerHeight) <= 2,
-      stageRatio: stage.width / stage.height,
-      mediaCenterOffset: Math.abs((media.left + media.right) / 2 - innerWidth / 2),
-      nextBelowHero: next.top >= hero.bottom - 1,
+      // Wide screens: copy and spec rows side by side. Narrow: the rows follow the copy.
+      sideBySide: aside.left >= copy.right - 1 && Math.abs(aside.bottom - copy.bottom) < copy.height,
+      stacked: aside.top >= copy.bottom - 1,
+      titleInside: title.left >= hero.left - 1 && title.right <= hero.right + 1,
+      factsInside: facts.length > 0 && facts.every((r) => r.right <= hero.right + 1 && r.left >= hero.left - 1),
       sideways: document.documentElement.scrollWidth - innerWidth,
       css: [...document.querySelectorAll('style')].map((s) => s.textContent).join(''),
     };
@@ -133,35 +130,12 @@ for (const viewport of [
     const g = await heroGeometry(page);
     // Non-vacuity: the emulation really removed the newer syntax.
     expect(g.css).not.toMatch(/\d(svh|dvh|lvh)\b|@media[^{]*width\s*[<>]|aspect-ratio|[;{]translate:/);
-    expect(g.stageHeight).toBeGreaterThan(100);
-    expect(Math.abs(g.stageRatio - 16 / 9)).toBeLessThan(0.02);
     expect(g.sideways).toBeLessThanOrEqual(0);
-    if (viewport.narrow) {
-      expect(g.mediaCenterOffset).toBeLessThan(2);
-    } else {
-      expect(g.overflowTop).toBeLessThanOrEqual(1);
-      expect(g.overflowBottom).toBeLessThanOrEqual(1);
-      expect(g.nextBelowHero).toBe(true);
-      // The film fills, and fits, the first screen (its width comes from a vh fallback here).
-      expect(g.stageBottom).toBeLessThanOrEqual(viewport.height + 1);
-      expect(g.fillsFirstScreen).toBe(true);
-    }
+    expect(g.titleInside).toBe(true);
+    expect(g.factsInside).toBe(true);
+    expect(viewport.narrow ? g.stacked : g.sideBySide).toBe(true);
   });
 }
-
-test('the layout check fires when the film loses its vh fallback (the Dec 9 TV failure, today)', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  // Delete the vh line of the film's width, as the minifier would at a modern target; the
-  // floor engine then drops the svh line too, the width falls back to the 1120px content
-  // column, and the film shrinks to a box in the middle of the TV.
-  const vhLine = /--media-w:min\(100vw, ?max\(320px, ?calc\(\(100vh - 108px\) \* 16 \/ 9\)\)\);?/g;
-  let removed = 0;
-  await asFloorEngine(page, (css) => css.replace(vhLine, () => { removed++; return ''; }));
-  await page.goto('/');
-  expect(removed).toBeGreaterThan(0); // non-vacuity: the mutation hit the built CSS
-  const g = await heroGeometry(page);
-  expect(g.fillsFirstScreen).toBe(false);
-});
 
 for (const viewport of [{ width: 1920, height: 1080 }, { width: 1440, height: 900 }]) {
   test(`header bar and link spacing hold on the floor engine at ${viewport.width}x${viewport.height}`, async ({ page }) => {
@@ -171,7 +145,7 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1440, height: 90
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-flexgap-shim'));
     await page.waitForTimeout(150);
     const g = await chromeGeometry(page);
-    // The near-black bar spans the viewport behind the header, so the white wordmark reads on it.
+    // The paper bar spans the viewport behind the header, so no page text shows through it.
     expect(g.barWidth).toBeGreaterThanOrEqual(viewport.width - 1);
     expect(g.barHeight).toBeGreaterThanOrEqual(g.headerHeight - 1);
     // Header links keep their 28px spacing; footer links their 24px.
@@ -202,5 +176,5 @@ test('the bar check fires when the header bar uses inset (the Dec 11 TV render)'
   await page.waitForTimeout(300);
   expect(removed).toBeGreaterThan(0);
   const g = await chromeGeometry(page);
-  expect(g.barWidth).toBeLessThan(10); // no bar: white wordmark on a white page
+  expect(g.barWidth).toBeLessThan(10); // no bar: page text shows through the sticky header
 });

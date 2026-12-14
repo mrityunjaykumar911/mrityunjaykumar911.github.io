@@ -1,99 +1,61 @@
 ---
-import Icon from './Icon.astro';
 import { withBase } from '../lib/url';
+
+/* Editorial rows (DESIGN.md v3): year, title and organisation, one sentence of substance.
+   Every row opens the detailed résumé, so no row carries an arrow. */
+const rows = [
+  {
+    id: 'execution',
+    year: '2022',
+    title: 'RL infrastructure and agent execution',
+    org: 'Microsoft, PowerPoint agent, 2022 to 2026',
+    body: 'Built distributed container execution, stateless session pools, multi-turn trajectory simulation and LLM-as-judge evaluation for live RL rollouts and multimodal agent workflows.',
+  },
+  {
+    id: 'storage',
+    year: '2020',
+    title: 'Distributed metadata crash recovery',
+    org: 'VMware vSAN storage, 2020 to 2022',
+    body: 'Designed a user-space distributed FSCK for vSAN across B+ trees, bitmaps and segment usage tables, and WAL-based crash consistency for snapshots.',
+  },
+  {
+    id: 'rolis',
+    year: '2020',
+    title: 'Replicated multi-core transactions',
+    org: 'Stony Brook University, 2020',
+    body: 'Led early-stage development and evaluation of Rolis with Prof. Shuai Mu: asynchronous multi-process Paxos, checkpoint truncation and serializable replay. Published at EuroSys 2022.',
+  },
+  {
+    id: 'earlier',
+    year: '2014',
+    title: 'Data platforms and embedded systems',
+    org: 'Talentica and MediaTek, 2014 to 2019',
+    body: 'Delta-sync services in C++, financial document search, real-time ML pipelines on Storm and Kafka, and embedded audio and Bluetooth software.',
+  },
+];
 ---
 
-<section class="selected-work band" id="work" aria-labelledby="work-title">
-  <header class="work-intro">
-    <h2 id="work-title">What I’ve built</h2>
-    <p class="work-lede">Systems I designed and led, from research to production. <a class="text-link" href={withBase('/latest.html')}>Full experience</a></p>
-  </header>
+<section class="selected-work ed-section" id="work" aria-labelledby="work-title">
+  <div class="ed-head">
+    <p class="ed-label">What I’ve built</p>
+    <div>
+      <h2 id="work-title" class="ed-title">Different layers of the stack. One recurring question: correctness at scale.</h2>
+      <p class="ed-lede">Systems I designed and led, from research to production, across RL infrastructure, distributed storage and replicated transactions.</p>
+    </div>
+  </div>
 
-  <div class="work-spread">
-    <article class="work-entry is-lead" aria-labelledby="execution-title">
-      <div class="lead-head">
-        <h3 id="execution-title">I run and evaluate PowerPoint’s AI agents at scale.</h3>
-        <p class="work-context">Microsoft, 2022 to present</p>
-      </div>
-      <div class="lead-body">
-        <p class="work-summary">Agent execution across thousands of concurrent containers, plus parallel evaluations with configurable models and datasets.</p>
-        <a class="text-link card-link" href={withBase('/latest.html#work')}>PowerPoint experience</a>
-      </div>
-    </article>
-    <article class="work-entry" aria-labelledby="storage-title">
-      <h3 id="storage-title">I led crash recovery for vSAN metadata.</h3>
-      <p class="work-context">VMware, 2020 to 2022</p>
-      <p class="work-summary">A filesystem checker that finds and repairs disagreements between metadata structures.</p>
-      <a class="text-link card-link" href="https://patents.google.com/patent/US11573860B1" target="_blank" rel="noreferrer">Snapshot patent <Icon name="arrow-up-right" size={16} /></a>
-    </article>
-    <article class="work-entry" aria-labelledby="rolis-title">
-      <h3 id="rolis-title">I built the replication engine in Rolis.</h3>
-      <p class="work-context">Stony Brook University, 2020</p>
-      <p class="work-summary">In <a href="https://mpaxos.com/" target="_blank" rel="noreferrer">Prof. Shuai Mu’s group</a>, I led early-stage development and evaluation of Rolis: multi-process Paxos and serializable replay. Published at <strong>EuroSys 2022</strong>.</p>
-      <a class="text-link card-link" href="https://dl.acm.org/doi/10.1145/3492321.3519576" target="_blank" rel="noreferrer">Rolis paper <Icon name="arrow-up-right" size={16} /></a>
-    </article>
-    <article class="work-entry" aria-labelledby="earlier-title">
-      <h3 id="earlier-title">I shipped data, ML and embedded systems.</h3>
-      <p class="work-context">MediaTek and Talentica, 2014 to 2019</p>
-      <p class="work-summary">Real-time ML pipelines on Storm and Kafka at Talentica. Audio and Bluetooth software at MediaTek.</p>
-      <a class="text-link card-link" href={withBase('/latest.html#work')}>Earlier roles</a>
-    </article>
+  <div class="ed-rows">
+    {
+      rows.map((row) => (
+        <a class="work-entry ed-row" href={withBase('/latest.html#work')} aria-labelledby={`${row.id}-title`}>
+          <span class="ed-row-index">{row.year}</span>
+          <div class="ed-row-head">
+            <h3 id={`${row.id}-title`}>{row.title}</h3>
+            <p class="ed-row-org">{row.org}</p>
+          </div>
+          <p class="ed-row-body">{row.body}</p>
+        </a>
+      ))
+    }
   </div>
 </section>
-
-<style>
-  .selected-work { width: var(--content); margin: 0 auto; padding: 110px 0; }
-  .work-intro { margin-bottom: 48px; }
-  h2 { font: 600 clamp(36px, 5vw, 56px)/1.07 var(--display); letter-spacing: -0.035em; }
-  .work-lede { margin-top: 12px; font-size: 21px; line-height: 1.4; color: var(--ink-soft); }
-  .text-link { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--accent-strong); text-decoration: none; font-size: 17px; }
-  .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .text-link :global(svg) { flex-shrink: 0; }
-
-  /* Bento: the lead card spans the row; the rest share it. Size, not colour, marks the lead. */
-  .work-spread { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .work-entry {
-    position: relative; display: flex; flex-direction: column;
-    padding: 36px; background: var(--surface); border-radius: var(--radius-tile);
-  }
-  .work-entry.is-lead { grid-column: 1 / -1; padding: clamp(32px, 5vw, 64px); }
-  /* The whole card is one target: its link stretches over it. */
-  .card-link { margin-top: auto; padding-top: 8px; }
-  .lead-body { display: flex; flex-direction: column; align-items: flex-start; }
-  .card-link::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; }
-  .card-link:focus-visible { outline: none; }
-  .card-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .work-entry { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
-    .work-entry:has(.card-link:hover) { transform: translateY(-4px); }
-    .work-entry:has(.card-link:active) { transform: scale(0.99); }
-  }
-
-  h3 { font: 600 26px/1.15 var(--display); letter-spacing: -0.025em; max-width: 24ch; }
-  .is-lead h3 { font-size: clamp(30px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.035em; max-width: 20ch; }
-  .work-context { margin-top: 10px; color: var(--ink-soft); font-size: 15px; }
-  .work-summary { margin: 12px 0 8px; font-size: 17px; line-height: 1.5; color: var(--ink-meta); max-width: 52ch; }
-  .is-lead .work-summary { font-size: 19px; }
-  /* A link inside the text sits above the card's stretched link, so both stay clickable. */
-  .work-summary a { position: relative; z-index: 1; color: var(--accent-strong); text-underline-offset: 4px; }
-
-  /* Wide screens: the lead card splits in two, title on the left, summary and link on the right,
-     so its right half is never empty. */
-  @media (min-width: 901px) {
-    .work-entry.is-lead {
-      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      column-gap: clamp(40px, 5vw, 72px); align-items: center;
-    }
-    .is-lead .work-summary { margin-top: 0; }
-  }
-  @media (max-width: 900px) {
-    .work-spread { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  }
-  @media (max-width: 700px) {
-    .selected-work { padding: 72px 0; }
-    .work-intro { margin-bottom: 32px; }
-    .work-lede { font-size: 18px; }
-    .work-entry { padding: 28px 24px; }
-    h3 { font-size: 24px; }
-  }
-</style>

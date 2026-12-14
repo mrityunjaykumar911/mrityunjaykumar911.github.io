@@ -120,10 +120,6 @@ async function visitFloor(browser, url, viewport) {
   await page.waitFor(500);
   const result = await page.evaluate(collect);
   result.errors = errors;
-  if (url === '/') {
-    const film = page.frames().find((frame) => frame.url().includes('/media/hero/film/'));
-    result.film = film ? await film.evaluate('(function () { var a = window.filmState(); return new Promise(function (done) { setTimeout(function () { var b = window.filmState(); done({ playing: b.playing, advanced: b.t - a.t }); }, 800); }); })()').catch(() => null) : null;
-  }
   await page.close();
   return result;
 }
@@ -135,7 +131,6 @@ function judge(url, viewport, modern, floor) {
   if (floor.barWidth !== null && (floor.barWidth < viewport.width - 1 || floor.barHeight < floor.headerHeight - 1)) problems.push(`header bar ${floor.barWidth}x${floor.barHeight}, want ${viewport.width}x${floor.headerHeight}`);
   if (modern.navGaps.length >= 2 && floor.navGaps.some((gap) => gap < 20)) problems.push(`header links touch: gaps ${floor.navGaps.join(',')} (current Chromium ${modern.navGaps.join(',')})`);
   if (floor.hasReference && floor.mermaid !== 'rendered') problems.push(`study diagrams: data-mermaid=${floor.mermaid}`);
-  if (url === '/' && (!floor.film || !floor.film.playing || floor.film.advanced <= 0)) problems.push(`hero film not playing: ${JSON.stringify(floor.film)}`);
   // Layout: every non-text box present in both, outermost differences only.
   const moved = [];
   for (const [key, [left, width, inline]] of Object.entries(modern.boxes)) {

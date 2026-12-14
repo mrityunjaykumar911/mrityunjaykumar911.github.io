@@ -17,44 +17,44 @@
 }
 
 :root {
-  /* Surfaces. Depth comes from surface change (parchment page, white tiles), the
-     opaque sticky bar, and exactly one shadow on the one featured object. */
-  --paper: #f5f5f7;
-  --paper-bright: #fafafc;
-  --surface: #ffffff;
-  --panel: #ececf0;
-  --panel-2: #e5e5ea;
-  --ink: #1d1d1f;
-  --ink-soft: #6e6e73;
-  --ink-faint: #6e6e73;
-  /* Small metadata beside the portrait: darker than --ink-soft so 14-15px text reads clearly. */
-  --ink-meta: #424245;
-  --line: #d2d2d7;
-  --line-strong: rgba(0, 0, 0, 0.14);
-  --hairline: rgba(0, 0, 0, 0.08);
+  /* Editorial system (DESIGN.md v3): a neutral grey-green paper, ink type, hairline rules and
+     monospace metadata. Depth comes from rules and one charcoal panel, never from shadows.
+     The paper is deliberately not cream: tests/e2e/slop rejects warm light surfaces. */
+  --paper: #f2f3f1;
+  --paper-bright: #fafaf8;
+  --surface: #fafaf8;
+  --stone: #e9ece8;
+  --panel: #e9ece8;
+  --panel-2: #e2e5e0;
+  --fjord: #dce4ec;
+  --ink: #171916;
+  --ink-body: #3e423b;
+  --ink-soft: #5d6159;
+  --ink-faint: #5d6159;
+  --ink-meta: #3e423b;
+  --line: #d4d6d0;
+  --line-strong: #c4c7c0;
+  --hairline: rgba(23, 25, 22, 0.08);
 
-  /* The single shadow: an object resting on a surface, lit from the upper left. */
-  --shadow-object: 3px 5px 30px rgba(0, 0, 0, 0.22);
-  --frost: #f5f5f7;
+  --shadow-object: none;
+  --frost: var(--paper);
 
-  /* One accent, for links and focus only. */
-  --accent: #0066cc;
-  --accent-strong: #0066cc;
-  --accent-focus: #0071e3;
-  --accent-on-dark: #2997ff;
-  --accent-tint: rgba(0, 102, 204, 0.08);
+  /* One accent, a deep fjord blue, for inline links and focus only. Actions are ink. */
+  --accent: #33506b;
+  --accent-strong: #33506b;
+  --accent-focus: #171916;
+  --accent-on-dark: #c9d6e3;
+  --accent-tint: rgba(51, 80, 107, 0.1);
 
-  /* Dark surfaces (contact / footer). */
-  --ink-deep: #1d1d1f;
+  --ink-deep: #171916;
 
-  /* Night bands: the hero and Background sit on black, like a product page. */
-  --night: #000;
-  --night-ink: #f5f5f7;
-  --night-soft: #a1a1a6;
-  --night-bar: #161617;
-  /* The tagline runs from the link blue to a lighter cyan. Both pass 4.5:1 on black. */
-  --tagline-from: #2997ff;
-  --tagline-to: #5ac8fa;
+  /* The one dark surface: the charcoal feature panel (and the older pages' night bands). */
+  --night: #1b1e1a;
+  --night-ink: #f1f0ea;
+  --night-soft: #a9aea2;
+  --night-bar: #1b1e1a;
+  --tagline-from: #c9d6e3;
+  --tagline-to: #c9d6e3;
 
   /* Back-compat aliases so component styles resolve to the new system. */
   --teal: var(--accent);
@@ -64,26 +64,26 @@
   --blue: var(--accent);
   --fog: var(--panel);
 
-  /* SF Pro on Apple devices; Inter (with optical sizes) everywhere else. */
-  --display: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
-  --sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  /* Two faces: Inter for everything a reader reads, JetBrains Mono for metadata. */
+  --display: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --sans: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --serif: var(--display);
 
-  --radius: 4px;
-  --radius-sm: 2px;
-  --radius-lg: 6px;
-  /* One card radius for every card; pills only for actions. */
-  --radius-tile: 28px;
-  --radius-card: 28px;
+  /* Square corners everywhere: the system is rules and panels, not rounded cards. */
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --radius-tile: 0;
+  --radius-card: 0;
   --shadow-sm: none;
   --shadow-md: none;
   --shadow-lg: none;
 
-  --content: min(1120px, calc(100vw - 80px));
-  --gutter: max(40px, calc((100vw - 1120px) / 2));
+  --content: min(1140px, calc(100vw - 64px));
+  --gutter: max(32px, calc((100vw - 1140px) / 2));
 
-  /* Shared 2-column grid: label/identity column + content column. */
+  /* Shared 2-column spine: label column + content column. */
   --grid-col: 300px;
   --grid-gap: 64px;
 
@@ -148,7 +148,7 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.08;
   letter-spacing: 0;
   text-wrap: balance;
@@ -190,7 +190,6 @@ ol {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -462,6 +461,95 @@ main[tabindex='-1']:focus {
     margin-left: auto;
     margin-right: auto;
   }
+}
+
+/* ===========================================================================
+   Editorial primitives (DESIGN.md v3), shared by the homepage sections.
+   A section: a label column and a title column on one spine, then hairline rows.
+   ========================================================================= */
+.ed-section {
+  width: var(--content);
+  margin: 0 auto;
+  padding: 80px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ed-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 40px;
+  margin-bottom: 44px;
+}
+.ed-label {
+  padding-top: 8px;
+  color: var(--ink-soft);
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ed-title {
+  max-width: 17em;
+  color: var(--ink);
+  font: 500 clamp(30px, 3.8vw, 48px)/1.06 var(--display);
+  letter-spacing: -0.04em;
+}
+.ed-lede {
+  max-width: 34em;
+  margin-top: 16px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ed-rows { border-top: 1px solid var(--line); }
+.ed-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1.2fr) 24px;
+  gap: 20px;
+  align-items: start;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+a.ed-row:hover { background: rgba(23, 25, 22, 0.03); }
+a.ed-row:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.ed-row-index {
+  padding-top: 5px;
+  color: var(--ink-soft);
+  font: 400 12px/1.4 var(--mono);
+}
+.ed-row h3 {
+  color: var(--ink);
+  font: 500 21px/1.25 var(--display);
+  letter-spacing: -0.03em;
+}
+.ed-row-org {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font: 400 12px/1.5 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.ed-row-body {
+  color: var(--ink-body);
+  font-size: 15px;
+  line-height: 1.62;
+}
+/* Only a row that leaves the site gets the arrow column. */
+.ed-row-go {
+  padding-top: 3px;
+  color: var(--ink-soft);
+  text-align: right;
+}
+a.ed-row:hover .ed-row-go { color: var(--ink); }
+@media (max-width: 820px) {
+  .ed-section { padding: 56px 0; }
+  .ed-head { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 28px; }
+  /* On one column the label would sit right above the title as an eyebrow; the title and the
+     bar's navigation already name the section, so the label stays on wide screens only. */
+  .ed-label { display: none; }
+  .ed-row { grid-template-columns: 44px minmax(0, 1fr) 20px; gap: 6px 12px; }
+  .ed-row-body { grid-column: 2; }
+  .ed-row-go { grid-column: 3; grid-row: 1; }
 }
 
 /* ===========================================================================
