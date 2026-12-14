@@ -15,7 +15,6 @@ import LatestStrip from './LatestStrip.astro';
 import HomeResearch from './HomeResearch.astro';
 import Trajectory from './Trajectory.astro';
 import NextStep from './NextStep.astro';
-import KeywordStrip from './KeywordStrip.astro';
 
 import { resolveResume } from '../data/resume';
 import { stripMarkup } from '../lib/text';
@@ -197,7 +196,6 @@ const consoleHint = `
     {
       isPublicationHome ? (
         <>
-          <KeywordStrip items={['RL infrastructure', 'Distributed execution', 'Storage recovery', 'EuroSys 2022, US11573860B1']} />
           <SelectedWork />
           <HomeResearch id="research" research={research} />
           <Trajectory id="about" education={education} />

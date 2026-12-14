@@ -8,23 +8,46 @@ interface Props {
 }
 
 const { id, research } = Astro.props;
-const isExternal = (href?: string) => Boolean(href && /^https?:/.test(href));
-const study = research.notes.find((note) => note.href === withBase('/studies/eval-pipeline.html'));
-const indexLabel: Record<string, string> = { Contribution: 'Paper', Publication: 'Paper', Patent: 'Patent' };
-// The index under the two panels: the engineering notes first, then the published work.
-// Teaching and the study shown above are left to the detailed résumé.
-const rows = [
+const isExternal = (href?: string) => Boolean(href && /^https?:\/\//.test(href) && !href.includes('mrityunjaykumar911.github.io'));
+const local = (href: string) => (href.includes('mrityunjaykumar911.github.io') ? withBase(new URL(href).pathname) : href);
+
+/* A publication index (DESIGN.md v3): one ruled list, newest first, every entry the same shape.
+   Type, title, venue and year, one line on what it establishes. Only links that leave the site
+   carry an arrow. Teaching stays on the detailed résumé. */
+const byTitle = (prefix: string) => research.notes.find((note) => note.title.startsWith(prefix));
+const study = byTitle('Scaling out');
+const rolis = byTitle('Rolis');
+const patent = research.notes.find((note) => note.type === 'Patent');
+const icmla = research.notes.find((note) => note.type === 'Publication');
+
+const entries = [
+  {
+    kind: 'Proposal',
+    title: 'The run broke, not the model.',
+    venue: 'Evaluation reliability, 2026',
+    body: 'Separates infrastructure failures from model failures, so accuracy and coverage are reported apart and failed grades retry on stored answers.',
+    href: withBase('/studies/run-broke-not-model.html'),
+    className: 'lead-entry',
+  },
+  study && {
+    kind: 'Study',
+    title: study.title,
+    venue: 'Architecture study, 2026',
+    body: 'Temporal mini-workers, admission control, idempotency and outbox/inbox boundaries.',
+    href: local(study.href!),
+    className: 'featured-study',
+  },
   {
     kind: 'Notes',
     title: 'Engineering evidence and its limits',
-    meta: 'Empirical notes, TLA+ and browser probes',
-    body: 'Three studies on flexbox layout certification, publication disclosure contracts and the limits of formal feedback.',
+    venue: 'Empirical notes, 2026',
+    body: 'Flexbox layout certification, publication disclosure contracts and the limits of formal feedback, measured with TLA+ and browser probes.',
     href: withBase('/method.html'),
   },
-  ...research.notes
-    .filter((note) => note.href && note !== study && indexLabel[note.type])
-    .map((note) => ({ kind: indexLabel[note.type], title: note.title, meta: '', body: note.meta ?? '', href: note.href! })),
-];
+  rolis && { kind: 'Paper', title: rolis.title, venue: 'EuroSys 2022', body: 'Led early-stage development and evaluation of the replication engine.', href: rolis.href! },
+  patent && { kind: 'Patent', title: patent.title, venue: patent.meta ?? '', body: 'Consistency checks for vSAN snapshot metadata.', href: patent.href! },
+  icmla && { kind: 'Paper', title: icmla.title, venue: 'IEEE ICMLA 2018', body: 'R. Guntur and M. Kumar, pp. 73–80.', href: icmla.href! },
+].filter(Boolean) as { kind: string; title: string; venue: string; body: string; href: string; className?: string }[];
 ---
 
 <section class="home-research ed-section" id={id} aria-labelledby={`${id}-title`}>
@@ -32,117 +55,37 @@ const rows = [
     <p class="ed-label">What I write</p>
     <div>
       <h2 id={`${id}-title`} class="ed-title">What does a passing check actually establish?</h2>
-      <p class="ed-lede">Architecture proposals, empirical engineering notes, patents and peer-reviewed publications.</p>
+      <p class="ed-lede">Proposals, studies and notes on evaluation and verification, then the peer-reviewed paper, the patent and an earlier publication.</p>
     </div>
   </div>
 
-  <div class="research-panels">
-    <a class="feature-panel" href={withBase('/studies/run-broke-not-model.html')} aria-labelledby="feature-panel-title">
-      <h3 id="feature-panel-title">The run broke, not the model.</h3>
-      <p>When infrastructure times out, model quality and execution reliability get entangled. The proposal separates accuracy from coverage and retries failed grades on stored answers.</p>
-      <p class="panel-foot"><span>Proposal on evaluation reliability</span><span class="panel-go">Read the proposal</span></p>
-    </a>
-
-    {study?.href && (
-      <a class="featured-study side-panel" href={study.href} aria-labelledby="featured-study-title">
-        <h3 id="featured-study-title">{study.title}.</h3>
-        <p>Temporal mini-workers, admission control, idempotency and outbox/inbox boundaries.</p>
-        <p class="panel-foot"><span class="note-type">Architecture study</span><span class="panel-go">Read the study</span></p>
-      </a>
-    )}
-  </div>
-
-  <div class="ed-rows research-notes">
+  <ol class="ed-rows research-notes" aria-label="Research and writing index">
     {
-      rows.map((row) => (
-        <a
-          class="research-note ed-row"
-          href={row.href}
-          target={isExternal(row.href) ? '_blank' : undefined}
-          rel={isExternal(row.href) ? 'noreferrer' : undefined}
-        >
-          <span class="ed-row-index">{row.kind}</span>
-          <div class="ed-row-head">
-            <h3>{row.title}</h3>
-            {row.meta && <p class="ed-row-org">{row.meta}</p>}
-          </div>
-          {row.body ? <p class="ed-row-body">{row.body}</p> : <span />}
-          {isExternal(row.href) && <span class="ed-row-go" aria-hidden="true">↗</span>}
-        </a>
+      entries.map((entry) => (
+        <li>
+          <a
+            class:list={['research-note', 'ed-row', entry.className]}
+            href={entry.href}
+            target={isExternal(entry.href) ? '_blank' : undefined}
+            rel={isExternal(entry.href) ? 'noreferrer' : undefined}
+          >
+            <span class="ed-row-index">{entry.kind}</span>
+            <div class="ed-row-head">
+              <h3>{entry.title}</h3>
+              <p class="ed-row-org">{entry.venue}</p>
+            </div>
+            <p class="ed-row-body">{entry.body}</p>
+            {isExternal(entry.href) && <span class="ed-row-go" aria-hidden="true">↗</span>}
+          </a>
+        </li>
       ))
     }
-  </div>
+  </ol>
 </section>
 
 <style>
-  .research-panels {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-
-  .feature-panel,
-  .side-panel {
-    display: flex;
-    flex-direction: column;
-    min-height: 300px;
-    text-decoration: none;
-  }
-
-  /* The one dark surface on the page. */
-  .feature-panel {
-    padding: 36px;
-    background: var(--night);
-    color: var(--night-ink);
-  }
-  .feature-panel h3 {
-    max-width: 12em;
-    font: 500 clamp(30px, 3.6vw, 44px)/1.04 var(--display);
-    letter-spacing: -0.04em;
-  }
-  .feature-panel p {
-    max-width: 30em;
-    margin-top: 16px;
-    color: #c5cabf;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  .side-panel {
-    padding: 28px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-  }
-  .side-panel h3 { font: 500 22px/1.22 var(--display); letter-spacing: -0.03em; }
-  .side-panel p { margin-top: 10px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
-
-  /* Type and action share the last line, under the text, never above the title. */
-  .panel-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 16px;
-    margin-top: auto !important;
-    padding-top: 28px;
-    font: 400 12px/1.5 var(--mono) !important;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .feature-panel .panel-foot { color: var(--night-soft); }
-  .panel-go { text-decoration: underline; text-underline-offset: 4px; }
-  .feature-panel .panel-go { color: var(--night-ink); }
-  .side-panel .panel-go { color: var(--ink); }
-
-  .feature-panel:hover h3,
-  .side-panel:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-  .side-panel:hover { border-color: var(--ink); }
-  .feature-panel:focus-visible { outline-color: var(--accent); }
-
-  @media (max-width: 820px) {
-    .research-panels { grid-template-columns: minmax(0, 1fr); }
-    .feature-panel, .side-panel { min-height: 0; }
-    .feature-panel { padding: 28px 24px; }
-  }
+  .research-notes { list-style: none; }
+  .research-notes li { display: block; }
+  /* The newest proposal leads the index: same row, a heavier title. Nothing else is promoted. */
+  .lead-entry h3 { font-size: 24px; }
 </style>

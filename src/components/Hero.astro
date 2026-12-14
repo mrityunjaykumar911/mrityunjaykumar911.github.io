@@ -24,7 +24,7 @@ const facts = profile.facts ?? [];
     <p class="hero-intro">{profile.intro}</p>
     <div class="hero-actions">
       <a class="hero-primary" href="#work">Selected work</a>
-      <a class="hero-secondary" href="#research">Research and writing</a>
+      <a class="hero-secondary" href="#research">Papers and writing</a>
       <a class="hero-secondary" href={withBase('/latest.html')}>Full résumé</a>
     </div>
   </div>
@@ -43,8 +43,11 @@ const facts = profile.facts ?? [];
       )
     }
 
-    {pronounce && profile.pronunciation && (
-      <p class="hero-note">Pronounced <em>{profile.pronunciation}</em>. {profile.years} years across embedded firmware, distributed storage and production AI.</p>
+    {pronounce && (profile.status || profile.pronunciation) && (
+      <p class="hero-note">
+        {profile.status}
+        {profile.pronunciation && <> Pronounced <em>{profile.pronunciation}</em>.</>}
+      </p>
     )}
   </div>
 </section>
@@ -70,10 +73,10 @@ const facts = profile.facts ?? [];
   }
 
   .hero-title {
-    max-width: 9.5em;
+    max-width: 11em;
     margin-top: 22px;
     color: var(--ink);
-    font: 500 clamp(48px, 6.6vw, 92px)/0.98 var(--display);
+    font: 500 clamp(42px, 5.4vw, 76px)/1 var(--display);
     letter-spacing: -0.05em;
     text-wrap: balance;
   }
@@ -161,7 +164,7 @@ const facts = profile.facts ?? [];
     font-size: 14px;
     line-height: 1.6;
   }
-  .hero-note em { color: var(--ink-body); }
+  .hero-note em { color: var(--ink-body); white-space: nowrap; }
 
 
   @media (prefers-reduced-motion: no-preference) {

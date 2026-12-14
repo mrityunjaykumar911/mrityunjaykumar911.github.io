@@ -1,36 +1,30 @@
 ---
 import { withBase } from '../lib/url';
 
-/* Editorial rows (DESIGN.md v3): year, title and organisation, one sentence of substance.
-   Every row opens the detailed résumé, so no row carries an arrow. */
+/* Three systems, one question (DESIGN.md v3): what is still true after a failure? Each row names
+   the layer, the system and the evidence, in the same order as the hero's spec rows. Earlier work
+   (2014 to 2019) lives in Trajectory. Every row opens the detailed résumé, so none has an arrow. */
 const rows = [
   {
-    id: 'execution',
-    year: '2022',
-    title: 'RL infrastructure and agent execution',
+    id: 'agents',
+    layer: 'Agents',
+    title: 'RL execution and evaluation',
     org: 'Microsoft, PowerPoint agent, 2022 to 2026',
-    body: 'Built distributed container execution, stateless session pools, multi-turn trajectory simulation and LLM-as-judge evaluation for live RL rollouts and multimodal agent workflows.',
+    body: 'Distributed container execution, stateless session pools, multi-turn trajectory simulation and LLM-as-judge grading for live RL rollouts. The hard part is telling a broken run from a weak model.',
   },
   {
     id: 'storage',
-    year: '2020',
-    title: 'Distributed metadata crash recovery',
-    org: 'VMware vSAN storage, 2020 to 2022',
-    body: 'Designed a user-space distributed FSCK for vSAN across B+ trees, bitmaps and segment usage tables, and WAL-based crash consistency for snapshots.',
+    layer: 'Storage',
+    title: 'Crash recovery for vSAN metadata',
+    org: 'VMware vSAN, 2020 to 2022',
+    body: 'A user-space distributed FSCK across B+ trees, bitmaps and segment usage tables, and WAL-based crash consistency for snapshots. Patented as US11573860B1.',
   },
   {
-    id: 'rolis',
-    year: '2020',
+    id: 'replication',
+    layer: 'Replication',
     title: 'Replicated multi-core transactions',
     org: 'Stony Brook University, 2020',
     body: 'Led early-stage development and evaluation of Rolis with Prof. Shuai Mu: asynchronous multi-process Paxos, checkpoint truncation and serializable replay. Published at EuroSys 2022.',
-  },
-  {
-    id: 'earlier',
-    year: '2014',
-    title: 'Data platforms and embedded systems',
-    org: 'Talentica and MediaTek, 2014 to 2019',
-    body: 'Delta-sync services in C++, financial document search, real-time ML pipelines on Storm and Kafka, and embedded audio and Bluetooth software.',
   },
 ];
 ---
@@ -39,8 +33,8 @@ const rows = [
   <div class="ed-head">
     <p class="ed-label">What I’ve built</p>
     <div>
-      <h2 id="work-title" class="ed-title">Different layers of the stack. One recurring question: correctness at scale.</h2>
-      <p class="ed-lede">Systems I designed and led, from research to production, across RL infrastructure, distributed storage and replicated transactions.</p>
+      <h2 id="work-title" class="ed-title">Three systems, one question: what is still true after a failure?</h2>
+      <p class="ed-lede">Each had to answer it for a different kind of state: an RL rollout, a vSAN snapshot, a replicated transaction log.</p>
     </div>
   </div>
 
@@ -48,7 +42,7 @@ const rows = [
     {
       rows.map((row) => (
         <a class="work-entry ed-row" href={withBase('/latest.html#work')} aria-labelledby={`${row.id}-title`}>
-          <span class="ed-row-index">{row.year}</span>
+          <span class="ed-row-index">{row.layer}</span>
           <div class="ed-row-head">
             <h3 id={`${row.id}-title`}>{row.title}</h3>
             <p class="ed-row-org">{row.org}</p>

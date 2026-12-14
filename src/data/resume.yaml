@@ -26,19 +26,22 @@ profile:
   avatar: /images/mrityunjay-portrait.jpg
   resumePdf: /cv/MrityunjayKumar-CV.pdf
 
-  headline: Systems that scale frontier AI.
+  headline: I build systems that stay correct when parts fail.
   intro: >-
-    I build the infrastructure that makes complex software dependable, from
-    crash-consistent storage at VMware to distributed RL execution and
-    evaluation at Microsoft.
-  # Spec rows beside the hero. Update "Now" when the move below happens.
+    At Microsoft I build the execution and evaluation infrastructure for
+    PowerPoint’s AI agents. At VMware I built crash recovery and consistency
+    checks for vSAN metadata. At Stony Brook I worked on Rolis, whose replicas
+    replay transactions to the same serializable state.
+  # Spec rows beside the hero: the three systems and their evidence.
   facts:
-    - label: Now
-      value: Microsoft, since 2022
-    - label: Next
-      value: An AI inference company, January 2027
-    - label: Focus
-      value: RL infrastructure and evaluation
+    - label: Agents
+      value: RL execution and evaluation, Microsoft
+    - label: Storage
+      value: vSAN crash recovery, US11573860B1
+    - label: Replication
+      value: Rolis, EuroSys 2022
+  # One line under the spec rows. Update it when the move below happens.
+  status: At Microsoft since 2022, joining an AI inference company in January 2027.
   # The company is deliberately not named anywhere on the site.
   next:
     label: Next

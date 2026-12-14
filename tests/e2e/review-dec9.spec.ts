@@ -46,7 +46,7 @@ test.describe('P1: rows and panels', () => {
 
   test('every "What I write" entry is one link, and only links that leave the site end in an arrow', async ({ page }) => {
     await page.goto('/');
-    const entries = page.locator('#research :is(.feature-panel, .featured-study, .research-note)');
+    const entries = page.locator('#research .research-note');
     const n = await entries.count();
     expect(n).toBeGreaterThanOrEqual(5);
     for (let i = 0; i < n; i += 1) {

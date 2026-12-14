@@ -14,7 +14,6 @@ export const REVEAL_TARGETS = [
   'main > section:not(.hero) > .ed-head',
   // Cards and list items, which stagger in a batch
   '.work-entry',
-  '.feature-panel',
   '.era',
   '.next-panel',
   '.featured-study',

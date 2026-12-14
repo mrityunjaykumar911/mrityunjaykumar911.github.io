@@ -28,8 +28,8 @@ export const SMALL_TEXT_ALLOWED = [
   // Provenance tags in study tables ("Derived, if generation-bound"): the role of a caption.
   '.src',
   // DESIGN.md v3 monospace metadata: section labels, row indices and organisations, the hero
-  // kicker, the keyword strip, era dates and panel footers. Labels by role, never sentences.
-  '.ed-label', '.ed-row-index', '.ed-row-org', '.hero-kicker', '.keyword-strip', '.era-date', '.panel-foot', '.next-when',
+  // kicker, era dates and the Next label. Labels by role, never sentences.
+  '.ed-label', '.ed-row-index', '.ed-row-org', '.hero-kicker', '.era-date', '.next-when',
 ].join(', ');
 
 export type Measurement = {
