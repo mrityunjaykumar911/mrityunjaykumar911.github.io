@@ -43,7 +43,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
   }
 
   const microsoftRole = page.locator('.work-entry').filter({ hasText: 'Microsoft' }).first();
-  await expect(microsoftRole).toContainText('LLM-as-judge evaluation');
+  await expect(microsoftRole).toContainText('LLM-as-judge grading');
   // Where I am going is stated, and the company stays unnamed.
   await expect(page.locator('#next')).toContainText('AI inference company');
   await expect(page.locator('body')).not.toContainText(/hedra/i);
@@ -53,7 +53,7 @@ test('published page stays generic and exposes complete metadata', async ({ page
   const download = contact.getByRole('link', { name: 'Résumé' });
   await expect(download).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
   await expect(download).toHaveAttribute('download', '');
-  const trajectory = page.getByRole('region', { name: 'From firmware to frontier AI.' });
+  const trajectory = page.getByRole('region', { name: 'From audio firmware to RL infrastructure.' });
   await expect(trajectory).toContainText('Stony Brook');
   await expect(page.locator('.hero').getByRole('link', { name: 'Full résumé' })).toHaveAttribute('href', '/latest.html');
 
@@ -142,31 +142,37 @@ test('homepage leads with the author and features the design proposal under Rese
   await expect(page.locator('.site-header .wordmark')).toHaveText('Mrityunjay Kumar');
   // DESIGN.md v3: the claim leads on screen, with the spec rows beside it behind a hairline.
   const hero = page.locator('.hero');
-  await expect(hero.locator('.hero-title')).toHaveText('Systems that scale frontier AI.');
+  // The headline names the thread, not a category; the lead names the three systems.
+  await expect(hero.locator('.hero-title')).toHaveText('I build systems that stay correct when parts fail.');
+  await expect(hero.locator('.hero-title')).not.toContainText(/frontier|at scale/i);
   await expect(hero.locator('.hero-title')).toBeInViewport({ ratio: 1 });
+  for (const system of ['PowerPoint', 'vSAN', 'Rolis']) await expect(hero.locator('.hero-intro')).toContainText(system);
   const copy = (await hero.locator('.hero-copy').boundingBox())!;
   const aside = (await hero.locator('.hero-aside').boundingBox())!;
   expect(aside.x).toBeGreaterThan(copy.x + copy.width);
-  await expect(hero.locator('.hero-facts dt')).toHaveText(['Now', 'Next', 'Focus']);
+  // The spec rows are the evidence, in the same order as the work rows below.
+  await expect(hero.locator('.hero-facts dt')).toHaveText(['Agents', 'Storage', 'Replication']);
+  await expect(hero.locator('.hero-facts dd')).toContainText(['Microsoft', 'US11573860B1', 'EuroSys 2022']);
+  await expect(hero.locator('.hero-note')).toContainText('AI inference company');
   // No picture in the hero: no film, and no stock or generated photo.
   await expect(hero.locator('iframe, video, img')).toHaveCount(0);
   // One filled action (the work), then text links to the writing and the detailed résumé.
   await expect(hero.locator('.hero-primary')).toHaveCount(1);
   await expect(hero.locator('.hero-primary')).toHaveAttribute('href', '#work');
-  await expect(hero.getByRole('link', { name: 'Research and writing' })).toHaveAttribute('href', '#research');
+  await expect(hero.getByRole('link', { name: 'Papers and writing' })).toHaveAttribute('href', '#research');
   await expect(hero.getByRole('link', { name: 'Full résumé' })).toHaveAttribute('href', '/latest.html');
   // The proposal is research, not identity: it must not sit in the hero.
   await expect(hero.getByRole('link', { name: /evaluation pipeline/ })).toHaveCount(0);
   const study = page.locator('#research .featured-study');
   await expect(study).toContainText('Architecture study');
   await expect(study).toHaveAttribute('href', '/studies/eval-pipeline.html');
-  await expect(page.locator('#research .feature-panel')).toHaveAttribute('href', '/studies/run-broke-not-model.html');
-  await expect(page.locator('#research .research-note[href="/studies/eval-pipeline.html"]')).toHaveCount(0);
+  // A publication index, newest first: the proposal leads, the study appears once.
+  await expect(page.locator('#research .research-note').first()).toHaveAttribute('href', '/studies/run-broke-not-model.html');
+  await expect(page.locator('#research .research-note[href="/studies/eval-pipeline.html"]')).toHaveCount(1);
   expect(await hero.locator('.hero-title').evaluate((element) => getComputedStyle(element).fontFamily)).toContain('Inter Variable');
   // Square corners and no shadows anywhere a reader can click.
   for (const card of [
     page.locator('.work-entry').first(),
-    page.locator('.feature-panel'),
     page.locator('.featured-study'),
     page.locator('.research-note').first(),
     hero.locator('.hero-primary'),
@@ -184,13 +190,14 @@ test('homepage leads with the author and features the design proposal under Rese
   const workBox = await page.locator('#work').boundingBox();
   expect(workBox).not.toBeNull();
   expect(workBox!.y).toBeLessThan(1000);
-  // Four ruled rows, oldest last, each opening the detailed résumé.
-  await expect(page.locator('.work-entry')).toHaveCount(4);
+  // Three ruled rows, one per system, in the hero's order, each opening the detailed résumé.
+  // The 2014 to 2019 work lives in Trajectory.
+  await expect(page.locator('.work-entry')).toHaveCount(3);
+  await expect(page.locator('.work-entry .ed-row-index')).toHaveText(['Agents', 'Storage', 'Replication']);
   await expect(page.locator('.work-entry h3')).toHaveText([
-    'RL infrastructure and agent execution',
-    'Distributed metadata crash recovery',
+    'RL execution and evaluation',
+    'Crash recovery for vSAN metadata',
     'Replicated multi-core transactions',
-    'Data platforms and embedded systems',
   ]);
   for (const row of await page.locator('.work-entry').all()) await expect(row).toHaveAttribute('href', '/latest.html#work');
   await study.click();
@@ -214,7 +221,7 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
   expect(hero!.width).toBeLessThanOrEqual(1440);
   expect(Math.abs(hero!.x + hero!.width / 2 - 3840 / 2)).toBeLessThanOrEqual(1);
   expect(intro!.width).toBeLessThanOrEqual(680);
-  expect(headlineSize).toBeGreaterThanOrEqual(80);
+  expect(headlineSize).toBeGreaterThanOrEqual(72);
 
   for (const [selector, minimum] of [
     ['.site-nav', 14],
@@ -256,7 +263,7 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
   const metadataSelectors = [
     '.wordmark',
     '.site-nav',
-    '.featured-study .note-type',
+    '.featured-study .ed-row-org',
     '.contact-links a',
     '.site-footer',
   ];

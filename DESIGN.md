@@ -43,21 +43,25 @@ motion:
 
 ## Overview
 
-The homepage reads like a spec sheet. The bar carries the name and nothing after it, the
-navigation, and the résumé PDF. The hero is the claim on the left ("Systems that scale frontier
-AI.", from `profile.headline`) with the lead, one filled action (Selected work) and two text links;
-on the right, behind a vertical hairline, three spec rows (`profile.facts`: Now, Next, Focus) and
-the pronunciation. The name stays the page's h1, visually hidden, for search and screen readers.
+The homepage reads like a spec sheet built around one thread: what is still true after a failure.
+The bar carries the name, the navigation and the résumé PDF. The hero states the thread in one
+sentence ("I build systems that stay correct when parts fail.", `profile.headline`) and the lead
+names the three systems in plain words. On the right, behind a vertical hairline, three spec rows
+give the evidence (`profile.facts`: Agents, Storage, Replication), then one line with where I am
+now and next (`profile.status`) and the pronunciation. The name stays the page's h1, visually
+hidden, for search and screen readers.
 
-There is no picture in the hero: no film, no portrait, and never a stock or generated photo. The
-words and the rows are the first screen, so the work starts right below it.
+There is no picture in the hero: no film, no portrait, and never a stock or generated photo.
 
-After a ruled strip of four areas, every section shares one spine: a monospace label in the left
-third, the title and a short lede in the right two thirds, then hairline rows. "What I've built"
-is four rows (year, title and organisation, one sentence). "What I write" is the charcoal
-proposal panel beside the lighter study panel, then an index of notes, papers and the patent.
-"Trajectory" is four eras in a ruled row. "Next" is one tinted panel. Contact closes with the
-question on the left and the ways to reach me on the right.
+Every section after the hero shares one spine: a monospace label in the left third, the title and
+a short lede in the right two thirds, then hairline rows. "What I've built" is three rows in the
+hero's order (layer, system and organisation, one sentence with its evidence). "What I write" is a
+publication index: one ruled list, newest first, each row a type, a title, a venue and year, and
+one line; no promotional cards. "Trajectory" is four eras in a ruled row. "Next" is one tinted
+panel. Contact closes with the question on the left and the ways to reach me on the right.
+
+Claims stay specific. A headline names the thread or the system, never a category ("frontier AI",
+"at scale"); the rows under it carry the proof.
 
 ## Rules
 

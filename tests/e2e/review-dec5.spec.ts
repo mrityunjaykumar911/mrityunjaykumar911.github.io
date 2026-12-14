@@ -42,24 +42,24 @@ test.describe('homepage hero on first paint', () => {
     }
   });
 
-  test('What I write: the proposal and the study share a row, the index spans it below', async ({ page }) => {
+  test('What I write is one index: every entry the same shape, the proposal first', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await page.locator('.research-note').last().scrollIntoViewIfNeeded();
-    await page.locator('.featured-study').scrollIntoViewIfNeeded();
-    const settled = () =>
-      page.locator('.feature-panel, .featured-study, .research-note').evaluateAll((els) =>
-        els.every((el) => el.getAnimations().length === 0 && getComputedStyle(el).scale !== '0.985'));
-    await expect.poll(settled).toBe(true);
-    const lead = (await page.locator('.feature-panel').boundingBox())!;
-    const study = (await page.locator('.featured-study').boundingBox())!;
-    const index = (await page.locator('.research-notes').boundingBox())!;
-    // The proposal leads on the left and is the wider panel; the study sits beside it.
-    expect(Math.abs(lead.y - study.y)).toBeLessThan(2);
-    expect(lead.width).toBeGreaterThan(study.width);
-    // The index starts at the proposal's left edge, ends at the study's right edge, and sits below both.
-    expect(Math.abs(index.x - lead.x)).toBeLessThan(2);
-    expect(Math.abs(index.x + index.width - (study.x + study.width))).toBeLessThan(2);
-    expect(index.y).toBeGreaterThan(Math.max(lead.y + lead.height, study.y + study.height));
+    const rows = page.locator('#research .research-note');
+    await expect(rows.first().locator('.ed-row-index')).toHaveText('Proposal');
+    await expect(rows.first()).toHaveAttribute('href', '/studies/run-broke-not-model.html');
+    // No promotional panels: one ruled list, and every row has a type, a title, a venue and a line.
+    await expect(page.locator('#research .feature-panel, #research .side-panel')).toHaveCount(0);
+    const n = await rows.count();
+    expect(n).toBeGreaterThanOrEqual(6);
+    const lefts = new Set<number>();
+    for (let i = 0; i < n; i += 1) {
+      const row = rows.nth(i);
+      for (const part of ['.ed-row-index', 'h3', '.ed-row-org', '.ed-row-body']) await expect(row.locator(part)).toHaveCount(1);
+      lefts.add(Math.round((await row.locator('h3').boundingBox())!.x));
+    }
+    // Titles share one column edge.
+    expect(lefts.size).toBe(1);
   });
 });
 
