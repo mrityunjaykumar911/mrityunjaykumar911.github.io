@@ -4,235 +4,181 @@ import type { Resume } from '../data/schema';
 
 interface Props {
   profile: Resume['profile'];
+  /** The homepage shows the pronunciation here; the detailed résumé keeps it in Background. */
+  pronounce?: boolean;
 }
 
-const { profile } = Astro.props;
+const { profile, pronounce = false } = Astro.props;
+const facts = profile.facts ?? [];
 ---
 
-<section id="hero" class="hero band band-night" aria-labelledby="hero-title">
-  {/* The name is already in the bar, so the hero does not repeat it on screen. It stays the
-      page's h1 for search engines and screen readers. */}
+{/* Editorial hero (DESIGN.md v3): the claim and the actions on the left; on the right, behind a
+    hairline, the spec rows and one note. No picture: no film, and never a stock or generated photo. */}
+<section id="hero" class="hero" aria-labelledby="hero-title">
+  {/* The name is in the bar, so the page's h1 carries it for search and screen readers only;
+      the claim is the visible headline. */}
   <h1 id="hero-title" class="sr-only" translate="no">{profile.name}</h1>
-
-  {/* The proof video: one real change through its browser tests and its TLA+ check. It plays
-      once and rests on its last frame. Desktop: right of the words, fading into the band.
-      Phones: on top, the words below. Its content stays inside 22-92% across and 12-87% down
-      the frame, so the words never sit over it (tests/e2e/site.spec.ts). */}
-  <div class="hero-media">
-    {/* The proof film: the site's history from its first commit to the formal checks, drawn
-        live in SVG from real data (public/media/hero/film). It plays, rests on its verdict and
-        plays again. The poster (its last frame) shows until it loads, and stays under reduced
-        motion. */}
-    <div class="hero-stage" aria-hidden="true" style={`background-image: url(${withBase('/media/hero/film/poster.webp')})`}>
-      <iframe class="hero-video hero-film" src={withBase('/media/hero/film/')} title="Proof film" tabindex="-1" loading="eager"></iframe>
-    </div>
-    <button class="hero-video-toggle" type="button" data-state="paused" aria-label="Pause video" hidden>
-      <span class="icon" aria-hidden="true"></span><span class="label">Pause video</span>
-    </button>
-  </div>
   <div class="hero-copy">
+    <p class="hero-kicker">{profile.focus}, {profile.location}</p>
+    <p class="hero-title">{profile.headline}</p>
     <p class="hero-intro">{profile.intro}</p>
     <div class="hero-actions">
-      <a class="hero-primary" href={withBase(profile.resumePdf)} download target="_blank" rel="noreferrer">View résumé</a>
-      <a class="hero-secondary" href={withBase('/method.html')}>Read my research</a>
+      <a class="hero-primary" href="#work">Selected work</a>
+      <a class="hero-secondary" href="#research">Research and writing</a>
+      <a class="hero-secondary" href={withBase('/latest.html')}>Full résumé</a>
     </div>
-    <p class="hero-meta">{profile.role} at <strong>{profile.company}</strong>, {profile.location}</p>
+  </div>
+
+  <div class="hero-aside">
+    {
+      facts.length > 0 && (
+        <dl class="hero-facts">
+          {facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    {pronounce && profile.pronunciation && (
+      <p class="hero-note">Pronounced <em>{profile.pronunciation}</em>. {profile.years} years across embedded firmware, distributed storage and production AI.</p>
+    )}
   </div>
 </section>
 
-<script>
-  // The film runs in its own page. This button pauses and resumes it, and it pauses while the
-  // hero is off screen. Reduced motion: the film page shows its last frame and the button stays hidden.
-  const film = document.querySelector<HTMLIFrameElement>('#hero .hero-film');
-  const toggle = document.querySelector<HTMLButtonElement>('#hero .hero-video-toggle');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  if (film && toggle && !still.matches) {
-    let stopped = false;
-    let onScreen = true;
-    const set = (state: 'playing' | 'paused') => {
-      toggle.dataset.state = state;
-      const text = state === 'playing' ? 'Pause video' : 'Play video';
-      toggle.setAttribute('aria-label', text);
-      toggle.querySelector('.label')!.textContent = text;
-    };
-    const send = () => film.contentWindow?.postMessage({ film: !stopped && onScreen ? 'play' : 'pause' }, '*');
-    window.addEventListener('message', (e) => { if (e.source === film.contentWindow && e.data?.film === 'ready') { set('playing'); toggle.hidden = false; send(); } });
-    toggle.addEventListener('click', () => { stopped = !stopped; set(stopped ? 'paused' : 'playing'); send(); });
-    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; send(); }).observe(film);
-  }
-</script>
 
 <style>
-  /* Desktop: the words on the left, the proof video on the right, bleeding to the screen edge
-     and fading into the black band. The words are the only text; the video carries the proof. */
   .hero {
     --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    isolation: isolate;
     width: var(--content);
-    /* About 88% of the screen, so the next band shows at the bottom and invites a scroll.
-       The vh line is the fallback for engines without svh (TV browsers, formal/engines). */
-    min-height: clamp(520px, calc(88vh - 108px), 820px);
-    min-height: clamp(520px, calc(88svh - 108px), 820px);
     margin: 0 auto;
-    padding: 56px 0;
+    padding: 84px 0 76px;
     display: grid;
-    align-content: center;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    column-gap: 56px;
+    align-items: end;
   }
 
-  .hero-media {
-    position: absolute;
-    z-index: 0;
-    top: 50%;
-    /* Bleed to the screen edge, but on very wide screens stay near the words. */
-    right: max(calc(50% - 50vw), -160px);
-    width: min(68vw, 1180px);
-    transform: translateY(-50%);
-  }
-  /* 16:9 box. The padding box is the fallback for engines without aspect-ratio
-     (Chromium < 88, e.g. 2022 TVs); the @supports block below swaps in aspect-ratio. */
-  .hero-stage {
-    position: relative;
-    height: 0;
-    padding-top: 56.25%;
-    /* Fade into the band on every side; the left fade is long, so the video melts toward
-       the words. Content starts at 22% across, past the fade. */
-    -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 30%, #000 94%, transparent),
-      linear-gradient(transparent, #000 6%, #000 88%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(90deg, transparent 4%, #000 30%, #000 94%, transparent),
-      linear-gradient(transparent, #000 6%, #000 88%, transparent);
-    mask-composite: intersect;
-  }
-  .hero-video { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
-  @supports (aspect-ratio: 16 / 9) {
-    .hero-stage { height: auto; padding-top: 0; aspect-ratio: 16 / 9; }
+  .hero-kicker {
+    color: var(--ink-soft);
+    font: 400 12px/1.5 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
-  .hero-copy {
-    position: relative;
-    z-index: 1;
-    max-width: min(max(30vw, 340px), 440px);
-  }
-
-  /* The lead line is the hero's only headline-sized text. */
-  .hero-intro {
-    font: 600 clamp(26px, 2.4vw, 34px)/1.2 var(--display);
-    letter-spacing: -0.02em;
+  .hero-title {
+    max-width: 9.5em;
+    margin-top: 22px;
+    color: var(--ink);
+    font: 500 clamp(48px, 6.6vw, 92px)/0.98 var(--display);
+    letter-spacing: -0.05em;
     text-wrap: balance;
-    color: var(--night-ink);
+  }
+
+  .hero-intro {
+    max-width: 31em;
+    margin-top: 28px;
+    color: var(--ink-body);
+    font-size: 18px;
+    line-height: 1.58;
+    letter-spacing: -0.012em;
   }
 
   .hero-actions {
-    display: flex; flex-wrap: wrap; align-items: center;
-    gap: 12px 28px; margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    margin-top: 32px;
+    font: 400 13px/1.2 var(--mono);
   }
+
   .hero-primary {
-    display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px;
-    border-radius: 980px; background: var(--accent-focus); color: #fff;
-    font-size: 17px; text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
   }
-  .hero-primary:hover { background: #0077ed; }
-  /* Padded so the whole pill-sized area takes the tap, not just the words; the negative
-     margin keeps the words where they were. */
+  .hero-primary:hover { background: #33372f; }
+
   .hero-secondary {
-    display: inline-flex; align-items: center; min-height: 48px;
-    padding: 10px 16px; margin-left: -16px; margin-right: -16px;
-    font-size: 17px; color: var(--accent-on-dark); text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 5px;
   }
-  .hero-secondary:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .hero-actions a:focus-visible { outline-color: var(--accent-on-dark); }
+  .hero-secondary:hover { color: var(--ink); text-decoration-color: var(--ink); }
+
+  /* The aside: a hairline spine, then the spec rows and one note. */
+  .hero-aside {
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+  }
+
+
+
+
+
+  .hero-facts {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .hero-facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-facts dt {
+    flex-shrink: 0;
+    color: var(--ink-soft);
+    font: 400 12px/1.4 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hero-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .hero-note {
+    margin-top: 14px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .hero-note em { color: var(--ink-body); }
+
+
   @media (prefers-reduced-motion: no-preference) {
-    .hero-actions a { transition: transform 0.2s ease, background-color 0.2s ease; }
-    .hero-actions a:active { transform: scale(0.97); }
-  }
-
-  /* Small metadata keeps a high contrast on black (about 12:1). */
-  .hero-meta { margin-top: 24px; font-size: 15px; line-height: 1.45; color: #d2d2d7; }
-  .hero-meta strong { color: var(--night-ink); font-weight: 600; }
-
-  /* Pause control: WCAG 2.2.2, motion over 5 s needs a way to stop it. Frosted, quiet, findable. */
-  .hero-video-toggle {
-    position: absolute; top: 6%; right: 6%; z-index: 1;
-    display: inline-flex; align-items: center; gap: 8px;
-    min-height: 36px; padding: 0 14px; border-radius: 980px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(30, 30, 32, 0.55);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    color: var(--night-ink); font: 500 13px/1 inherit; cursor: pointer;
-  }
-  .hero-video-toggle:hover { background: rgba(50, 50, 54, 0.7); }
-  .hero-video-toggle:focus-visible { outline: 2px solid var(--accent-on-dark); outline-offset: 2px; }
-  .hero-video-toggle[hidden] { display: none; }
-  .hero-video-toggle .icon::before { content: '\275A\275A'; font-size: 9px; letter-spacing: -1px; }
-  .hero-video-toggle[data-state='paused'] .icon::before { content: '\25B6'; font-size: 10px; letter-spacing: 0; }
-
-  /* Load sequence (under 1.3 s): the video fades in, then the lead, the actions and the
-     metadata rise in. The static state is the default; the sequence is opted into only when
-     motion is welcome and the page was not reached by a view transition. */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-arrival='transition'])) .hero-stage { animation: stage-in 900ms var(--ease-entrance) 40ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-copy > * { animation: detail-in 620ms var(--ease-entrance) 160ms both; }
-    :global(html:not([data-arrival='transition'])) .hero-copy > * + * { animation-delay: 280ms; }
-    :global(html:not([data-arrival='transition'])) .hero-copy > * + * + * { animation-delay: 380ms; }
+    .hero-actions a { transition: background-color 0.15s ease, color 0.15s ease; }
+    .hero-actions a:active { transform: scale(0.98); }
+    :global(html:not([data-arrival='transition'])) .hero-copy > * { animation: detail-in 620ms var(--ease-entrance) 80ms both; }
+    :global(html:not([data-arrival='transition'])) .hero-copy > * + * { animation-delay: 160ms; }
+    :global(html:not([data-arrival='transition'])) .hero-copy > * + * + * { animation-delay: 240ms; }
+    :global(html:not([data-arrival='transition'])) .hero-copy > * + * + * + * { animation-delay: 320ms; }
+    :global(html:not([data-arrival='transition'])) .hero-aside { animation: stage-in 900ms var(--ease-entrance) 120ms both; }
   }
   @keyframes stage-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes detail-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
-  /* 900px and below (the site's narrow layout): the video on top, the words centred under it.
-     The lead may overlap only the empty band under the video's content (its last 13%). */
-  @media all {
-    /* A custom property cannot carry a fallback declaration (the later one always wins), so
-       the vh value is the base and @supports upgrades it to svh. */
-    .hero { --media-w: min(100vw, max(320px, calc((100vh - 108px) * 16 / 9))); min-height: 0; padding: 0 0 72px; display: block; text-align: center; }
-    /* Full bleed on phones; on short, wide screens (a landscape tablet) the height caps the
-       width, so the actions still land on the first screen. */
-    .hero-media {
-      position: relative; top: auto; right: auto;
-      /* Centred by left + transform alone. margin: 0 auto on top of them shifted the video
-         right whenever it was narrower than the column (154px at 800x600). transform, not
-         the translate property: translate needs Chromium 104 (formal/engines). */
-      width: var(--media-w); margin: 0;
-      left: 50%; transform: translateX(-50%);
-    }
-    .hero-stage {
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
-        linear-gradient(transparent, #000 4%, #000 80%, transparent);
-      -webkit-mask-composite: source-in;
-      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent),
-        linear-gradient(transparent, #000 4%, #000 80%, transparent);
-      mask-composite: intersect;
-    }
-    .hero-copy { max-width: 34em; margin: calc(var(--media-w) * 9 / 16 * -0.13 + 16px) auto 0; }
-    .hero-intro { font-size: clamp(22px, 5.6vw, 28px); line-height: 1.25; }
-    .hero-actions { justify-content: center; margin-top: 26px; }
-    .hero-meta { font-size: 14px; }
-    /* Icon only, so it never covers the video. 44px hit area. */
-    .hero-video-toggle {
-      top: 2px; right: 6px; width: 44px; min-height: 44px; padding: 0; justify-content: center;
-      background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
-    }
-    .hero-video-toggle .icon {
-      display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-      background: rgba(30, 30, 32, 0.6); border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-    .hero-video-toggle .label { display: none; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding: 48px 0 56px; }
+    .hero-aside { padding-left: 0; border-left: 0; }
+    .hero-intro { font-size: 17px; }
   }
-  @supports (height: 1svh) {
-    @media all {
-      .hero { --media-w: min(100vw, max(320px, calc((100svh - 108px) * 16 / 9))); }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-video-toggle { display: none; }
-  }
-
-  /* The film fills its frame edge to edge on a black ground: no side fades, and the words sit
-     below it rather than over its last tenth, where the verdict is. */
-  .hero-stage { -webkit-mask-image: none; mask-image: none; background: #000 center / cover no-repeat; }
-  .hero-film { border: 0; }
-  .hero-copy { margin-top: 56px; }
-  /* keep the pause control off the picture: bottom corner of the film */
-  .hero-video-toggle { top: auto; bottom: 10px; right: 10px; }
 </style>

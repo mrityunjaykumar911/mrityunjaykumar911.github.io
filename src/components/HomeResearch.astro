@@ -1,0 +1,148 @@
+---
+import { withBase } from '../lib/url';
+import type { Research } from '../data/schema';
+
+interface Props {
+  id: string;
+  research: Research;
+}
+
+const { id, research } = Astro.props;
+const isExternal = (href?: string) => Boolean(href && /^https?:/.test(href));
+const study = research.notes.find((note) => note.href === withBase('/studies/eval-pipeline.html'));
+const indexLabel: Record<string, string> = { Contribution: 'Paper', Publication: 'Paper', Patent: 'Patent' };
+// The index under the two panels: the engineering notes first, then the published work.
+// Teaching and the study shown above are left to the detailed résumé.
+const rows = [
+  {
+    kind: 'Notes',
+    title: 'Engineering evidence and its limits',
+    meta: 'Empirical notes, TLA+ and browser probes',
+    body: 'Three studies on flexbox layout certification, publication disclosure contracts and the limits of formal feedback.',
+    href: withBase('/method.html'),
+  },
+  ...research.notes
+    .filter((note) => note.href && note !== study && indexLabel[note.type])
+    .map((note) => ({ kind: indexLabel[note.type], title: note.title, meta: '', body: note.meta ?? '', href: note.href! })),
+];
+---
+
+<section class="home-research ed-section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="ed-head">
+    <p class="ed-label">What I write</p>
+    <div>
+      <h2 id={`${id}-title`} class="ed-title">What does a passing check actually establish?</h2>
+      <p class="ed-lede">Architecture proposals, empirical engineering notes, patents and peer-reviewed publications.</p>
+    </div>
+  </div>
+
+  <div class="research-panels">
+    <a class="feature-panel" href={withBase('/studies/run-broke-not-model.html')} aria-labelledby="feature-panel-title">
+      <h3 id="feature-panel-title">The run broke, not the model.</h3>
+      <p>When infrastructure times out, model quality and execution reliability get entangled. The proposal separates accuracy from coverage and retries failed grades on stored answers.</p>
+      <p class="panel-foot"><span>Proposal on evaluation reliability</span><span class="panel-go">Read the proposal</span></p>
+    </a>
+
+    {study?.href && (
+      <a class="featured-study side-panel" href={study.href} aria-labelledby="featured-study-title">
+        <h3 id="featured-study-title">{study.title}.</h3>
+        <p>Temporal mini-workers, admission control, idempotency and outbox/inbox boundaries.</p>
+        <p class="panel-foot"><span class="note-type">Architecture study</span><span class="panel-go">Read the study</span></p>
+      </a>
+    )}
+  </div>
+
+  <div class="ed-rows research-notes">
+    {
+      rows.map((row) => (
+        <a
+          class="research-note ed-row"
+          href={row.href}
+          target={isExternal(row.href) ? '_blank' : undefined}
+          rel={isExternal(row.href) ? 'noreferrer' : undefined}
+        >
+          <span class="ed-row-index">{row.kind}</span>
+          <div class="ed-row-head">
+            <h3>{row.title}</h3>
+            {row.meta && <p class="ed-row-org">{row.meta}</p>}
+          </div>
+          {row.body ? <p class="ed-row-body">{row.body}</p> : <span />}
+          {isExternal(row.href) && <span class="ed-row-go" aria-hidden="true">↗</span>}
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .research-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .feature-panel,
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    text-decoration: none;
+  }
+
+  /* The one dark surface on the page. */
+  .feature-panel {
+    padding: 36px;
+    background: var(--night);
+    color: var(--night-ink);
+  }
+  .feature-panel h3 {
+    max-width: 12em;
+    font: 500 clamp(30px, 3.6vw, 44px)/1.04 var(--display);
+    letter-spacing: -0.04em;
+  }
+  .feature-panel p {
+    max-width: 30em;
+    margin-top: 16px;
+    color: #c5cabf;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .side-panel {
+    padding: 28px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .side-panel h3 { font: 500 22px/1.22 var(--display); letter-spacing: -0.03em; }
+  .side-panel p { margin-top: 10px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+
+  /* Type and action share the last line, under the text, never above the title. */
+  .panel-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: auto !important;
+    padding-top: 28px;
+    font: 400 12px/1.5 var(--mono) !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .feature-panel .panel-foot { color: var(--night-soft); }
+  .panel-go { text-decoration: underline; text-underline-offset: 4px; }
+  .feature-panel .panel-go { color: var(--night-ink); }
+  .side-panel .panel-go { color: var(--ink); }
+
+  .feature-panel:hover h3,
+  .side-panel:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .side-panel:hover { border-color: var(--ink); }
+  .feature-panel:focus-visible { outline-color: var(--accent); }
+
+  @media (max-width: 820px) {
+    .research-panels { grid-template-columns: minmax(0, 1fr); }
+    .feature-panel, .side-panel { min-height: 0; }
+    .feature-panel { padding: 28px 24px; }
+  }
+</style>

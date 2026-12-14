@@ -52,6 +52,10 @@ const profile = z.object({
   })).length(3),
   /** Paragraphs for the About section. */
   about: z.array(z.string()).min(1),
+  /** Spec rows beside the hero: short label, short value. Plain text. */
+  facts: z.array(z.object({ label: z.string(), value: z.string() })).min(1).max(4).optional(),
+  /** The "Next" panel: where I am going. Plain text; the company stays unnamed. */
+  next: z.object({ label: z.string(), title: z.string(), body: z.string() }).optional(),
   /** Heading for the closing contact section. */
   contactHeading: z.string(),
   /** Three proof points supporting the closing elevator pitch. */

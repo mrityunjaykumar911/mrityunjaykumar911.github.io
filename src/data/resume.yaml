@@ -26,10 +26,26 @@ profile:
   avatar: /images/mrityunjay-portrait.jpg
   resumePdf: /cv/MrityunjayKumar-CV.pdf
 
-  headline: Reliable agents, in production.
+  headline: Systems that scale frontier AI.
   intro: >-
-    I build the distributed infrastructure that runs and evaluates
-    PowerPoint’s AI agents at Microsoft.
+    I build the infrastructure that makes complex software dependable, from
+    crash-consistent storage at VMware to distributed RL execution and
+    evaluation at Microsoft.
+  # Spec rows beside the hero. Update "Now" when the move below happens.
+  facts:
+    - label: Now
+      value: Microsoft, since 2022
+    - label: Next
+      value: An AI inference company, January 2027
+    - label: Focus
+      value: RL infrastructure and evaluation
+  # The company is deliberately not named anywhere on the site.
+  next:
+    label: Next
+    title: Joining an AI inference company.
+    body: >-
+      After four and a half years on PowerPoint’s agent infrastructure at
+      Microsoft, I start at an AI inference company in January 2027.
   signals:
     - value: 7,000
       label: agent containers held under a 120s P95

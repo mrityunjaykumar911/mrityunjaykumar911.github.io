@@ -30,33 +30,31 @@ test.describe('P0: math on the paper page', () => {
   });
 });
 
-test.describe('P1: cards', () => {
-  test('wide lead cards use both halves above 900px', async ({ page }) => {
+test.describe('P1: rows and panels', () => {
+  test('work rows set year, title and summary in three columns above 900px', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    for (const card of ['.work-entry.is-lead', '.featured-study']) {
-      const head = await page.locator(`${card} .lead-head`).boundingBox();
-      const body = await page.locator(`${card} .lead-body`).boundingBox();
-      const box = await page.locator(card).boundingBox();
-      expect(body!.x).toBeGreaterThan(head!.x + head!.width);
-      // The body reaches into the right half of the card.
-      expect(body!.x + body!.width).toBeGreaterThan(box!.x + box!.width * 0.75);
+    for (const row of await page.locator('.work-entry').all()) {
+      const year = (await row.locator('.ed-row-index').boundingBox())!;
+      const head = (await row.locator('.ed-row-head').boundingBox())!;
+      const body = (await row.locator('.ed-row-body').boundingBox())!;
+      expect(head.x).toBeGreaterThan(year.x + year.width);
+      expect(body.x).toBeGreaterThan(head.x + head.width);
+      expect(Math.abs(year.y - head.y)).toBeLessThan(8);
     }
   });
 
-  test('every "What I write" card ends in a blue action, with an arrow for other sites', async ({ page }) => {
+  test('every "What I write" entry is one link, and only links that leave the site end in an arrow', async ({ page }) => {
     await page.goto('/');
-    const cards = page.locator('#research :is(.featured-study, .research-note)');
-    const n = await cards.count();
+    const entries = page.locator('#research :is(.feature-panel, .featured-study, .research-note)');
+    const n = await entries.count();
     expect(n).toBeGreaterThanOrEqual(5);
     for (let i = 0; i < n; i += 1) {
-      const card = cards.nth(i);
-      const action = card.locator('.card-action');
-      await expect(action).toBeVisible();
-      await expect(action).toHaveAttribute('aria-hidden', 'true');
-      await expect(action).toHaveCSS('color', 'rgb(0, 102, 204)');
-      const href = await card.locator('h3 a').getAttribute('href');
-      await expect(action.locator('svg')).toHaveCount(/^https?:/.test(href!) ? 1 : 0);
+      const entry = entries.nth(i);
+      expect(await entry.evaluate((el) => el.tagName)).toBe('A');
+      const href = (await entry.getAttribute('href'))!;
+      const arrow = (await entry.innerText()).trim().endsWith('↗');
+      expect(arrow, href).toBe(/^https?:/.test(href));
     }
   });
 });
@@ -95,7 +93,7 @@ test.describe('P1: scroll reveal', () => {
 
   test('headings and text rise in without ever fading', async ({ page }) => {
     await page.goto('/');
-    const heading = page.locator('#research > h2');
+    const heading = page.locator('#research > .ed-head');
     // Not yet revealed: hidden by position, but at full strength.
     await expect(heading).not.toHaveClass(/is-revealed/);
     await expect(heading).toHaveCSS('opacity', '1');
@@ -105,13 +103,14 @@ test.describe('P1: scroll reveal', () => {
 });
 
 test.describe('P1 and P2: header, strip and hero actions', () => {
-  test('the hero has the only blue pill on the first screen; the nav Résumé is a text link', async ({ page }) => {
+  test('the hero has the only filled action on the first screen; the nav Résumé is a text link', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const nav = page.locator('.site-nav a.nav-action');
     await expect(nav).toHaveText('Résumé');
     await expect(nav).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(page.locator('.hero-primary')).toHaveCSS('background-color', 'rgb(0, 113, 227)');
+    await expect(page.locator('.hero-primary')).toHaveCSS('background-color', 'rgb(23, 25, 22)');
+    await expect(page.locator('.hero-primary')).toHaveCSS('border-radius', '0px');
   });
 
   test('the whole announcement strip opens the item', async ({ page }) => {
@@ -136,23 +135,11 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
     await expect(button).toHaveAccessibleName('Close navigation');
   });
 
-  test('"Read my research" is padded to a 48px-tall, 16px-wide-margin target', async ({ page }) => {
+  test('the hero text links are full-height tap targets', async ({ page }) => {
     await page.goto('/');
-    const link = page.locator('.hero-secondary');
-    await expect(link).toHaveCSS('padding-left', '16px');
-    await expect(link).toHaveCSS('padding-top', '10px');
-    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(48);
-  });
-
-  // Superseded Dec 11: the film now takes the whole first screen, by request. The cue to scroll
-  // is that the film ends exactly at the fold and the hero's words start right under it.
-  test('the desktop film ends at the fold and the words follow right under it', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    const stage = (await page.locator('.hero-stage').boundingBox())!;
-    const copy = (await page.locator('.hero-copy').boundingBox())!;
-    expect(Math.abs(stage.y + stage.height - 900)).toBeLessThanOrEqual(1);
-    expect(copy.y - 900).toBeLessThanOrEqual(96);
+    for (const link of await page.locator('.hero-secondary').all()) {
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
   });
 });
 
@@ -161,8 +148,8 @@ test.describe('P2: callouts', () => {
   // (formal/policy, PIIOnAllowedSurface; tests/e2e/disclosure.spec.ts runs it on the
   // rendered site). Hand-written privacy checks are what let finding F3 through.
 
-  test('the method page callout uses the card radius', async ({ page }) => {
+  test('the method page callout uses the square corners of the system', async ({ page }) => {
     await page.goto('/method.html');
-    await expect(page.locator('.latest-study')).toHaveCSS('border-radius', '28px');
+    await expect(page.locator('.latest-study')).toHaveCSS('border-radius', '0px');
   });
 });
