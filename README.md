@@ -36,6 +36,10 @@ Astro preserves the important constraint of a fully static GitHub Pages deployme
 
 ## Architecture
 
+Agents and new contributors: start with [`FEATURES.md`](FEATURES.md), which maps every feature to
+its files, data and tests.
+
+
 ```text
 src/
 ├── components/          Reusable page sections and shared résumé renderer

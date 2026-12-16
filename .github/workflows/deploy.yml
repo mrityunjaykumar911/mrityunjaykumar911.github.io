@@ -53,6 +53,8 @@ jobs:
         # check_artifacts.py reads the published PDFs through pypdf. Without it a
         # PDF is unreadable, and an unreadable sink now fails the check.
         run: python3 -m pip install --user pypdf==6.17.0
+      - name: Check the feature map (every path in FEATURES.md exists)
+        run: npm run check:map
       - name: Check formal models, overlay refinement and disclosure policy
         run: npm run test:tla
       - name: Install Chromium
