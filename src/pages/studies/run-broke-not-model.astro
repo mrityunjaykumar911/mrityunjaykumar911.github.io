@@ -51,7 +51,7 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
 
   .paper-body > :global(p),
   .paper-body > :global(ul > li) {
-    font: 19px/1.65 var(--sans);
+    font: 18px/1.7 var(--sans);
   }
 
   .paper-body > :global(p) {
@@ -69,13 +69,13 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
 
   .paper-body :global(h2) {
     margin-top: 48px;
-    font: 600 28px/1.25 var(--display);
+    font: 400 28px/1.25 var(--display); letter-spacing: -0.02em;
     text-wrap: pretty;
   }
 
   .paper-body :global(h3) {
     margin-top: 32px;
-    font: 600 22px/1.3 var(--display);
+    font: 500 20px/1.35 var(--display);
   }
 
   .paper-body :global(.header-section-number) {
@@ -90,7 +90,7 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
 
   .paper-body :global(.paper-abstract h2) {
     margin-top: 16px;
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .paper-body :global(.paper-abstract p) {
@@ -102,13 +102,13 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
     width: 100%;
     margin-top: 28px;
     border-collapse: collapse;
-    font: 15px/1.45 var(--sans);
+    font: 14px/1.45 var(--sans);
   }
 
   .paper-body :global(caption) {
     margin-bottom: 10px;
     color: var(--ink-soft);
-    font-size: 15px;
+    font-size: 14px;
     text-align: left;
     caption-side: top;
   }
@@ -121,7 +121,7 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
   }
 
   .paper-body :global(th) {
-    font-weight: 600;
+    font-weight: 500;
     border-bottom: 1px solid var(--line-strong);
   }
 
@@ -147,7 +147,7 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
   .paper-body :global(figcaption) {
     margin-top: 10px;
     color: var(--ink-soft);
-    font: 15px/1.5 var(--sans);
+    font: 14px/1.5 var(--sans);
   }
 
   .paper-body :global(.katex) {
@@ -197,7 +197,7 @@ const body = paper.replace(/^<!--[^]*?-->\n/, '');
       display: block;
       color: var(--ink-soft);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
     }
   }
 </style>

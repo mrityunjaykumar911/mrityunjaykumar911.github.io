@@ -17,14 +17,14 @@ const { label, title, href } = Astro.props;
   .latest-strip {
     position: relative;
     padding: 10px 20px;
-    background: var(--ink);
-    color: var(--night-ink);
+    background: var(--stone);
+    color: var(--ink-body);
     font: 400 14px/1.45 var(--sans);
     line-height: 1.45;
     text-align: center;
   }
 
-  .latest-label { color: var(--night-soft); }
+  .latest-label { color: var(--ink-soft); }
   .latest-strip strong { font-weight: 500; }
 
   .latest-strip a {
@@ -35,7 +35,7 @@ const { label, title, href } = Astro.props;
     margin-top: -10px; margin-bottom: -10px;
     margin-left: 6px;
     vertical-align: middle;
-    color: var(--night-ink);
+    color: var(--ink);
     text-decoration: underline !important;
     text-underline-offset: 3px;
     text-decoration: none;
@@ -45,7 +45,7 @@ const { label, title, href } = Astro.props;
      the item (the strip's short "Read it" alone was a small target on phones). */
   .latest-strip a::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
   .latest-strip a:focus-visible { outline: none; }
-  .latest-strip a:focus-visible::after { outline: 2px solid var(--accent-on-dark); outline-offset: -3px; }
+  .latest-strip a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; }
   .latest-strip:hover a,
   .latest-strip a:hover { text-decoration: underline; text-underline-offset: 3px; }
 

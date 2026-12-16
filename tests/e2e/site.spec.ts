@@ -147,9 +147,14 @@ test('homepage leads with the author and features the design proposal under Rese
   await expect(hero.locator('.hero-title')).not.toContainText(/frontier|at scale/i);
   await expect(hero.locator('.hero-title')).toBeInViewport({ ratio: 1 });
   for (const system of ['PowerPoint', 'vSAN', 'Rolis']) await expect(hero.locator('.hero-intro')).toContainText(system);
+  // DESIGN.md v4: the claim is centered, and the evidence follows it as one row of three.
   const copy = (await hero.locator('.hero-copy').boundingBox())!;
   const aside = (await hero.locator('.hero-aside').boundingBox())!;
-  expect(aside.x).toBeGreaterThan(copy.x + copy.width);
+  const viewportWidth = page.viewportSize()!.width;
+  expect(Math.abs(copy.x + copy.width / 2 - viewportWidth / 2)).toBeLessThanOrEqual(2);
+  expect(aside.y).toBeGreaterThanOrEqual(copy.y + copy.height);
+  const factTops = await hero.locator('.hero-facts > div').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(factTops).size).toBe(1);
   // The spec rows are the evidence, in the same order as the work rows below.
   await expect(hero.locator('.hero-facts dt')).toHaveText(['Agents', 'Storage', 'Replication']);
   await expect(hero.locator('.hero-facts dd')).toContainText(['Microsoft', 'US11573860B1', 'EuroSys 2022']);
@@ -221,7 +226,7 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
   expect(hero!.width).toBeLessThanOrEqual(1440);
   expect(Math.abs(hero!.x + hero!.width / 2 - 3840 / 2)).toBeLessThanOrEqual(1);
   expect(intro!.width).toBeLessThanOrEqual(680);
-  expect(headlineSize).toBeGreaterThanOrEqual(72);
+  expect(headlineSize).toBeGreaterThanOrEqual(60);
 
   for (const [selector, minimum] of [
     ['.site-nav', 14],
@@ -246,19 +251,25 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
     await page.locator('body').evaluate((element) => getComputedStyle(element, '::before').display)
   ).toBe('none');
 
-  // DESIGN.md v3: one neutral paper and hairline rules between sections, not colour bands.
+  // DESIGN.md v4: one near-white paper; space separates sections, rules only separate list rows.
   const engineering = page.locator('.selected-work');
   expect(await engineering.evaluate((element) => getComputedStyle(element).borderImageSource)).toBe('none');
-  expect(await engineering.evaluate((element) => getComputedStyle(element).borderBottomWidth)).toBe('1px');
+  expect(await engineering.evaluate((element) => getComputedStyle(element).borderBottomWidth)).toBe('0px');
+  expect(await engineering.locator('.ed-row').first().evaluate((element) => getComputedStyle(element).borderBottomWidth)).toBe('1px');
+  expect(await page.locator('.site-header').evaluate((element) => getComputedStyle(element, '::before').borderBottomWidth)).toBe('0px');
   expect(await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
-    'rgb(242, 243, 241)'
+    'rgb(251, 251, 250)'
   );
   expect(await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundImage)).toBe('none');
   expect(
     await engineering.locator('.ed-row-org').first().evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).fontSize)
     )
-  ).toBeGreaterThanOrEqual(11);
+  ).toBeGreaterThanOrEqual(14);
+  // Labels are sentence case: no uppercase transforms anywhere on the homepage.
+  const shouted = await page.locator('body').evaluate((body) =>
+    [...body.querySelectorAll('*')].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).textTransform === 'uppercase').length);
+  expect(shouted).toBe(0);
 
   const metadataSelectors = [
     '.wordmark',
@@ -299,8 +310,8 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
         .map((element) => getComputedStyle(element).fontFamily.split(',')[0].replace(/["']/g, '').trim())
     ),
   ].sort());
-  // Two faces: Inter for reading, JetBrains Mono for metadata. No serif anywhere.
-  expect(families).toEqual(['Inter Variable', 'JetBrains Mono Variable']);
+  // DESIGN.md v4: one face for everything on the homepage. No serif, no monospace labels.
+  expect(families).toEqual(['Inter Variable']);
 });
 
 test('production accounts cite their sources and writing links to the studies and publications', async ({ page }) => {

@@ -27,8 +27,7 @@ export const SMALL_TEXT_ALLOWED = [
   '.skip-link', '.mermaid', 'svg', '.diagram-scroll', '.katex',
   // Provenance tags in study tables ("Derived, if generation-bound"): the role of a caption.
   '.src',
-  // DESIGN.md v3 monospace metadata: section labels, row indices and organisations, the hero
-  // kicker, era dates and the Next label. Labels by role, never sentences.
+  // DESIGN.md v4 labels: row types and venue lines, the hero kicker, era dates. Labels by role.
   '.ed-label', '.ed-row-index', '.ed-row-org', '.hero-kicker', '.era-date', '.next-when',
 ].join(', ');
 

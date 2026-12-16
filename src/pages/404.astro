@@ -69,31 +69,34 @@ const resumePdf = withBase(profile.resumePdf);
     margin-top: 28px;
   }
 
-  /* Pills are reserved for actions: primary is solid accent, secondary is a ghost pill. */
+  /* DESIGN.md v4: one button shape, a square ink outline. The primary one fills on hover. */
   .button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 22px;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    color: var(--accent);
+    padding: 0 20px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    color: var(--ink);
     text-decoration: none;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  .button-primary {
-    background: var(--accent);
-    color: #fff;
+  .button-primary:hover {
+    background: var(--ink);
+    color: var(--paper);
   }
 
-  .button-primary:hover {
-    background: var(--accent-focus);
+  .button:not(.button-primary) {
+    border-color: transparent;
+    color: var(--ink-soft);
   }
 
   .button:not(.button-primary):hover {
-    background: var(--accent-tint);
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   @media (prefers-reduced-motion: no-preference) {

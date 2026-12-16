@@ -103,14 +103,19 @@ test.describe('P1: scroll reveal', () => {
 });
 
 test.describe('P1 and P2: header, strip and hero actions', () => {
-  test('the hero has the only filled action on the first screen; the nav Résumé is a text link', async ({ page }) => {
+  test('the hero has the only outlined action on the first screen; the nav Résumé is a text link', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const nav = page.locator('.site-nav a.nav-action');
     await expect(nav).toHaveText('Résumé');
     await expect(nav).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(page.locator('.hero-primary')).toHaveCSS('background-color', 'rgb(23, 25, 22)');
-    await expect(page.locator('.hero-primary')).toHaveCSS('border-radius', '0px');
+    await expect(nav).toHaveCSS('border-top-width', '0px');
+    // DESIGN.md v4: the one button shape is an ink outline, square, unfilled at rest.
+    const primary = page.locator('.hero-primary');
+    await expect(primary).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(primary).toHaveCSS('border-top-width', '1px');
+    await expect(primary).toHaveCSS('border-top-color', 'rgb(29, 35, 38)');
+    await expect(primary).toHaveCSS('border-radius', '0px');
   });
 
   test('the whole announcement strip opens the item', async ({ page }) => {
