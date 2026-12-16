@@ -1505,7 +1505,7 @@ const decisions = [
     theme: 'neutral',
     htmlLabels: false,
     markdownAutoWrap: false,
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif",
+    fontFamily: "'Inter Variable', system-ui, sans-serif",
     // padding: room between a label and its node's edge; the 15px default left text touching cylinder walls.
     flowchart: { useMaxWidth: false, wrappingWidth: 320, padding: 24 },
     sequence: { useMaxWidth: false, wrap: true, width: 190, actorMargin: 40, actorFontSize: 15, messageFontSize: 15, noteFontSize: 15 },
@@ -1637,7 +1637,7 @@ const decisions = [
     max-width: 100%;
     overflow: auto;
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: 14px;
     white-space: pre;
   }
 
@@ -1662,7 +1662,7 @@ const decisions = [
     align-items: baseline;
     margin-top: 12px;
     color: var(--ink-soft);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
   }
 
@@ -1689,8 +1689,8 @@ const decisions = [
 
   .state-lists dt {
     font-family: var(--display);
-    font-size: 17px;
-    font-weight: 650;
+    font-size: 18px;
+    font-weight: 500;
   }
 
   .state-lists dt span {
@@ -1715,13 +1715,13 @@ const decisions = [
 
   .evolution-title {
     margin: 56px 0 0;
-    font-size: 24px;
+    font-size: 28px;
   }
 
   table.evolution tbody th {
     width: 28%;
     white-space: normal;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   table.evolution td:last-child {
@@ -1747,8 +1747,8 @@ const decisions = [
   .reason-grid h4 {
     margin: 8px 0 8px;
     font-family: var(--display);
-    font-size: 19px;
-    font-weight: 650;
+    font-size: 20px;
+    font-weight: 500;
     line-height: 1.25;
   }
 
@@ -1770,7 +1770,7 @@ const decisions = [
     margin-top: 12px;
     padding-top: 10px;
     border-top: 1px dashed var(--line-strong);
-    font-size: 15px;
+    font-size: 16px;
   }
 
   @media (max-width: 860px) {
@@ -1796,7 +1796,7 @@ const decisions = [
 
   .issue-grid h3 {
     margin: 8px 0 12px;
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .issue-grid dl {
@@ -1807,14 +1807,14 @@ const decisions = [
 
   .issue-grid dt {
     color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 500;
   }
 
   .issue-grid dd {
     margin: 2px 0 0;
     color: var(--ink-soft);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.55;
     overflow-wrap: anywhere;
   }
@@ -1826,7 +1826,7 @@ const decisions = [
   table.claims tbody th {
     width: 24%;
     white-space: normal;
-    font-weight: 650;
+    font-weight: 500;
   }
 
   table.claims td:nth-child(4) {
@@ -1848,7 +1848,7 @@ const decisions = [
   .sizing h3 {
     margin: 12px 0 10px;
     color: #fff;
-    font-size: 26px;
+    font-size: 28px;
   }
 
   .sizing p:not(.mono-label) {
@@ -1867,7 +1867,7 @@ const decisions = [
     margin: 48px 0 12px;
     padding-top: 20px;
     border-top: 1px solid var(--line-strong);
-    font-size: 26px;
+    font-size: 28px;
   }
 
   .design-doc :global(h3) {
@@ -1894,7 +1894,7 @@ const decisions = [
     overflow-x: auto;
     padding: 14px 16px;
     border-radius: var(--radius-sm);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
   }
 
@@ -1916,10 +1916,8 @@ const decisions = [
   }
 
   .study-page {
-    --display: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
-    --sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
     font-family: var(--sans);
-    font-size: 17px;
+    font-size: 18px;
     letter-spacing: 0;
   }
 
@@ -1935,21 +1933,21 @@ const decisions = [
   }
 
   .study-hero { padding: 48px 0 24px; }
-  .article-label { color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+  .article-label { color: var(--ink-soft); font-size: 16px; font-weight: 500; }
   .article-byline { margin: 20px 0 26px; font-size: 16px; color: var(--ink-soft); }
   .article-byline a, .article-return a { color: var(--accent-strong); text-underline-offset: 4px; }
   .reading-column { font: 20px/1.65 var(--sans); }
   .reading-column > p { margin: 0 0 22px; }
-  .reading-column > h2 { margin: 40px 0 14px; font-size: 28px; font-weight: 600; line-height: 1.24; }
+  .reading-column > h2 { margin: 40px 0 14px; font-size: 28px; font-weight: 400; line-height: 1.24; }
   .report-example { margin: 30px 0 36px; padding: 20px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); font: 16px/1.6 var(--sans); }
-  .report-example figcaption { font-size: 18px; font-weight: 600; }
+  .report-example figcaption { font-size: 18px; font-weight: 500; }
   .report-example > p { margin: 10px 0 16px; color: var(--ink-soft); }
   .report-example table { width: 100%; min-width: 0; border-collapse: collapse; }
-  .report-example th, .report-example td { padding: 10px 8px; font-size: 15px; text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
+  .report-example th, .report-example td { padding: 10px 8px; font-size: 16px; text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
   .report-example th:first-child, .report-example td:first-child { padding-left: 0; }
   .report-example th:last-child, .report-example td:last-child { padding-right: 0; text-align: right; }
-  .technical-reference > summary { margin-top: 40px; padding: 18px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); cursor: pointer; font-size: 18px; font-weight: 600; }
-  .technical-reference > summary span { display: block; margin-left: 20px; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+  .technical-reference > summary { margin-top: 40px; padding: 18px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); cursor: pointer; font-size: 18px; font-weight: 500; }
+  .technical-reference > summary span { display: block; margin-left: 20px; font-size: 16px; font-weight: 400; color: var(--ink-soft); }
   .technical-reference[open] > summary { margin-bottom: 32px; }
   .technical-reference[open] .hero-facts { border-top: 0; }
   .article-return { padding: 28px 0 60px; font-size: 16px; }
@@ -1959,8 +1957,8 @@ const decisions = [
     margin: 0;
     color: var(--ink-soft);
     font-family: var(--sans);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 500;
     text-transform: none;
   }
 
@@ -1974,7 +1972,7 @@ const decisions = [
     max-width: 18ch;
     margin: 18px 0 0;
     font-size: 52px;
-    font-weight: 650;
+    font-weight: 400;
     line-height: 1.02;
   }
 
@@ -1983,7 +1981,7 @@ const decisions = [
     margin: 24px 0 0;
     color: var(--ink-soft);
     font-family: var(--sans);
-    font-size: 22px;
+    font-size: 20px;
     line-height: 1.55;
   }
 
@@ -1998,8 +1996,8 @@ const decisions = [
   /* Each value sits at the foot of its cell, so a label that wraps to two lines
      (Target throughput, 500-question runs) no longer drops its value out of line. */
   .hero-facts div { display: flex; flex-direction: column; padding: 16px 16px 0 0; }
-  .hero-facts dt { color: var(--ink-faint); font-size: 13px; }
-  .hero-facts dd { margin: auto 0 0; padding-top: 6px; font-family: var(--display); font-size: 24px; font-weight: 650; }
+  .hero-facts dt { color: var(--ink-faint); font-size: 14px; }
+  .hero-facts dd { margin: auto 0 0; padding-top: 6px; font-family: var(--display); font-size: 28px; font-weight: 400; }
 
   .study-nav {
     background: var(--paper);
@@ -2020,7 +2018,7 @@ const decisions = [
     gap: 8px;
     color: var(--ink-soft);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
   }
 
@@ -2039,7 +2037,7 @@ const decisions = [
   .section-intro h2 {
     margin: 14px 0 0;
     font-size: clamp(30px, 3.4vw, 40px);
-    font-weight: 650;
+    font-weight: 400;
     line-height: 1.1;
   }
   .section-intro > p:not(.eyebrow) { margin: 18px 0 0; color: var(--ink-soft); line-height: 1.6; }
@@ -2075,11 +2073,11 @@ const decisions = [
     background: var(--paper);
   }
 
-  .arch-services h3 { margin: 10px 0 6px; font-size: 21px; }
+  .arch-services h3 { margin: 10px 0 6px; font-size: 20px; }
   .arch-services > li > p { margin: 0; color: var(--ink-soft); line-height: 1.5; }
   .arch-services ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; padding: 0; list-style: none; }
-  .arch-services ul li { padding: 3px 9px; border-radius: 999px; background: var(--panel-2); font-size: 13px; }
-  .arch-services .arch-load { padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 15px; }
+  .arch-services ul li { padding: 3px 9px; border-radius: 999px; background: var(--panel-2); font-size: 14px; }
+  .arch-services .arch-load { padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 16px; }
 
   .arch-external {
     margin-top: 16px;
@@ -2098,10 +2096,10 @@ const decisions = [
   }
 
   .arch-external li { display: grid; gap: 4px; }
-  .arch-external strong { font-size: 15px; }
+  .arch-external strong { font-size: 16px; }
   .arch-external span { color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
 
-  .arch figcaption { max-width: 80ch; margin-top: 16px; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
+  .arch figcaption { max-width: 80ch; margin-top: 16px; color: var(--ink-soft); font-size: 16px; line-height: 1.55; }
 
   .reasoning-chain {
     display: grid;
@@ -2114,8 +2112,8 @@ const decisions = [
   }
 
   .reasoning-chain li { padding: 18px 18px 0 0; }
-  .reasoning-chain span { font-family: var(--display); font-size: 20px; font-weight: 650; }
-  .reasoning-chain p { margin: 8px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+  .reasoning-chain span { font-family: var(--display); font-size: 20px; font-weight: 500; }
+  .reasoning-chain p { margin: 8px 0 0; color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
 
   .math-band {
     display: grid;
@@ -2142,7 +2140,7 @@ const decisions = [
     margin-top: 48px;
   }
 
-  .two-col h3 { margin: 0 0 12px; font-size: 22px; }
+  .two-col h3 { margin: 0 0 12px; font-size: 20px; }
   .two-col p { margin: 0; line-height: 1.65; }
 
   .tick-list { margin: 0; padding-left: 18px; }
@@ -2150,10 +2148,14 @@ const decisions = [
 
   .table-wrap { margin-top: 36px; overflow-x: auto; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--paper); }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; background: var(--paper); }
+  /* Tables and inline code sit at the 16px list size, under the 18px reading text, and long
+     identifiers may break anywhere so a phone never scrolls sideways. */
+  .study-page :global(td) { font-size: 16px; }
+  .study-page :global(:not(pre) > code) { font-size: 16px; overflow-wrap: anywhere; }
   th, td { padding: 12px 14px; border-bottom: 1px solid var(--line-strong); text-align: left; vertical-align: top; }
-  thead th { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
-  tbody th { font-weight: 650; white-space: nowrap; }
+  thead th { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+  tbody th { font-weight: 500; white-space: nowrap; }
 
   .definition-band {
     margin-top: 48px;
@@ -2173,7 +2175,7 @@ const decisions = [
   }
 
   .formula-grid div { padding: 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
-  .formula-grid dt { color: var(--ink); font-size: 15px; font-weight: 600; }
+  .formula-grid dt { color: var(--ink); font-size: 16px; font-weight: 500; }
   .formula-grid dd { margin: 8px 0 0; font-size: 16px; overflow-x: auto; }
 
   .sizing p:not(.mono-label) + p { margin-top: 12px; }
@@ -2186,15 +2188,15 @@ const decisions = [
     margin: 28px 0 0;
   }
   .glance div { padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--paper); }
-  .glance dt { color: var(--ink); font-size: 15px; font-weight: 600; }
-  .glance dd { margin: 8px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+  .glance dt { color: var(--ink); font-size: 16px; font-weight: 500; }
+  .glance dd { margin: 8px 0 0; color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
 
   /* ---------- workload model and retry semantics ---------- */
   table.workload-table caption,
   table.retry-table caption { caption-side: top; padding: 0 0 10px; text-align: left; color: var(--ink-soft); font-size: 14px; }
   table.workload-table td { font-variant-numeric: tabular-nums; }
-  .src { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--ink-soft); font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .src-estimate { background: rgba(0, 102, 204, 0.14); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-strong); }
+  .src { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--ink-soft); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .src-estimate { background: var(--accent-tint); color: var(--ink-body); }
   .status-split {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2215,7 +2217,7 @@ const decisions = [
   }
 
   .src-undisclosed { background: transparent; border: 1px dashed var(--line-strong); }
-  table.retry-table th[scope="row"] { width: 30%; white-space: normal; font-weight: 650; }
+  table.retry-table th[scope="row"] { width: 30%; white-space: normal; font-weight: 500; }
   table.retry-table td:last-child { color: var(--ink-soft); }
 
   @media (max-width: 860px) {
@@ -2244,7 +2246,7 @@ const decisions = [
     min-width: 0;
   }
   .formula { overflow-x: auto; }
-  .formula-note { margin: 0; color: var(--ink-faint); font-size: 13px; }
+  .formula-note { margin: 0; color: var(--ink-faint); font-size: 14px; }
 
   /* ---------- judge alignment ---------- */
   .alignment-defs {
@@ -2254,7 +2256,7 @@ const decisions = [
     margin: 36px 0 0;
   }
   .alignment-defs div { padding: 18px 0 0; border-top: 3px solid var(--ink); }
-  .alignment-defs dt { font-family: var(--display); font-size: 19px; font-weight: 650; }
+  .alignment-defs dt { font-family: var(--display); font-size: 20px; font-weight: 500; }
   .alignment-defs dd { margin: 6px 0 0; color: var(--ink-soft); line-height: 1.55; }
 
   .agreement-figure { margin: 48px 0 0; }
@@ -2273,11 +2275,11 @@ const decisions = [
   .tick-swatch { width: 2px; height: 16px; border-radius: 0; background: repeating-linear-gradient(to bottom, var(--ink-soft) 0 3px, transparent 3px 5px); }
   .agreement-scroll { overflow-x: auto; }
   .agreement-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; min-width: 0; }
-  .panel-title { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
+  .panel-title { margin: 0 0 6px; font-size: 16px; font-weight: 500; }
   .agreement-panels :global(.agreement-svg) { display: block; width: 100%; height: auto; }
   .agreement-panels :global(.agreement-svg .grid) { stroke: var(--line); stroke-width: 1; }
   .agreement-panels :global(.agreement-svg .tick) { fill: var(--ink-faint); font-size: 11px; font-family: var(--sans); }
-  .agreement-panels :global(.agreement-svg .cat) { fill: var(--ink); font-size: 13px; font-weight: 600; font-family: var(--sans); }
+  .agreement-panels :global(.agreement-svg .cat) { fill: var(--ink); font-size: 14px; font-weight: 500; font-family: var(--sans); }
   .agreement-panels :global(.agreement-svg .n) { fill: var(--ink-faint); font-size: 11px; font-family: var(--sans); }
   .agreement-panels :global(.agreement-svg .val) { fill: var(--ink-soft); font-size: 11px; font-family: var(--sans); }
   .agreement-panels :global(.agreement-svg .random) { stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: 3 2; }
@@ -2289,11 +2291,11 @@ const decisions = [
     align-items: baseline;
     margin-top: 12px;
     color: var(--ink-soft);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
   }
   .chart-data { margin-top: 12px; }
-  .chart-data summary { cursor: pointer; color: var(--accent-strong); font-size: 14px; font-weight: 600; }
+  .chart-data summary { cursor: pointer; color: var(--accent-strong); font-size: 14px; font-weight: 500; }
   .chart-data .table-wrap { margin-top: 12px; }
 
   table.alignment-table caption { caption-side: top; padding: 0 0 10px; text-align: left; color: var(--ink-soft); font-size: 14px; }
@@ -2308,8 +2310,8 @@ const decisions = [
     list-style: none;
   }
   .finding-list > li { padding: 20px; border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); border-radius: var(--radius-sm); }
-  .finding-list h3 { margin: 0 0 10px; font-size: 19px; }
-  .finding-list p { margin: 0; color: var(--ink-soft); line-height: 1.6; font-size: 15px; }
+  .finding-list h3 { margin: 0 0 10px; font-size: 20px; }
+  .finding-list p { margin: 0; color: var(--ink-soft); line-height: 1.6; font-size: 16px; }
   .method-note { color: var(--ink-soft); font-size: 14px; }
 
   @media (max-width: 860px) {
@@ -2327,7 +2329,7 @@ const decisions = [
   }
 
   .decision-grid div { padding: 18px 0; border-top: 1px solid var(--line-strong); }
-  .decision-grid dt { font-family: var(--display); font-size: 19px; font-weight: 650; }
+  .decision-grid dt { font-family: var(--display); font-size: 20px; font-weight: 500; }
   .decision-grid dd { margin: 6px 0 0; color: var(--ink-soft); line-height: 1.55; }
 
   .staff-lesson {
@@ -2336,7 +2338,7 @@ const decisions = [
     border-top: 3px solid var(--ink);
   }
 
-  .staff-lesson h3 { max-width: 30ch; margin: 14px 0 14px; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; }
+  .staff-lesson h3 { max-width: 30ch; margin: 14px 0 14px; font-size: clamp(24px, 3vw, 28px); line-height: 1.15; }
   .staff-lesson p:not(.eyebrow) { max-width: 72ch; margin: 0; color: var(--ink-soft); line-height: 1.65; }
 
   @media (max-width: 1024px) {
@@ -2358,8 +2360,8 @@ const decisions = [
     .hero-facts dd { font-size: 20px; }
     .study-hero { padding-top: 30px; }
     .study-hero h1 { font-size: 36px; line-height: 1.12; }
-    .hero-lede { font-size: 21px; }
-    .reading-column { font-size: 19px; line-height: 1.65; }
+    .hero-lede { font-size: 20px; }
+    .reading-column { font-size: 20px; line-height: 1.65; }
     .reading-column > h2 { font-size: 25px; margin-top: 32px; }
     .reasoning-chain,
     .arch-external ul { grid-template-columns: minmax(0, 1fr); }
@@ -2475,7 +2477,7 @@ const decisions = [
       margin-bottom: 2px;
       color: var(--ink-soft);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
     }
     .table-wrap { overflow-x: visible; }
 

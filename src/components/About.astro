@@ -73,16 +73,16 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
 <style>
   /* Background: a black band, centred, like the closing chapter of a product page. */
   .backstory { width: var(--content); margin: 0 auto; padding: 130px 0; text-align: center; }
-  .backstory h2 { max-width: 20ch; margin: 0 auto; font: 600 clamp(36px, 5vw, 56px)/1.07 var(--display); letter-spacing: -0.035em; color: var(--night-ink); }
+  .backstory h2 { max-width: 20ch; margin: 0 auto; font: 400 clamp(36px, 5vw, 56px)/1.1 var(--display); letter-spacing: -0.03em; color: var(--night-ink); }
   .backstory > div { display: grid; justify-items: center; }
-  .backstory .backstory-lede { margin-top: 8px; font: 600 clamp(24px, 3vw, 36px)/1.15 var(--display); letter-spacing: -0.03em; color: var(--night-soft); }
-  .backstory p { max-width: 36em; font-size: 19px; line-height: 1.55; color: var(--night-soft); }
+  .backstory .backstory-lede { margin-top: 8px; font: 400 clamp(24px, 3vw, 36px)/1.2 var(--display); letter-spacing: -0.02em; color: var(--night-soft); }
+  .backstory p { max-width: 36em; font-size: 18px; line-height: 1.55; color: var(--night-soft); }
   .backstory p + p { margin-top: 24px; }
-  .backstory .pronunciation { font-size: 15px; color: #d2d2d7; }
-  .backstory a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: 17px; color: var(--accent-on-dark); text-decoration: none; }
+  .backstory .pronunciation { font-size: 14px; color: #d2d2d7; }
+  .backstory a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: 16px; color: var(--accent-on-dark); text-decoration: none; }
   .backstory a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .backstory a:focus-visible { outline-color: var(--accent-on-dark); }
-  @media (max-width: 700px) { .backstory { padding: 80px 0; } .backstory p { font-size: 17px; } }
+  @media (max-width: 700px) { .backstory { padding: 80px 0; } .backstory p { font-size: 16px; } }
 
   .about-grid {
     display: grid;
@@ -94,7 +94,7 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
   .about-copy {
     max-width: 60ch;
     font-family: var(--display);
-    font-size: 23px;
+    font-size: 20px;
     font-weight: 400;
     line-height: 1.42;
     letter-spacing: 0;
@@ -110,7 +110,7 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
   }
 
   .about-copy strong {
-    color: var(--accent);
+    color: var(--ink);
     font-weight: 600;
   }
 
@@ -135,14 +135,13 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
     color: var(--ink-faint);
     font-family: var(--sans);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0;
-    text-transform: uppercase;
   }
 
   .capability dd {
     margin: 0;
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .education {
@@ -153,7 +152,7 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
 
   .education-label {
     margin-bottom: var(--s3);
-    color: var(--accent);
+    color: var(--ink-soft);
   }
 
   .education-list {
@@ -167,14 +166,14 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
     margin: 0;
     font-family: var(--display);
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0;
   }
 
   .education-school {
     margin: 4px 0 0;
     color: var(--ink);
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .education-meta {
@@ -211,7 +210,7 @@ const { id, paragraphs, capabilities, education, compact = false, pronunciation 
   @media (max-width: 620px) {
     .about-copy {
       text-align: left;
-      font-size: 21px;
+      font-size: 18px;
     }
 
     .capability {
