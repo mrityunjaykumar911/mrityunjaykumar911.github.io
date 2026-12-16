@@ -10,6 +10,7 @@
     "prepare": "git config core.hooksPath .githooks",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "check:map": "node scripts/check-feature-map.mjs",
     "test:tla": "node scripts/check-tla.mjs",
     "study:c:verify": "node scripts/study-c/tlc.mjs",
     "test:study-c": "node --test scripts/study-c/harness.test.mjs",
