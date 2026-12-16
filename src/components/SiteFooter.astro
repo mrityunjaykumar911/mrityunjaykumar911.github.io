@@ -28,9 +28,8 @@ const { name, year } = Astro.props;
     width: var(--content);
     margin: 0 auto;
     padding: 12px 0 32px;
-    border-top: 1px solid var(--line);
     color: var(--ink-soft);
-    font: 400 12px/1.5 var(--mono);
+    font: 400 14px/1.5 var(--sans);
   }
 
   .site-footer nav {
@@ -45,10 +44,12 @@ const { name, year } = Astro.props;
     min-height: 44px;
     padding-left: 8px; padding-right: 8px;
     color: var(--ink-soft);
+    text-decoration: none;
     text-underline-offset: 4px;
   }
 
   .site-footer a:hover {
     color: var(--ink);
+    text-decoration: underline;
   }
 </style>

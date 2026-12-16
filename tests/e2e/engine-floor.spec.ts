@@ -106,10 +106,12 @@ async function heroGeometry(page: Page) {
     const aside = box('#hero .hero-aside');
     const title = box('#hero .hero-title');
     const facts = [...document.querySelectorAll('#hero .hero-facts dd')].map((el) => el.getBoundingClientRect());
+    const tops = facts.map((r) => Math.round(r.top));
     return {
-      // Wide screens: copy and spec rows side by side. Narrow: the rows follow the copy.
-      sideBySide: aside.left >= copy.right - 1 && Math.abs(aside.bottom - copy.bottom) < copy.height,
+      // DESIGN.md v4: the evidence always follows the copy. Wide screens set its three items in
+      // one row; narrow screens stack them.
       stacked: aside.top >= copy.bottom - 1,
+      factsOneRow: new Set(tops).size === 1,
       titleInside: title.left >= hero.left - 1 && title.right <= hero.right + 1,
       factsInside: facts.length > 0 && facts.every((r) => r.right <= hero.right + 1 && r.left >= hero.left - 1),
       sideways: document.documentElement.scrollWidth - innerWidth,
@@ -133,7 +135,8 @@ for (const viewport of [
     expect(g.sideways).toBeLessThanOrEqual(0);
     expect(g.titleInside).toBe(true);
     expect(g.factsInside).toBe(true);
-    expect(viewport.narrow ? g.stacked : g.sideBySide).toBe(true);
+    expect(g.stacked).toBe(true);
+    expect(g.factsOneRow).toBe(!viewport.narrow);
   });
 }
 

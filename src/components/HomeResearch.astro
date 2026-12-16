@@ -11,7 +11,7 @@ const { id, research } = Astro.props;
 const isExternal = (href?: string) => Boolean(href && /^https?:\/\//.test(href) && !href.includes('mrityunjaykumar911.github.io'));
 const local = (href: string) => (href.includes('mrityunjaykumar911.github.io') ? withBase(new URL(href).pathname) : href);
 
-/* A publication index (DESIGN.md v3): one ruled list, newest first, every entry the same shape.
+/* A publication index (DESIGN.md v4): one ruled list, newest first, every entry the same shape.
    Type, title, venue and year, one line on what it establishes. Only links that leave the site
    carry an arrow. Teaching stays on the detailed résumé. */
 const byTitle = (prefix: string) => research.notes.find((note) => note.title.startsWith(prefix));
@@ -52,7 +52,6 @@ const entries = [
 
 <section class="home-research ed-section" id={id} aria-labelledby={`${id}-title`}>
   <div class="ed-head">
-    <p class="ed-label">What I write</p>
     <div>
       <h2 id={`${id}-title`} class="ed-title">What does a passing check actually establish?</h2>
       <p class="ed-lede">Proposals, studies and notes on evaluation and verification, then the peer-reviewed paper, the patent and an earlier publication.</p>
@@ -87,5 +86,5 @@ const entries = [
   .research-notes { list-style: none; }
   .research-notes li { display: block; }
   /* The newest proposal leads the index: same row, a heavier title. Nothing else is promoted. */
-  .lead-entry h3 { font-size: 24px; }
+  .lead-entry h3 { font-size: 21px; }
 </style>

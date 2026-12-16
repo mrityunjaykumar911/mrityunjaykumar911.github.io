@@ -76,8 +76,8 @@ const {
 </script>
 
 <style>
-  /* Editorial bar (DESIGN.md v3): a solid paper layer with one hairline under it. It is sticky,
-     and the layer is full-bleed, so no page text shows through it while scrolling. */
+  /* Quiet bar (DESIGN.md v4): a solid paper layer, no rule under it. It is sticky, and the layer
+     is full-bleed, so no page text shows through it while scrolling. */
   .site-header {
     position: sticky;
     top: 0;
@@ -104,7 +104,6 @@ const {
     right: calc(50% - 50vw);
     z-index: -1;
     background: var(--paper);
-    border-bottom: 1px solid var(--line);
   }
 
   .wordmark {
@@ -112,8 +111,8 @@ const {
     align-items: center;
     min-height: 44px;
     color: var(--ink);
-    font: 600 16px/1.2 var(--sans);
-    letter-spacing: -0.02em;
+    font: 500 16px/1.2 var(--sans);
+    letter-spacing: -0.015em;
     text-decoration: none;
   }
 
@@ -136,7 +135,7 @@ const {
   /* The one action in the bar: the résumé PDF, in ink, not a button. */
   .site-nav a.nav-action {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .site-nav a.nav-action:hover {
