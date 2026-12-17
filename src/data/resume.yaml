@@ -64,7 +64,7 @@ profile:
       Earlier work covered data platforms, search, model delivery, and embedded
       systems. Today my focus is distributed execution, evaluation, and reliable
       model-serving workflows.
-  contactHeading: Let’s talk about production AI infrastructure.
+  contactHeading: Contact
   contactAreas:
     - Inference engines
     - Rigorous evals

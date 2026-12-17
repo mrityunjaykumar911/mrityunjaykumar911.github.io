@@ -71,3 +71,16 @@ test('detailed resume lists graduate projects apart from publications', async ({
   expect(markdown).toContain('## Graduate Projects');
   for (const title of projectTitles) expect(markdown).toContain(title);
 });
+
+test('homepage headings are direct and the detailed résumé links to its PDF', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#work-title')).toHaveText('Selected engineering work');
+  await expect(page.locator('#research-title')).toHaveText('Research & writing');
+  await expect(page.locator('#contact-title')).toHaveText('Contact');
+  await expect(page.locator('#hero').getByRole('link', { name: 'Full résumé' })).toHaveAttribute('href', '/latest.html');
+
+  await page.goto('/latest.html');
+  await expect(page.locator('.hero-title')).toHaveText('I build infrastructure for reinforcement learning and agent execution.');
+  await expect(page.locator('#hero').getByRole('link', { name: 'Full résumé' })).toHaveCount(0);
+  await expect(page.locator('#hero').getByRole('link', { name: 'Résumé PDF' })).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
+});

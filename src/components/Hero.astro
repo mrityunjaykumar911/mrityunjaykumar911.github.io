@@ -4,11 +4,11 @@ import type { Resume } from '../data/schema';
 
 interface Props {
   profile: Resume['profile'];
-  /** The homepage shows the pronunciation here; the detailed résumé keeps it in Background. */
-  pronounce?: boolean;
+  /** The homepage links to the detailed résumé; that page links to the PDF. */
+  isPublicationHome?: boolean;
 }
 
-const { profile, pronounce = false } = Astro.props;
+const { profile, isPublicationHome = false } = Astro.props;
 const facts = profile.facts ?? [];
 ---
 
@@ -26,7 +26,11 @@ const facts = profile.facts ?? [];
     <div class="hero-actions">
       <a class="hero-primary btn-outline" href="#work">Selected work</a>
       <a class="hero-secondary" href="#research">Papers and writing</a>
-      <a class="hero-secondary" href={withBase('/latest.html')}>Full résumé</a>
+      {isPublicationHome ? (
+        <a class="hero-secondary" href={withBase('/latest.html')}>Full résumé</a>
+      ) : (
+        <a class="hero-secondary" href={profile.resumePdf}>Résumé PDF</a>
+      )}
     </div>
   </div>
 
@@ -44,7 +48,7 @@ const facts = profile.facts ?? [];
       )
     }
 
-    {pronounce && (profile.status || profile.pronunciation) && (
+    {isPublicationHome && (profile.status || profile.pronunciation) && (
       <p class="hero-note">
         {profile.status}
         {profile.pronunciation && <> Pronounced <em>{profile.pronunciation}</em>.</>}
