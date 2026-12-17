@@ -7,18 +7,16 @@ flag: latest
 profile:
   role: Member of Technical Staff
   focus: RL Reward & Evaluation Infrastructure
-  headline: I build the RL Infrastructure and Applied AI systems that keep RL *honest*.
+  headline: I build infrastructure for reinforcement learning and agent execution.
   intro: >-
-    I’m Mrityunjay, a core ML engineer in the San Francisco Bay Area. I work on
-    the RL Infrastructure and evaluation side of RL for tool-using agents, including reward signal
-    correctness, LLM-as-judge grading, multi-turn evaluation, and multimodal
-    tool integration into live rollouts.
+    At Microsoft, I work on reward signal correctness, LLM-as-judge grading,
+    multi-turn evaluation, and multimodal tool execution for PowerPoint’s AI agents.
   tagline: >-
-    Core ML engineer working on the reward and evaluation side of RL for
-    tool-using agents.
+    ML systems engineer working on reinforcement learning and evaluation
+    infrastructure for tool-using agents.
   summary: >-
-    Core ML engineer focused on the reward and evaluation side of RL for
-    tool-using agents: reward signal correctness, LLM-as-judge grading,
+    ML systems engineer focused on reinforcement learning and evaluation
+    infrastructure for tool-using agents: reward signal correctness, LLM-as-judge grading,
     multi-turn evaluation, and multimodal tool integration into live RL
     rollouts. Led early-stage development and evaluation of **Rolis** (EuroSys 2022). Patent holder in storage
     metadata verification.

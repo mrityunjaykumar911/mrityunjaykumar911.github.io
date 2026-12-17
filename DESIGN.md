@@ -54,10 +54,10 @@ The name stays the page's h1, visually hidden, for search and screen readers.
 There is no picture in the hero: no film, no portrait, and never a stock or generated photo.
 
 Every section after the hero has a centered heading and a short lede, then its content on a 960px
-measure. "What I've built" and "What I write" are ruled lists: a grey type label, a title with a
-grey venue line, one sentence. "What I write" is a publication index, newest first, with no
+measure. "Selected engineering work" and "Research & writing" are ruled lists: a grey type label,
+a title with a grey venue line, one sentence. The latter is a publication index, newest first, with no
 promotional cards. "Trajectory" is four eras under one rule. "Next" is a centered statement.
-Contact closes with a centered question and one centered row of links, Email outlined.
+Contact closes with a centered heading and one centered row of links, Email outlined.
 
 Claims stay specific. A headline names the thread or the system, never a category ("frontier AI",
 "at scale"); the rows under it carry the proof.
