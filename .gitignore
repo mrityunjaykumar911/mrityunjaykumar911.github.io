@@ -61,3 +61,6 @@ paper/*.blg
 # Hero video build scratch and GitHub sign-in state (never commit)
 .tmp-hero-build/
 gh-auth.json
+
+# Design benchmark build cache (bench/design/run.mjs)
+.bench-worktrees/

@@ -1,0 +1,45 @@
+{
+  "_comment": "Versions of this site's homepage, oldest first. A ref is any git commit; the runner builds it in .bench-worktrees/. 'Negative control' is a page built to fail every pillar: the run errors if it scores 50 or more. Live sites are passed with --url and are not saved here.",
+  "targets": [
+    {
+      "name": "Dec 5 baseline",
+      "ref": "d689a80",
+      "date": "2026-12-05"
+    },
+    {
+      "name": "Dec 6 product page",
+      "ref": "d976087",
+      "date": "2026-12-06"
+    },
+    {
+      "name": "Dec 12 video hero",
+      "ref": "4de5443",
+      "date": "2026-12-12"
+    },
+    {
+      "name": "Dec 14 editorial v3",
+      "ref": "d3bff7e",
+      "date": "2026-12-14"
+    },
+    {
+      "name": "Dec 16 quiet v4",
+      "ref": "4dabfef",
+      "date": "2026-12-16"
+    },
+    {
+      "name": "Dec 17 personal v5",
+      "ref": "e12d400",
+      "date": "2026-12-17"
+    },
+    {
+      "name": "Dec 18 personal v6",
+      "ref": "c8ea140",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "Negative control",
+      "dir": "bench/design/control",
+      "control": true
+    }
+  ]
+}

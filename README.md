@@ -155,6 +155,15 @@ npm run preview
 
 `npm run build` runs `astro check` before generating the static site.
 
+## Design Benchmark
+
+`npm run bench:design` scores every version of the homepage on seven pillars (reach,
+readability, calm, speed, access, robustness, findability) in a real browser, on every core, and
+says whether each redesign climbed: total up and no pillar down more than 3 points. Six
+redesigns between Dec 5 and Dec 18 2026 went from 88.0 to 98.5, but only the last two climbed;
+the others each lost ground on a pillar. Method, thresholds, the negative control and the limits
+are in [`bench/design/README.md`](bench/design/README.md).
+
 ## Playwright Tests
 
 Install the Chromium test browser once:

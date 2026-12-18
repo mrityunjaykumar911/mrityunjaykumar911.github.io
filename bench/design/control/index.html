@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Negative control for the design benchmark: a page built to fail every pillar. If it ever
+     scores well, the ruler is broken, and bench/design/run.mjs exits with an error. -->
+<html>
+<head><meta charset="utf-8"><title>x</title>
+<style>
+  body { margin: 0; background: #fff; font-family: Georgia, serif; }
+  .banner { height: 700px; background: linear-gradient(90deg, #f0c, #0cf); box-shadow: 0 0 40px #000; border-radius: 24px; }
+  .row { display: flex; width: 1800px; }
+  .card { width: 300px; margin: 8px; padding: 8px; border: 2px solid #ccc; border-radius: 16px; box-shadow: 0 4px 12px #aaa; background: #fafafa; }
+  .t1 { font-size: 11px; color: #bbb; line-height: 1; } .t2 { font-size: 12px; color: #ccc; } .t3 { font-size: 13px; color: #d0d; }
+  .t4 { font-size: 22px; color: #0a0; } .t5 { font-size: 31px; color: #a60; text-align: center; } .t6 { font-size: 9px; color: #eee; }
+  a { color: #9cf; font-size: 10px; }
+  .wide { width: 2400px; font-size: 12px; color: #ccc; line-height: 1.1; }
+</style></head>
+<body>
+  <div class="banner"></div>
+  <div class="row">
+    <div class="card"><span class="t4">Welcome!!!</span><p class="t1">Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor.</p></div>
+    <div class="card"><span class="t5">Synergy</span><p class="t2">Innovative solutions</p><a href="/missing-page">more</a></div>
+    <div class="card"><span class="t3">Stuff</span><p class="t6">Things</p><a href="/also-missing">x</a></div>
+    <div class="card"><span class="t4">More</span><p class="t1">Even more</p></div>
+  </div>
+  <p class="wide">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium totam rem aperiam eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
+  <img src="/nope.png">
+  <script>document.querySelector('.card:last-child').style.opacity = '0';</script>
+</body>
+</html>

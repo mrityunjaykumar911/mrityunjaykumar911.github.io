@@ -30,7 +30,8 @@
     "test:method:vqa": "playwright test --config playwright.vqa.config.ts",
     "hero:build": "node scripts/hero-video/build.mjs",
     "hero:verify": "node scripts/hero-video/verify.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "bench:design": "node bench/design/run.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -51,6 +52,7 @@
     "@ai-sdk/xai": "5.0.48",
     "@playwright/test": "^1.65.1",
     "ai": "7.0.177",
+    "axe-core": "^4.14.1",
     "chrome-aws-lambda": "2.0.2",
     "puppeteer-core": "2.0.0"
   }

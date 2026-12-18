@@ -1,0 +1,1311 @@
+{
+  "generated": "2026-12-18T17:52:21.841Z",
+  "cores": 2,
+  "pillars": [
+    "reach",
+    "readability",
+    "calm",
+    "speed",
+    "access",
+    "robustness",
+    "findability"
+  ],
+  "results": [
+    {
+      "name": "Dec 5 baseline",
+      "ref": "d689a80",
+      "url": null,
+      "date": "2026-12-05",
+      "control": false,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": true,
+            "h1Top": 0.011848341232227487,
+            "what": true,
+            "proof": false,
+            "contact": false,
+            "sizes": 6,
+            "colors": 3,
+            "edges": 7,
+            "decorated": 1,
+            "words": 61
+          },
+          "violations": []
+        },
+        "desktop": {
+          "first": {
+            "who": true,
+            "h1Top": 0.011111111111111112,
+            "what": true,
+            "proof": true,
+            "contact": true,
+            "sizes": 10,
+            "colors": 3,
+            "edges": 20,
+            "decorated": 4,
+            "words": 109
+          },
+          "violations": []
+        }
+      },
+      "speedRaw": {
+        "bytes": 211479,
+        "requests": 5
+      },
+      "pillars": {
+        "reach": {
+          "score": 77.5,
+          "parts": [
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 0,
+              "contact": 0,
+              "nameHigh": 1
+            },
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 1,
+              "nameHigh": 1
+            }
+          ]
+        },
+        "readability": {
+          "score": 74.2,
+          "parts": [
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 0,
+              "lineHeight": 0.75
+            },
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 0.42857142857142855,
+              "lineHeight": 0.75
+            }
+          ]
+        },
+        "calm": {
+          "score": 66.8,
+          "parts": [
+            {
+              "sizes": 0.6666666666666666,
+              "colors": 1,
+              "edges": 0.42857142857142855,
+              "decoration": 0.9166666666666666,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 0,
+              "colors": 1,
+              "edges": 0,
+              "decoration": 0.6666666666666666,
+              "words": 1,
+              "content": 1
+            }
+          ]
+        },
+        "speed": {
+          "score": 97.2,
+          "parts": {
+            "bytes": 1,
+            "js": 0.8587136842105263,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 1
+          }
+        },
+        "access": {
+          "score": 100,
+          "parts": [
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            },
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 100,
+          "parts": {
+            "noSidewaysScroll": 1,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 1,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 100,
+          "parts": {
+            "title": 1,
+            "description": 1,
+            "canonical": 1,
+            "socialCard": 1,
+            "structuredData": 1,
+            "lang": 1,
+            "oneH1": 1,
+            "linksResolve": 1
+          }
+        }
+      },
+      "total": 88
+    },
+    {
+      "name": "Dec 6 product page",
+      "ref": "d976087",
+      "url": null,
+      "date": "2026-12-06",
+      "control": false,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": true,
+            "h1Top": 0.011848341232227487,
+            "what": true,
+            "proof": false,
+            "contact": false,
+            "sizes": 7,
+            "colors": 6,
+            "edges": 4,
+            "decorated": 2,
+            "words": 41
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 8
+            }
+          ]
+        },
+        "desktop": {
+          "first": {
+            "who": true,
+            "h1Top": 0.011111111111111112,
+            "what": true,
+            "proof": false,
+            "contact": true,
+            "sizes": 6,
+            "colors": 5,
+            "edges": 11,
+            "decorated": 3,
+            "words": 38
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7
+            }
+          ]
+        }
+      },
+      "speedRaw": {
+        "bytes": 212271,
+        "requests": 5
+      },
+      "pillars": {
+        "reach": {
+          "score": 66.3,
+          "parts": [
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 0,
+              "contact": 0,
+              "nameHigh": 1
+            },
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 0,
+              "contact": 1,
+              "nameHigh": 1
+            }
+          ]
+        },
+        "readability": {
+          "score": 79.2,
+          "parts": [
+            {
+              "size": 1,
+              "contrast": 0.7741935483870968,
+              "measure": 0.3333333333333333,
+              "lineHeight": 0.75
+            },
+            {
+              "size": 1,
+              "contrast": 0.7313432835820896,
+              "measure": 1,
+              "lineHeight": 0.75
+            }
+          ]
+        },
+        "calm": {
+          "score": 66.1,
+          "parts": [
+            {
+              "sizes": 0.5,
+              "colors": 0.4,
+              "edges": 0.8571428571428571,
+              "decoration": 0.8333333333333334,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 0.6666666666666666,
+              "colors": 0.6,
+              "edges": 0,
+              "decoration": 0.75,
+              "words": 1,
+              "content": 1
+            }
+          ]
+        },
+        "speed": {
+          "score": 97.2,
+          "parts": {
+            "bytes": 1,
+            "js": 0.8587073684210527,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 1
+          }
+        },
+        "access": {
+          "score": 82,
+          "parts": [
+            {
+              "axe": 0.75,
+              "targets": 1,
+              "focus": 0.7
+            },
+            {
+              "axe": 0.75,
+              "targets": 1,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 100,
+          "parts": {
+            "noSidewaysScroll": 1,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 1,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 100,
+          "parts": {
+            "title": 1,
+            "description": 1,
+            "canonical": 1,
+            "socialCard": 1,
+            "structuredData": 1,
+            "lang": 1,
+            "oneH1": 1,
+            "linksResolve": 1
+          }
+        }
+      },
+      "total": 84.4,
+      "verdict": {
+        "delta": -3.6,
+        "drops": [
+          "reach",
+          "access"
+        ],
+        "climbed": false
+      }
+    },
+    {
+      "name": "Dec 12 video hero",
+      "ref": "4de5443",
+      "url": null,
+      "date": "2026-12-12",
+      "control": false,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": true,
+            "h1Top": 0.08802947274881516,
+            "what": true,
+            "proof": false,
+            "contact": false,
+            "sizes": 5,
+            "colors": 7,
+            "edges": 5,
+            "decorated": 3,
+            "words": 46
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7
+            }
+          ]
+        },
+        "desktop": {
+          "first": {
+            "who": true,
+            "h1Top": 0.06,
+            "what": false,
+            "proof": false,
+            "contact": true,
+            "sizes": 3,
+            "colors": 6,
+            "edges": 7,
+            "decorated": 2,
+            "words": 13
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7
+            }
+          ]
+        }
+      },
+      "speedRaw": {
+        "bytes": 353804,
+        "requests": 6
+      },
+      "pillars": {
+        "reach": {
+          "score": 55,
+          "parts": [
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 0,
+              "contact": 0,
+              "nameHigh": 1
+            },
+            {
+              "who": 1,
+              "what": 0,
+              "proof": 0,
+              "contact": 1,
+              "nameHigh": 1
+            }
+          ]
+        },
+        "readability": {
+          "score": 78.5,
+          "parts": [
+            {
+              "size": 1,
+              "contrast": 0.835820895522388,
+              "measure": 0.3333333333333333,
+              "lineHeight": 0.6666666666666666
+            },
+            {
+              "size": 1,
+              "contrast": 0.7777777777777778,
+              "measure": 1,
+              "lineHeight": 0.6666666666666666
+            }
+          ]
+        },
+        "calm": {
+          "score": 50.3,
+          "parts": [
+            {
+              "sizes": 0.8333333333333334,
+              "colors": 0.2,
+              "edges": 0.7142857142857143,
+              "decoration": 0.75,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 1,
+              "colors": 0.4,
+              "edges": 0.42857142857142855,
+              "decoration": 0.8333333333333334,
+              "words": 0.8666666666666667,
+              "content": 0.43333333333333335
+            }
+          ]
+        },
+        "speed": {
+          "score": 97.2,
+          "parts": {
+            "bytes": 1,
+            "js": 0.8587136842105263,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 1
+          }
+        },
+        "access": {
+          "score": 83,
+          "parts": [
+            {
+              "axe": 0.75,
+              "targets": 1,
+              "focus": 0.8
+            },
+            {
+              "axe": 0.75,
+              "targets": 1,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 100,
+          "parts": {
+            "noSidewaysScroll": 1,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 1,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 100,
+          "parts": {
+            "title": 1,
+            "description": 1,
+            "canonical": 1,
+            "socialCard": 1,
+            "structuredData": 1,
+            "lang": 1,
+            "oneH1": 1,
+            "linksResolve": 1
+          }
+        }
+      },
+      "total": 80.6,
+      "verdict": {
+        "delta": -3.8,
+        "drops": [
+          "reach",
+          "calm"
+        ],
+        "climbed": false
+      }
+    },
+    {
+      "name": "Dec 14 editorial v3",
+      "ref": "d3bff7e",
+      "url": null,
+      "date": "2026-12-14",
+      "control": false,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": true,
+            "h1Top": 0.09276880924170616,
+            "what": true,
+            "proof": true,
+            "contact": false,
+            "sizes": 6,
+            "colors": 6,
+            "edges": 4,
+            "decorated": 2,
+            "words": 86
+          },
+          "violations": []
+        },
+        "desktop": {
+          "first": {
+            "who": true,
+            "h1Top": 0.06444444444444444,
+            "what": true,
+            "proof": true,
+            "contact": true,
+            "sizes": 7,
+            "colors": 6,
+            "edges": 16,
+            "decorated": 3,
+            "words": 109
+          },
+          "violations": []
+        }
+      },
+      "speedRaw": {
+        "bytes": 403025,
+        "requests": 7
+      },
+      "pillars": {
+        "reach": {
+          "score": 88.8,
+          "parts": [
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 0,
+              "nameHigh": 1
+            },
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 1,
+              "nameHigh": 1
+            }
+          ]
+        },
+        "readability": {
+          "score": 77.3,
+          "parts": [
+            {
+              "size": 0.5444444444444444,
+              "contrast": 1,
+              "measure": 0.4444444444444444,
+              "lineHeight": 0.8181818181818182
+            },
+            {
+              "size": 0.5555555555555556,
+              "contrast": 1,
+              "measure": 1,
+              "lineHeight": 0.8181818181818182
+            }
+          ]
+        },
+        "calm": {
+          "score": 64.1,
+          "parts": [
+            {
+              "sizes": 0.6666666666666666,
+              "colors": 0.4,
+              "edges": 0.8571428571428571,
+              "decoration": 0.8333333333333334,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 0.5,
+              "colors": 0.4,
+              "edges": 0,
+              "decoration": 0.75,
+              "words": 1,
+              "content": 1
+            }
+          ]
+        },
+        "speed": {
+          "score": 93.4,
+          "parts": {
+            "bytes": 1,
+            "js": 0.8584978947368421,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 0.812714
+          }
+        },
+        "access": {
+          "score": 100,
+          "parts": [
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            },
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 100,
+          "parts": {
+            "noSidewaysScroll": 1,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 1,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 100,
+          "parts": {
+            "title": 1,
+            "description": 1,
+            "canonical": 1,
+            "socialCard": 1,
+            "structuredData": 1,
+            "lang": 1,
+            "oneH1": 1,
+            "linksResolve": 1
+          }
+        }
+      },
+      "total": 89.1,
+      "verdict": {
+        "delta": 8.5,
+        "drops": [
+          "speed"
+        ],
+        "climbed": false
+      }
+    },
+    {
+      "name": "Dec 16 quiet v4",
+      "ref": "4dabfef",
+      "url": null,
+      "date": "2026-12-16",
+      "control": false,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": true,
+            "h1Top": 0.09276880924170616,
+            "what": true,
+            "proof": false,
+            "contact": false,
+            "sizes": 4,
+            "colors": 3,
+            "edges": 3,
+            "decorated": 2,
+            "words": 80
+          },
+          "violations": []
+        },
+        "desktop": {
+          "first": {
+            "who": true,
+            "h1Top": 0.06444444444444444,
+            "what": true,
+            "proof": true,
+            "contact": true,
+            "sizes": 4,
+            "colors": 3,
+            "edges": 14,
+            "decorated": 2,
+            "words": 110
+          },
+          "violations": []
+        }
+      },
+      "speedRaw": {
+        "bytes": 361462,
+        "requests": 6
+      },
+      "pillars": {
+        "reach": {
+          "score": 77.5,
+          "parts": [
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 0,
+              "contact": 0,
+              "nameHigh": 1
+            },
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 1,
+              "nameHigh": 1
+            }
+          ]
+        },
+        "readability": {
+          "score": 88.3,
+          "parts": [
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 0.5555555555555556,
+              "lineHeight": 0.8095238095238095
+            },
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 0.8888888888888888,
+              "lineHeight": 0.8095238095238095
+            }
+          ]
+        },
+        "calm": {
+          "score": 86.7,
+          "parts": [
+            {
+              "sizes": 1,
+              "colors": 1,
+              "edges": 1,
+              "decoration": 0.8333333333333334,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 1,
+              "colors": 1,
+              "edges": 0,
+              "decoration": 0.8333333333333334,
+              "words": 1,
+              "content": 1
+            }
+          ]
+        },
+        "speed": {
+          "score": 95.1,
+          "parts": {
+            "bytes": 1,
+            "js": 0.8586936842105263,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 0.893912
+          }
+        },
+        "access": {
+          "score": 100,
+          "parts": [
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            },
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 100,
+          "parts": {
+            "noSidewaysScroll": 1,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 1,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 100,
+          "parts": {
+            "title": 1,
+            "description": 1,
+            "canonical": 1,
+            "socialCard": 1,
+            "structuredData": 1,
+            "lang": 1,
+            "oneH1": 1,
+            "linksResolve": 1
+          }
+        }
+      },
+      "total": 92.5,
+      "verdict": {
+        "delta": 3.4,
+        "drops": [
+          "reach"
+        ],
+        "climbed": false
+      }
+    },
+    {
+      "name": "Dec 17 personal v5",
+      "ref": "e12d400",
+      "url": null,
+      "date": "2026-12-17",
+      "control": false,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": true,
+            "h1Top": 0.09276880924170616,
+            "what": true,
+            "proof": true,
+            "contact": false,
+            "sizes": 4,
+            "colors": 3,
+            "edges": 3,
+            "decorated": 1,
+            "words": 108
+          },
+          "violations": []
+        },
+        "desktop": {
+          "first": {
+            "who": true,
+            "h1Top": 0.06444444444444444,
+            "what": true,
+            "proof": true,
+            "contact": true,
+            "sizes": 4,
+            "colors": 3,
+            "edges": 10,
+            "decorated": 1,
+            "words": 165
+          },
+          "violations": []
+        }
+      },
+      "speedRaw": {
+        "bytes": 361379,
+        "requests": 6
+      },
+      "pillars": {
+        "reach": {
+          "score": 88.8,
+          "parts": [
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 0,
+              "nameHigh": 1
+            },
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 1,
+              "nameHigh": 1
+            }
+          ]
+        },
+        "readability": {
+          "score": 93.8,
+          "parts": [
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 0.75,
+              "lineHeight": 1
+            },
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 0.75,
+              "lineHeight": 1
+            }
+          ]
+        },
+        "calm": {
+          "score": 87.7,
+          "parts": [
+            {
+              "sizes": 1,
+              "colors": 1,
+              "edges": 1,
+              "decoration": 0.9166666666666666,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 1,
+              "colors": 1,
+              "edges": 0,
+              "decoration": 0.9166666666666666,
+              "words": 0.94,
+              "content": 1
+            }
+          ]
+        },
+        "speed": {
+          "score": 95.1,
+          "parts": {
+            "bytes": 1,
+            "js": 0.8587073684210527,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 0.893912
+          }
+        },
+        "access": {
+          "score": 100,
+          "parts": [
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            },
+            {
+              "axe": 1,
+              "targets": 1,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 100,
+          "parts": {
+            "noSidewaysScroll": 1,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 1,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 100,
+          "parts": {
+            "title": 1,
+            "description": 1,
+            "canonical": 1,
+            "socialCard": 1,
+            "structuredData": 1,
+            "lang": 1,
+            "oneH1": 1,
+            "linksResolve": 1
+          }
+        }
+      },
+      "total": 95.1,
+      "verdict": {
+        "delta": 2.6,
+        "drops": [],
+        "climbed": true
+      }
+    },
+    {
+      "name": "Dec 18 personal v6",
+      "ref": "c8ea140",
+      "url": null,
+      "date": "2026-12-18",
+      "control": false,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": true,
+            "h1Top": 0.0630368779620853,
+            "what": true,
+            "proof": true,
+            "contact": true,
+            "sizes": 3,
+            "colors": 3,
+            "edges": 2,
+            "decorated": 0,
+            "words": 126
+          },
+          "violations": []
+        },
+        "desktop": {
+          "first": {
+            "who": true,
+            "h1Top": 0.10355902777777778,
+            "what": true,
+            "proof": true,
+            "contact": true,
+            "sizes": 3,
+            "colors": 3,
+            "edges": 2,
+            "decorated": 0,
+            "words": 126
+          },
+          "violations": []
+        }
+      },
+      "speedRaw": {
+        "bytes": 361681,
+        "requests": 6
+      },
+      "pillars": {
+        "reach": {
+          "score": 100,
+          "parts": [
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 1,
+              "nameHigh": 1
+            },
+            {
+              "who": 1,
+              "what": 1,
+              "proof": 1,
+              "contact": 1,
+              "nameHigh": 1
+            }
+          ]
+        },
+        "readability": {
+          "score": 95.9,
+          "parts": [
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 0.6666666666666666,
+              "lineHeight": 1
+            },
+            {
+              "size": 1,
+              "contrast": 1,
+              "measure": 1,
+              "lineHeight": 1
+            }
+          ]
+        },
+        "calm": {
+          "score": 100,
+          "parts": [
+            {
+              "sizes": 1,
+              "colors": 1,
+              "edges": 1,
+              "decoration": 1,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 1,
+              "colors": 1,
+              "edges": 1,
+              "decoration": 1,
+              "words": 1,
+              "content": 1
+            }
+          ]
+        },
+        "speed": {
+          "score": 95.1,
+          "parts": {
+            "bytes": 1,
+            "js": 0.8587073684210527,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 0.893912
+          }
+        },
+        "access": {
+          "score": 98.8,
+          "parts": [
+            {
+              "axe": 1,
+              "targets": 0.9375,
+              "focus": 1
+            },
+            {
+              "axe": 1,
+              "targets": 0.9375,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 100,
+          "parts": {
+            "noSidewaysScroll": 1,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 1,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 100,
+          "parts": {
+            "title": 1,
+            "description": 1,
+            "canonical": 1,
+            "socialCard": 1,
+            "structuredData": 1,
+            "lang": 1,
+            "oneH1": 1,
+            "linksResolve": 1
+          }
+        }
+      },
+      "total": 98.5,
+      "verdict": {
+        "delta": 3.4,
+        "drops": [],
+        "climbed": true
+      }
+    },
+    {
+      "name": "Negative control",
+      "ref": null,
+      "url": null,
+      "date": null,
+      "control": true,
+      "viewports": {
+        "phone": {
+          "first": {
+            "who": false,
+            "h1Top": 1,
+            "what": true,
+            "proof": false,
+            "contact": false,
+            "sizes": 7,
+            "colors": 7,
+            "edges": 4,
+            "decorated": 4,
+            "words": 102
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7
+            },
+            {
+              "id": "html-has-lang",
+              "impact": "serious",
+              "nodes": 1
+            },
+            {
+              "id": "image-alt",
+              "impact": "critical",
+              "nodes": 1
+            }
+          ]
+        },
+        "desktop": {
+          "first": {
+            "who": false,
+            "h1Top": 1,
+            "what": true,
+            "proof": false,
+            "contact": false,
+            "sizes": 7,
+            "colors": 7,
+            "edges": 4,
+            "decorated": 4,
+            "words": 102
+          },
+          "violations": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 6
+            },
+            {
+              "id": "html-has-lang",
+              "impact": "serious",
+              "nodes": 1
+            },
+            {
+              "id": "image-alt",
+              "impact": "critical",
+              "nodes": 1
+            }
+          ]
+        }
+      },
+      "speedRaw": {
+        "bytes": 1541,
+        "requests": 2
+      },
+      "pillars": {
+        "reach": {
+          "score": 22.5,
+          "parts": [
+            {
+              "who": 0,
+              "what": 1,
+              "proof": 0,
+              "contact": 0,
+              "nameHigh": 0
+            },
+            {
+              "who": 0,
+              "what": 1,
+              "proof": 0,
+              "contact": 0,
+              "nameHigh": 0
+            }
+          ]
+        },
+        "readability": {
+          "score": 20,
+          "parts": [
+            {
+              "size": 0.3,
+              "contrast": 0,
+              "measure": 0.5,
+              "lineHeight": 0
+            },
+            {
+              "size": 0.3,
+              "contrast": 0,
+              "measure": 0.5,
+              "lineHeight": 0
+            }
+          ]
+        },
+        "calm": {
+          "score": 64.5,
+          "parts": [
+            {
+              "sizes": 0.5,
+              "colors": 0.2,
+              "edges": 0.8571428571428571,
+              "decoration": 0.6666666666666666,
+              "words": 1,
+              "content": 1
+            },
+            {
+              "sizes": 0.5,
+              "colors": 0.2,
+              "edges": 0.8571428571428571,
+              "decoration": 0.6666666666666666,
+              "words": 1,
+              "content": 1
+            }
+          ]
+        },
+        "speed": {
+          "score": 100,
+          "parts": {
+            "bytes": 1,
+            "js": 1,
+            "requests": 1,
+            "layoutShift": 1,
+            "fonts": 1
+          }
+        },
+        "access": {
+          "score": 56,
+          "parts": [
+            {
+              "axe": 0.6,
+              "targets": 0,
+              "focus": 1
+            },
+            {
+              "axe": 0.6,
+              "targets": 0,
+              "focus": 1
+            }
+          ]
+        },
+        "robustness": {
+          "score": 70,
+          "parts": {
+            "noSidewaysScroll": 0.2,
+            "withoutJavaScript": 1,
+            "nothingStrandedHidden": 0.6,
+            "reducedMotion": 1
+          }
+        },
+        "findability": {
+          "score": 0,
+          "parts": {
+            "title": 0,
+            "description": 0,
+            "canonical": 0,
+            "socialCard": 0,
+            "structuredData": 0,
+            "lang": 0,
+            "oneH1": 0,
+            "linksResolve": 0
+          }
+        }
+      },
+      "total": 47.6
+    }
+  ]
+}
