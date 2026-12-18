@@ -1,48 +1,95 @@
 ---
 import { withBase } from '../lib/url';
-import type { Resume } from '../data/schema';
+import type { Link, Resume } from '../data/schema';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   profile: Resume['profile'];
   /** The homepage links to the detailed résumé; that page links to the PDF. */
   isPublicationHome?: boolean;
+  /** Homepage (DESIGN.md v6): the ways to reach me, as icons under the bio. */
+  links?: Link[];
 }
 
-const { profile, isPublicationHome = false } = Astro.props;
+const { profile, isPublicationHome = false, links = [] } = Astro.props;
 const facts = profile.facts ?? [];
+const reverseEmail = (href: string) => href.replace(/^mailto:/, '').split('').reverse().join('');
+// LinkedIn and GitHub, then Email, then the full résumé page (not the PDF: that page links to it).
+const iconOrder: Link['icon'][] = ['linkedin', 'github', 'mail'];
+const heroLinks: Pick<Link, 'label' | 'href' | 'icon'>[] = [
+  ...iconOrder.flatMap((icon) => links.filter((link) => link.icon === icon)),
+  { label: 'Full résumé', href: withBase('/latest.html'), icon: 'file' },
+];
 ---
 
 {/* Two heroes share this component.
-    Homepage (DESIGN.md v5): a personal page. The name is the visible title, then a role line, a
-    two-sentence bio, plain text links and one grey status line, all on the narrow column.
+    Homepage (DESIGN.md v6): a personal page. The name and the theme switch on one line, its
+    pronunciation under it, then a two-sentence bio (the claim, then where I am) and the ways to
+    reach me as icons.
     Detailed résumé (DESIGN.md v4): one centered claim, then the evidence in a row of three.
     No picture in either: no film, and never a stock or generated photo. */}
 <section id="hero" class:list={['hero', { 'hero--personal': isPublicationHome }]} aria-labelledby="hero-title">
   {
     isPublicationHome ? (
-      <h1 id="hero-title" class="hero-name" translate="no">{profile.name}</h1>
+      <div class="hero-head">
+        <h1 id="hero-title" class="hero-name" translate="no">{profile.name}</h1>
+        <ThemeToggle />
+      </div>
     ) : (
       <h1 id="hero-title" class="sr-only" translate="no">{profile.name}</h1>
     )
   }
-  <div class="hero-copy">
-    <p class="hero-kicker">{profile.focus}, {profile.location}</p>
-    <p class="hero-title">{profile.headline}</p>
-    <p class="hero-intro">{profile.intro}</p>
-    <div class="hero-actions">
-      <a class:list={['hero-primary', { 'btn-outline': !isPublicationHome }]} href="#work">Selected work</a>
-      <a class="hero-secondary" href="#research">Papers and writing</a>
-      {isPublicationHome ? (
-        <a class="hero-secondary" href={withBase('/latest.html')}>Full résumé</a>
-      ) : (
-        <a class="hero-secondary" href={profile.resumePdf}>Résumé PDF</a>
-      )}
-    </div>
-  </div>
+  {
+    isPublicationHome && profile.pronunciation && (
+      <p class="hero-note">Pronounced <em>{profile.pronunciation}</em>.</p>
+    )
+  }
+  {
+    isPublicationHome ? (
+      <div class="hero-copy">
+        <p class="hero-intro">
+          <span class="hero-title">{profile.headline}</span> <span class="hero-status">{profile.status}</span>
+        </p>
+        <ul class="hero-links" aria-label="Links">
+          {heroLinks.map((link) => (
+            <li>
+              <a
+                href={link.icon === 'mail' ? '#hero-email' : link.href}
+                id={link.icon === 'mail' ? 'hero-email' : undefined}
+                data-email-reversed={link.icon === 'mail' ? reverseEmail(link.href) : undefined}
+                class:list={{ 'hero-primary': link.icon === 'file' }}
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
+                title={link.label}
+              >
+                <Icon name={link.icon} size={18} />
+                <span class="sr-only">{link.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <noscript>
+          <p class="hero-noscript">Enable JavaScript to reveal my email address, or use the full résumé.</p>
+        </noscript>
+      </div>
+    ) : (
+      <div class="hero-copy">
+        <p class="hero-kicker">{profile.focus}, {profile.location}</p>
+        <p class="hero-title">{profile.headline}</p>
+        <p class="hero-intro">{profile.intro}</p>
+        <div class="hero-actions">
+          <a class="hero-primary btn-outline" href="#work">Selected work</a>
+          <a class="hero-secondary" href="#research">Papers and writing</a>
+          <a class="hero-secondary" href={profile.resumePdf}>Résumé PDF</a>
+        </div>
+      </div>
+    )
+  }
 
-  <div class="hero-aside">
-    {
-      !isPublicationHome && facts.length > 0 && (
+  {
+    !isPublicationHome && facts.length > 0 && (
+      <div class="hero-aside">
         <dl class="hero-facts">
           {facts.map((fact) => (
             <div>
@@ -51,17 +98,21 @@ const facts = profile.facts ?? [];
             </div>
           ))}
         </dl>
-      )
-    }
-
-    {isPublicationHome && (profile.status || profile.pronunciation) && (
-      <p class="hero-note">
-        {profile.status}
-        {profile.pronunciation && <> Pronounced <em>{profile.pronunciation}</em>.</>}
-      </p>
-    )}
-  </div>
+      </div>
+    )
+  }
 </section>
+
+<script>
+  // The address is never printed (formal/policy/policy.json): it ships reversed in
+  // data-email-reversed, and only this turns it into a mailto. Kept inline on purpose, not
+  // imported: a shared import becomes an external module file, the browser renders while it loads,
+  // and pagereveal then fires before DOMContentLoaded (formal/page/PageLoad.tla, H2).
+  document.querySelectorAll<HTMLAnchorElement>('[data-email-reversed]').forEach((link) => {
+    const reversed = link.dataset.emailReversed;
+    if (reversed) link.href = `mailto:${[...reversed].reverse().join('')}`;
+  });
+</script>
 
 <style>
   .hero {
@@ -179,54 +230,56 @@ const facts = profile.facts ?? [];
   }
 
   /* ---- Homepage: the personal column (DESIGN.md v5) ---- */
+  /* ---- Homepage (DESIGN.md v6): name, switch, two-sentence bio, icons ---- */
   .hero--personal {
     width: var(--column);
-    padding: 96px 0 0;
+    padding: 88px 0 0;
     text-align: left;
   }
+  .hero--personal .hero-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .hero--personal .hero-head :global(.theme-toggle) { margin-right: -12px; }
   .hero--personal .hero-name {
     color: var(--ink);
     font: 500 28px/1.2 var(--display);
     letter-spacing: -0.02em;
   }
   .hero--personal .hero-copy { max-width: none; margin: 0; }
-  .hero--personal .hero-kicker { margin-top: 6px; font-size: 14px; }
-  .hero--personal .hero-title {
-    margin-top: 24px;
-    color: var(--ink);
-    font: 400 18px/1.6 var(--sans);
-    letter-spacing: -0.01em;
-  }
   .hero--personal .hero-intro {
     max-width: none;
-    margin: 8px 0 0;
-    color: var(--ink-soft);
-    font-size: 16px;
-    line-height: 1.6;
+    margin: 16px 0 0;
+    color: var(--ink-body);
+    font: 400 16px/1.6 var(--sans);
+    text-wrap: pretty;
   }
-  .hero--personal .hero-actions {
-    justify-content: flex-start;
-    gap: 4px 24px;
-    margin-top: 16px;
+  .hero--personal .hero-title { margin: 0; color: var(--ink); font: inherit; letter-spacing: 0; }
+  .hero--personal .hero-status { color: inherit; }
+  /* The pronunciation sits under the name, as a dictionary entry would. */
+  .hero--personal .hero-note { margin: 2px 0 0; color: var(--ink-soft); font: 400 14px/1.5 var(--sans); }
+  .hero--personal .hero-note em { white-space: nowrap; }
+  .hero-links {
+    display: flex;
+    gap: 4px;
+    margin: 12px 0 0 -12px;
+    padding: 0;
+    list-style: none;
   }
-  .hero--personal .hero-primary,
-  .hero--personal .hero-secondary {
+  .hero-links a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    color: var(--ink);
-    font-size: 16px;
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 5px;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink-soft);
+    transition: color 0.15s ease;
   }
-  .hero--personal .hero-primary:hover,
-  .hero--personal .hero-secondary:hover { color: var(--accent); text-decoration-color: currentColor; }
-  .hero--personal .hero-aside { max-width: none; margin: 4px 0 0; }
-  .hero--personal .hero-note { margin-top: 0; }
+  .hero-links a:hover { color: var(--ink); }
+  .hero-noscript { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
   @media (max-width: 820px) {
     .hero--personal { padding-top: 48px; }
-    .hero--personal .hero-intro { font-size: 16px; }
-    .hero--personal .hero-aside { margin-top: 4px; }
   }
 </style>

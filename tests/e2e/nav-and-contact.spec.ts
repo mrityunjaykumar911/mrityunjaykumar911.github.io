@@ -2,14 +2,17 @@ import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
+// DESIGN.md v6: the bar, its scroll-spy and the Contact section live on the detailed résumé; the
+// homepage has neither (its ways to reach me are the hero icons, tested in profile-port.spec.ts).
+
 test('scroll-spy follows manual scrolling to the end of the page and honors nav clicks', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/latest.html');
   // Read without waiting: at the top of the page no link is current, and that is correct.
   const current = () =>
     page.evaluate(() => document.querySelector('.site-nav a[aria-current="true"]')?.getAttribute('href') ?? null);
   await page.mouse.move(720, 450);
   // Scroll by hand, as a reader does, past Writing and down to the footer.
-  for (let i = 0; i < 80; i++) await page.mouse.wheel(0, 150);
+  for (let i = 0; i < 160; i++) await page.mouse.wheel(0, 150);
   await expect
     .poll(() => page.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2))
     .toBe(true);
@@ -20,7 +23,7 @@ test('scroll-spy follows manual scrolling to the end of the page and honors nav 
   await expect.poll(current).toBe('#about');
   // Scrolling by hand releases the pin: back at the end of the page, Contact is current again.
   await page.waitForTimeout(800);
-  for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 150);
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 150);
   await expect
     .poll(() => page.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2))
     .toBe(true);
@@ -33,7 +36,7 @@ test('scroll-spy follows manual scrolling to the end of the page and honors nav 
 });
 
 test('contact links are fully visible the moment Contact scrolls into view', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/latest.html');
   await page.waitForTimeout(800);
   await page.locator('#contact').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
   // Read on the next frames, before any 700ms fade could finish.

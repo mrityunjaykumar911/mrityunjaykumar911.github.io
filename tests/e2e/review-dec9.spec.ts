@@ -31,7 +31,7 @@ test.describe('P0: math on the paper page', () => {
 });
 
 test.describe('P1: rows and panels', () => {
-  test('work rows set title and years on one line, with org and summary under the title', async ({ page }) => {
+  test('work rows set title and years on one line, and one sentence that opens with the org under it', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.locator('#work').scrollIntoViewIfNeeded();
@@ -46,21 +46,22 @@ test.describe('P1: rows and panels', () => {
       // DESIGN.md v5: a dated list. Title left, years right on the same line, then org and summary.
       const year = (await row.locator('.ed-row-index').boundingBox())!;
       const head = (await row.locator('h3').boundingBox())!;
-      const org = (await row.locator('.ed-row-org').boundingBox())!;
       const body = (await row.locator('.ed-row-body').boundingBox())!;
       // Seen as 2022–2026; read aloud as "2022 to 2026".
       await expect(row.locator('.ed-row-index [aria-hidden="true"]')).toHaveText(/^\d{4}(–\d{4})?$/);
       expect(year.x).toBeGreaterThan(head.x + head.width);
       expect(Math.abs(year.y - head.y)).toBeLessThan(8);
-      expect(org.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
-      expect(body.y).toBeGreaterThanOrEqual(org.y + org.height - 1);
+      // DESIGN.md v6: two lines. The sentence opens with the organisation, inline.
+      expect(body.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
       expect(Math.abs(body.x - head.x)).toBeLessThan(1);
+      await expect(row.locator('.ed-row-body > .ed-row-org')).toHaveCount(1);
+      await expect(row.locator('.ed-row-body')).toHaveText(/^[^.]+: /);
       titleLefts.add(Math.round(head.x));
     }
     expect(titleLefts.size).toBe(1);
   });
 
-  test('every "What I write" entry is one link, and only links that leave the site end in an arrow', async ({ page }) => {
+  test('every "What I write" entry is one link, and only links that leave the site carry an arrow, after the year', async ({ page }) => {
     await page.goto('/');
     const entries = page.locator('#research .research-note');
     const n = await entries.count();
@@ -69,8 +70,11 @@ test.describe('P1: rows and panels', () => {
       const entry = entries.nth(i);
       expect(await entry.evaluate((el) => el.tagName)).toBe('A');
       const href = (await entry.getAttribute('href'))!;
-      const arrow = (await entry.innerText()).trim().endsWith('↗');
-      expect(arrow, href).toBe(/^https?:/.test(href));
+      // DESIGN.md v6: two-line rows, so the arrow sits on the title line, right after the year.
+      const index = (await entry.locator('.ed-row-index').textContent())!;
+      expect(/^\d{4}↗$/.test(index), href).toBe(/^https?:/.test(href));
+      expect(/^\d{4}(↗)?$/.test(index), href).toBe(true);
+      await expect(entry.locator('.ed-row-go'), href).toHaveCount(/^https?:/.test(href) ? 1 : 0);
     }
   });
 });
@@ -121,18 +125,20 @@ test.describe('P1: scroll reveal', () => {
 test.describe('P1 and P2: header, strip and hero actions', () => {
   test('the hero has the only outlined action on the first screen; the nav Résumé is a text link', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    // DESIGN.md v6: the homepage has no bar and no buttons. Its ways out are borderless icons.
     await page.goto('/');
+    await expect(page.locator('.site-nav, .btn-outline')).toHaveCount(0);
+    for (const action of await page.locator('#hero .hero-links a').all()) {
+      await expect(action).toHaveCSS('border-top-width', '0px');
+      await expect(action).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+    // The detailed résumé keeps the bar, whose Résumé is a text link, and the one button shape:
+    // an ink outline, square, unfilled at rest.
+    await page.goto('/latest.html');
     const nav = page.locator('.site-nav a.nav-action');
     await expect(nav).toHaveText('Résumé');
     await expect(nav).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(nav).toHaveCSS('border-top-width', '0px');
-    // DESIGN.md v5: the homepage has no buttons at all. Its hero actions are underlined text links.
-    for (const action of await page.locator('#hero .hero-actions a').all()) {
-      await expect(action).toHaveCSS('border-top-width', '0px');
-      await expect(action).toHaveCSS('text-decoration-line', 'underline');
-    }
-    // The detailed résumé keeps the one button shape: an ink outline, square, unfilled at rest.
-    await page.goto('/latest.html');
     const primary = page.locator('.hero-primary');
     await expect(primary).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(primary).toHaveCSS('border-top-width', '1px');
@@ -140,19 +146,23 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
     await expect(primary).toHaveCSS('border-radius', '0px');
   });
 
-  test('the whole announcement strip opens the item', async ({ page }) => {
+  test('the whole newest item opens it, not just its title', async ({ page }) => {
+    // DESIGN.md v6: the announcement strip is gone; the newest item leads the writing list.
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const strip = await page.locator('.latest-strip').boundingBox();
-    const href = await page.locator('.latest-strip a').getAttribute('href');
-    // Tap near the strip's left edge, well away from "Read it".
-    await page.mouse.click(strip!.x + 12, strip!.y + strip!.height / 2);
+    const row = page.locator('#research .research-note').first();
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.boundingBox())!;
+    const href = await row.getAttribute('href');
+    // Tap the sentence under the title, near the row's left edge.
+    await page.mouse.click(box.x + 12, box.y + box.height - 8);
     await expect(page).toHaveURL(new RegExp(`${href!.replace(/[.?]/g, '\\$&')}$`));
   });
 
   test('the menu button shows × while the drawer is open', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    // DESIGN.md v6: only the detailed résumé has the bar and its menu.
+    await page.goto('/latest.html');
     const button = page.locator('[data-menu-button]');
     await expect(button.locator('.icon-open')).toBeVisible();
     await expect(button.locator('.icon-close')).toBeHidden();
@@ -163,7 +173,16 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
   });
 
   test('the hero text links are full-height tap targets', async ({ page }) => {
+    // DESIGN.md v6: the homepage hero's links are icons, plus the theme switch; each is 44 by 44.
     await page.goto('/');
+    const targets = await page.locator('#hero .hero-links a, #hero .theme-toggle').all();
+    expect(targets.length).toBe(5);
+    for (const link of targets) {
+      const box = (await link.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
+    await page.goto('/latest.html');
     for (const link of await page.locator('.hero-secondary').all()) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }

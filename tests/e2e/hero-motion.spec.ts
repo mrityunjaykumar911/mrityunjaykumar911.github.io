@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Three kinds of motion:
-// 1. Load: a CSS-only hero sequence that ends within 1.3 s (the kicker, the
-//    headline, the lead and the actions rise in, in reading order, and the spec
-//    rows fade in). There is no film and no picture in the hero (DESIGN.md v3).
-// 2. Scroll: sections and cards rise in once as they enter the viewport, and a
-//    thin bar under the sticky header tracks reading progress.
+// 1. Load: a CSS-only hero sequence that ends within 1.3 s. On the detailed résumé the
+//    kicker, headline, lead and actions rise in, in reading order, and the spec rows fade
+//    in; on the homepage (DESIGN.md v6) the bio and the icons rise in under the name.
+//    There is no film and no picture in either hero (DESIGN.md v3).
+// 2. Scroll: sections and cards rise in once as they enter the viewport, and on the
+//    detailed résumé a thin bar under the sticky header tracks reading progress.
 // 3. Moving between pages: a cross-document view transition. Shared elements
 //    (the header) morph; the new page opens in a circle from the tapped
 //    point. Reduced motion skips all three.
@@ -15,7 +16,8 @@ const heroAnimationEnds = (page: Page) =>
     hero.getAnimations({ subtree: true }).map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
 
 test('load: the copy rises in reading order and the spec rows fade in, all within 1.3 s', async ({ page }) => {
-  await page.goto('/');
+  // DESIGN.md v6: the bar and the spec rows are on the detailed résumé; the homepage has its own test below.
+  await page.goto('/latest.html');
   await expect(page.locator('.site-header')).toHaveCSS('animation-name', 'header-in');
   await expect(page.locator('.hero-aside')).toHaveCSS('animation-name', 'stage-in');
   const asideStart = await page.locator('.hero-aside').evaluate((el) =>
@@ -37,10 +39,30 @@ test('load: the copy rises in reading order and the spec rows fade in, all withi
   await expect(page.locator('.hero iframe, .hero video, .hero img')).toHaveCount(0);
 });
 
+test('load: on the homepage the bio and the icons rise in under the name, all within 1.3 s', async ({ page }) => {
+  await page.goto('/');
+  // The name is the first thing painted: it does not move.
+  await expect(page.locator('.hero-name')).toHaveCSS('animation-name', 'none');
+  // The noscript note is not rendered with JavaScript on, so it is not part of the sequence.
+  const delays = await page.locator('.hero-copy > :not(noscript)').evaluateAll((els) =>
+    els.map((el) => Number(el.getAnimations()[0].effect!.getTiming().delay)));
+  expect(delays).toHaveLength(2);
+  expect(delays[1]).toBeGreaterThan(delays[0]);
+  await expect(page.locator('.hero-intro')).toHaveCSS('animation-name', 'detail-in');
+  expect(Math.max(...(await heroAnimationEnds(page)))).toBeLessThanOrEqual(1300);
+  await page.waitForTimeout(1500);
+  const faded = await page.locator('.hero').evaluate((hero) =>
+    [...hero.querySelectorAll('*')].filter((el) => el.getClientRects().length > 0 && Number(getComputedStyle(el).opacity) < 1).length);
+  expect(faded).toBe(0);
+  await expect(page.locator('.hero iframe, .hero video, .hero img')).toHaveCount(0);
+});
+
 test('shared elements carry one unique view-transition name on both hero pages', async ({ page }) => {
   for (const path of ['/', '/latest.html']) {
     await page.goto(path);
-    await expect(page.locator('.site-header'), path).toHaveCSS('view-transition-name', 'site-header');
+    // DESIGN.md v6: only the detailed résumé has the bar, so only there does it morph.
+    if (path === '/') await expect(page.locator('.site-header'), path).toHaveCount(0);
+    else await expect(page.locator('.site-header'), path).toHaveCSS('view-transition-name', 'site-header');
     // The lead differs between pages, so it is not shared (a morph would ghost the text).
     await expect(page.locator('.hero-intro'), path).toHaveCSS('view-transition-name', 'none');
     const names = await page.evaluate(() =>
@@ -117,7 +139,9 @@ test('moving between pages: nothing from the hero flies in', async ({ page }) =>
 });
 
 test('new page waits for its above-the-fold content before the transition snapshot', async ({ page }) => {
-  for (const [path, anchors] of [['/', ['#top', '#hero']], ['/latest.html', ['#top', '#hero']], ['/method.html', ['#top']]] as const) {
+  // DESIGN.md v6: the first screen reaches into the lists, so the résumé pages wait for all of
+  // <main>. Waiting only for #hero let an arrival paint on-screen rows hidden (PageLoad.tla, H2).
+  for (const [path, anchors] of [['/', ['#top', '#main']], ['/latest.html', ['#top', '#main']], ['/method.html', ['#top']]] as const) {
     await page.goto(path);
     const expects = await page.locator('head link[rel="expect"][blocking="render"]').evaluateAll((links) => links.map((l) => l.getAttribute('href')));
     expect(expects, path).toEqual(anchors);
@@ -159,10 +183,13 @@ test('scroll: sections rise in once as they arrive, in a short stagger', async (
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.waitForTimeout(1400);
-  const cards = page.locator('.research-note');
+  // DESIGN.md v6: the work and writing lists start on the first screen; Trajectory is the list
+  // below the fold.
+  const cards = page.locator('.era');
   // Below the fold and not yet seen: held back.
+  await expect(cards.first()).not.toBeInViewport();
   await expect(cards.first()).toHaveCSS('opacity', '0');
-  await page.locator('.research-notes').scrollIntoViewIfNeeded();
+  await page.locator('.timeline').scrollIntoViewIfNeeded();
   await expect(cards.first()).toHaveClass(/is-revealed/);
   const delays = await cards.evaluateAll((els) => els.map((el) => getComputedStyle(el).getPropertyValue('--reveal-delay').trim()));
   expect(new Set(delays).size).toBeGreaterThan(1);
@@ -182,7 +209,8 @@ test('scroll: jumping past content never leaves it hidden', async ({ page }) => 
 });
 
 test('scroll: a bar under the header tracks reading progress', async ({ page }) => {
-  await page.goto('/');
+  // DESIGN.md v6: only the detailed résumé has the bar.
+  await page.goto('/latest.html');
   const progress = () => page.locator('.site-header').evaluate((el) => new DOMMatrix(getComputedStyle(el, '::after').transform).a);
   expect(await progress()).toBe(0);
   await page.evaluate(() => {
@@ -198,6 +226,9 @@ test('reduced motion: nothing is held back for scroll and there is no progress b
   await page.goto('/');
   await expect(page.locator('html')).not.toHaveAttribute('data-reveal');
   await expect(page.locator('.work-entry').first()).toHaveCSS('opacity', '1');
+  // The progress bar lives under the bar, which only the detailed résumé has (DESIGN.md v6).
+  await page.goto('/latest.html');
+  await expect(page.locator('html')).not.toHaveAttribute('data-reveal');
   expect(await page.locator('.site-header').evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
 });
 

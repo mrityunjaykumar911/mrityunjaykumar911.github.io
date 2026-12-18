@@ -11,10 +11,8 @@ import Projects from './Projects.astro';
 import Contact from './Contact.astro';
 import SiteFooter from './SiteFooter.astro';
 import PreviewBanner from './PreviewBanner.astro';
-import LatestStrip from './LatestStrip.astro';
 import HomeResearch from './HomeResearch.astro';
 import Trajectory from './Trajectory.astro';
-import NextStep from './NextStep.astro';
 
 import { resolveResume } from '../data/resume';
 import { stripMarkup } from '../lib/text';
@@ -66,11 +64,11 @@ const title = `${profile.name} | ${profile.role}`;
 const description = stripMarkup(profile.tagline);
 const buildYear = new Date().getFullYear();
 const isPublicationHome = canonicalPath === '/' && !preview.active;
+// The bar only exists on the detailed résumé (DESIGN.md v6).
 const nav = [
   { href: '#work', label: 'Engineering' },
   { href: '#research', label: 'Research' },
-  { href: '#about', label: isPublicationHome ? 'Trajectory' : 'About' },
-  ...(isPublicationHome && profile.next ? [{ href: '#next', label: 'Next' }] : []),
+  { href: '#about', label: 'About' },
   { href: '#contact', label: 'Contact' },
 ];
 const featuredStudy = isPublicationHome
@@ -161,17 +159,22 @@ const consoleHint = `
 `;
 ---
 
+{/* transitionAnchor: first render waits until all of <main> is parsed. In v6 the first screen
+    holds reveal targets (the work list under the short hero), so rendering at #hero let a
+    view-transition arrival paint them hidden and pop them in after the snapshot
+    (formal/page/PageLoad.tla, H2; the reveal script assumes pagereveal follows DOMContentLoaded). */}
 <Base
   title={title}
   description={description}
   image={profile.avatar}
-  transitionAnchor="hero"
+  transitionAnchor="main"
   imageAlt={`Portrait of ${profile.name}, ${profile.role}`}
   imageWidth={1180}
   imageHeight={1475}
   jsonLd={jsonLd}
   noindex={!indexable}
   canonicalPath={canonicalPath}
+  themeable
 >
   {
     redirectFlaggedRequests && (
@@ -187,19 +190,23 @@ const consoleHint = `
 
   {preview.active && <PreviewBanner flags={[...preview.flags]} hidden={hideBanner} />}
 
-  {isPublicationHome && research.latest && <LatestStrip {...research.latest} />}
-
-  <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} column={isPublicationHome} />
+  {/* Homepage (DESIGN.md v6): no bar. The page opens on the name; #top anchors the
+      render-blocking expectation in Base.astro. The newest item (research.latest) leads the
+      writing list instead of sitting in a strip. The detailed résumé keeps the bar. */}
+  {isPublicationHome ? (
+    <div id="top" />
+  ) : (
+    <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} themeToggle />
+  )}
 
   <main id="main">
-    <Hero profile={profile} isPublicationHome={isPublicationHome} />
+    <Hero profile={profile} isPublicationHome={isPublicationHome} links={links} />
     {
       isPublicationHome ? (
         <>
           <SelectedWork />
           <HomeResearch id="research" research={research} />
           <Trajectory id="about" education={education} />
-          {profile.next && <NextStep id="next" next={profile.next} />}
         </>
       ) : (
         <>
@@ -211,7 +218,8 @@ const consoleHint = `
         </>
       )
     }
-    <Contact links={links} heading={profile.contactHeading} column={isPublicationHome} />
+    {/* Homepage: the ways to reach me are the hero's icons. */}
+    {!isPublicationHome && <Contact links={links} heading={profile.contactHeading} />}
   </main>
 
   <SiteFooter name={profile.name} year={buildYear} column={isPublicationHome} />

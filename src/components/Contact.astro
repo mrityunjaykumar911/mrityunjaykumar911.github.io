@@ -51,13 +51,14 @@ const orderedLinks = [...links].sort(
 </section>
 
 <script>
-  // The address is never printed on the page; the Email button is the only way to it.
-  const emailLink = document.querySelector<HTMLAnchorElement>('[data-email-reversed]');
-  const reversedEmail = emailLink?.dataset.emailReversed;
-
-  if (emailLink && reversedEmail) {
-    emailLink.href = `mailto:${[...reversedEmail].reverse().join('')}`;
-  }
+  // The address is never printed (formal/policy/policy.json): it ships reversed in
+  // data-email-reversed, and only this turns it into a mailto. Kept inline on purpose, not
+  // imported: a shared import becomes an external module file, the browser renders while it loads,
+  // and pagereveal then fires before DOMContentLoaded (formal/page/PageLoad.tla, H2).
+  document.querySelectorAll<HTMLAnchorElement>('[data-email-reversed]').forEach((link) => {
+    const reversed = link.dataset.emailReversed;
+    if (reversed) link.href = `mailto:${[...reversed].reverse().join('')}`;
+  });
 </script>
 
 <style>

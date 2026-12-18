@@ -21,16 +21,16 @@ test.describe('homepage hero on first paint', () => {
     await page.goto('/');
     const name = page.getByRole('heading', { level: 1 });
     await expect(name).toHaveText('Mrityunjay Kumar');
-    // DESIGN.md v5: the homepage opens on the name, visibly, then the one-line headline.
+    // DESIGN.md v5 and v6: the homepage opens on the name, visibly, then the headline.
     await expect(name).not.toHaveClass(/sr-only/);
     await expect(name).toBeVisible();
     const nameBox = (await name.boundingBox())!;
     const leadBox = (await page.locator('.hero-title').boundingBox())!;
     expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(leadBox.y);
-    // The lead starts before the actions, so the hero never sits half-built.
+    // The lead starts before the links, so the hero never sits half-built (v6: icon links).
     const delays = await page.evaluate(() => {
       const delay = (el: Element | null) => Number(el?.getAnimations()[0]?.effect?.getTiming().delay ?? NaN);
-      return { lead: delay(document.querySelector('.hero-intro')), actions: delay(document.querySelector('.hero-actions')) };
+      return { lead: delay(document.querySelector('.hero-intro')), actions: delay(document.querySelector('.hero-links')) };
     });
     expect(delays.actions).toBeGreaterThan(delays.lead);
     expect(delays.actions - delays.lead).toBeLessThanOrEqual(200);
@@ -51,22 +51,35 @@ test.describe('homepage hero on first paint', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const rows = page.locator('#research .research-note');
-    // DESIGN.md v5: each row carries its year; the kind of work is in the venue line.
+    // DESIGN.md v6: each row carries its year; the kind of work opens its sentence.
     await expect(rows.first().locator('.ed-row-index')).toHaveText(/^\d{4}$/);
-    await expect(rows.first().locator('.ed-row-org')).toHaveText(/^Proposal/);
+    await expect(rows.first().locator('.ed-row-org')).toHaveText(/^Proposal.*:$/);
     await expect(rows.first()).toHaveAttribute('href', '/studies/run-broke-not-model.html');
     // No promotional panels: one list, and every row has a year, a title, a venue and a line.
     await expect(page.locator('#research .feature-panel, #research .side-panel')).toHaveCount(0);
     const n = await rows.count();
     expect(n).toBeGreaterThanOrEqual(6);
+    // DESIGN.md v6: four rows show; the rest wait behind one quiet button that reveals them and
+    // moves focus to the first one it revealed.
+    const more = page.locator('#research [data-show-more]');
+    await expect(more).toHaveText(`Show ${n - 4} more`);
+    await expect(rows.nth(3)).toBeVisible();
+    await expect(rows.nth(4)).toBeHidden();
+    await more.click();
+    await expect(more).toHaveCount(0);
+    await expect(rows.nth(4)).toBeFocused();
+    await expect(rows.nth(n - 1)).toBeVisible();
     const lefts = new Set<number>();
     for (let i = 0; i < n; i += 1) {
       const row = rows.nth(i);
       for (const part of ['.ed-row-index', 'h3', '.ed-row-org', '.ed-row-body']) await expect(row.locator(part)).toHaveCount(1);
       lefts.add(Math.round((await row.locator('h3').boundingBox())!.x));
     }
-    // Titles share one column edge.
-    expect(lefts.size).toBe(1);
+    // Titles share one column edge, once the rows just revealed have settled.
+    expect(lefts.size).toBeGreaterThanOrEqual(1);
+    await expect
+      .poll(() => rows.locator('h3').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().x))).size))
+      .toBe(1);
   });
 });
 
@@ -141,17 +154,18 @@ test.describe('navigation', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('only the current section is underlined, even with the pointer on another link', async ({ page }) => {
-    await page.goto('/');
+    // DESIGN.md v6: only the detailed résumé has the bar.
+    await page.goto('/latest.html');
     await page.locator('.site-nav a[href="#about"]').click();
-    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('Trajectory');
+    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('About');
     // Move the pointer by coordinates: locator.hover() would scroll the page and change the section.
     const writing = (await page.locator('.site-nav a[href="#research"]').boundingBox())!;
     await page.mouse.move(writing.x + writing.width / 2, writing.y + writing.height / 2);
     await page.waitForTimeout(300);
-    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('Trajectory');
+    await expect(page.locator('.site-nav a[aria-current="true"]')).toHaveText('About');
     const underlined = await page.evaluate(() =>
       [...document.querySelectorAll('.site-nav a')].filter((a) => getComputedStyle(a).textDecorationLine.includes('underline')).map((a) => a.textContent?.trim()));
-    expect(underlined).toEqual(['Trajectory']);
+    expect(underlined).toEqual(['About']);
   });
 
   test('Skip to content works from the keyboard: focus and scroll move to <main>', async ({ page }) => {

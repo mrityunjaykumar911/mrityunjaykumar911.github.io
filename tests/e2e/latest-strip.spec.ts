@@ -1,47 +1,32 @@
 import { expect, test } from '@playwright/test';
 
-// The strip above the bar points at the newest published item (research.latest in resume.yaml).
+// The newest published item (research.latest in resume.yaml). Until DESIGN.md v6 it sat in a strip
+// above the bar; now it leads the writing list, and no page carries a strip.
 
-test('the homepage strip links to the newest item and sits above the bar', async ({ page }) => {
+test('the newest item leads the writing list and opens its page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const strip = page.getByRole('complementary', { name: 'Latest' });
-  await expect(strip).toBeVisible();
-  await expect(strip).toContainText('New research proposal: The Run Broke, Not the Model.');
-  const link = strip.getByRole('link', { name: 'Read it' });
-  await expect(link).toHaveAttribute('href', '/studies/run-broke-not-model.html');
+  const first = page.locator('#research .research-note').first();
+  await expect(first).toBeVisible();
+  await expect(first.locator('h3')).toHaveText('The run broke, not the model.');
+  await expect(first).toHaveAttribute('href', '/studies/run-broke-not-model.html');
+  // A 44px target is not required for a row link, but it must not be cramped.
+  expect((await first.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
-  // Above the sticky bar, and it scrolls away while the bar stays. Measure once the bar has slid in.
-  // (The reading-progress bar is scroll-linked and never finishes, so only time-based animations count.)
-  await expect
-    .poll(() =>
-      page.locator('.site-header').evaluate((el) =>
-        el.getAnimations().filter((a) => a.timeline === document.timeline && a.playState === 'running').length))
-    .toBe(0);
-  const stripBox = (await strip.boundingBox())!;
-  const barBox = (await page.locator('.site-header').boundingBox())!;
-  expect(stripBox.y + stripBox.height).toBeLessThanOrEqual(barBox.y + 1);
-  await page.evaluate(() => scrollTo(0, 600));
-  await expect(strip).not.toBeInViewport();
-  await expect(page.locator('.site-header')).toBeInViewport();
-
-  // One line, and a 44px target that does not make the strip taller.
-  expect(stripBox.height).toBeLessThanOrEqual(48);
-  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-
-  await link.click();
+  await first.click();
   await expect(page).toHaveURL(/\/studies\/run-broke-not-model\.html$/);
 });
 
-test('the strip wraps cleanly on a phone and keeps the lead line on the first screen', async ({ page }) => {
+test('on a phone the name, bio and links fill the first screen with no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await expect(page.getByRole('complementary', { name: 'Latest' })).toBeVisible();
+  await expect(page.locator('.hero-name')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.hero-intro')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hero-links')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-for (const path of ['/latest.html', '/method.html', '/studies/run-broke-not-model.html']) {
+for (const path of ['/', '/latest.html', '/method.html', '/studies/run-broke-not-model.html']) {
   test(`no strip on ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('.latest-strip')).toHaveCount(0);

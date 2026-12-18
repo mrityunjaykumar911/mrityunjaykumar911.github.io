@@ -31,7 +31,7 @@ Astro preserves the important constraint of a fully static GitHub Pages deployme
 | Content errors discovered after publishing | Zod schema failures during build |
 | External fonts and icon scripts | Self-hosted fonts and inline SVG icons |
 | Limited SEO and social metadata | Canonical, OpenGraph, Twitter, and JSON-LD metadata |
-| No automated tests | 137 Playwright browser tests on every core, 25 visual QA checks, TLA+ models and a real Chromium 79 comparison |
+| No automated tests | 146 Playwright browser tests on every core, 25 visual QA checks, TLA+ models and a real Chromium 79 comparison |
 | Branch output deployed directly | Test-gated GitHub Actions deployment |
 
 ## Architecture
@@ -182,20 +182,21 @@ npx playwright test -g "homepage leads with the author"
 ```
 
 The suite builds and serves the production site. Locally it reuses a server already on port 4173
-that serves `dist/`, so run `npx astro build` before rerunning. There are 137 tests in 16 files:
+that serves `dist/`, so run `npx astro build` before rerunning. There are 146 tests in 17 files:
 
 | File | Tests | What it guards |
 |---|---|---|
 | `site.spec.ts` | 27 | metadata, the hero column at nine sizes, type and colour, links, flags, no em dashes |
 | `slop.spec.ts` | 21 | design-slop detectors on every page, and that every figure is backed by the résumé |
-| `review-dec5.spec.ts` | 18 | hero first paint, the research index, scroll reveal, the eval-pipeline page |
-| `hero-motion.spec.ts` | 12 | load motion, View Transitions, reduced motion, no-JavaScript fallback |
+| `review-dec5.spec.ts` | 18 | hero first paint, the research index and its "Show N more", scroll reveal, the eval-pipeline page |
+| `hero-motion.spec.ts` | 13 | load motion on both heroes, View Transitions, reduced motion, no-JavaScript fallback |
 | `engine-floor.spec.ts` | 12 | layout on the TV floor engines (Chromium 79/87), with mutants that must fail |
-| `review-dec9.spec.ts` | 11 | dated rows, text-link actions, KaTeX, the announcement strip |
+| `review-dec9.spec.ts` | 11 | dated two-line rows, icon and text-link actions, KaTeX, the newest item |
 | `disclosure.spec.ts` | 9 | the email and phone policy on the built bytes (TLA+), with mutants |
-| `profile-port.spec.ts`, `latest-strip.spec.ts` | 5 each | headings, pronunciation, the strip |
+| `theme.spec.ts` | 6 | the light/black switch: default, toggle, memory, no flash, contrast on black, blocked storage |
+| `latest-strip.spec.ts`, `profile-port.spec.ts` | 6, 5 | the newest item and no strip anywhere; headings, pronunciation, hero icons |
 | `paper.spec.ts`, `notes.spec.ts` | 4, 3 | the paper and note pages |
-| `page-load-model.spec.ts` | 2 | every page's reveal trace checked against `formal/page/PageLoad.tla` |
+| `page-load-model.spec.ts` | 3 | every page's reveal trace checked against `formal/page/PageLoad.tla`, and no external module script on the résumé pages |
 | `visual.spec.ts`, `nav.spec.ts`, `nav-and-contact.spec.ts`, `analytics.spec.ts` | 2 each | screenshots, scroll-spy, analytics |
 
 Playwright uses a visible list reporter locally. Astro build and preview output is piped to the terminal so startup progress is never silent. On failure, screenshots, traces, and an HTML report are generated; CI uploads the report as an artifact.
