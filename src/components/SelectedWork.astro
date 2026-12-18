@@ -1,29 +1,29 @@
 ---
 import { withBase } from '../lib/url';
 
-/* Selected engineering work (DESIGN.md v4). Each row names
-   the layer, the system and the evidence, in the same order as the hero's spec rows. Earlier work
+/* Selected engineering work (DESIGN.md v5): a dated list. Each row is the system with its years
+   on the same line, the organisation under it and one sentence with its evidence. Earlier work
    (2014 to 2019) lives in Trajectory. Every row opens the detailed résumé, so none has an arrow. */
 const rows = [
   {
     id: 'agents',
-    layer: 'Agents',
+    years: '2022–2026',
     title: 'RL execution and evaluation',
-    org: 'Microsoft, PowerPoint agent, 2022 to 2026',
+    org: 'Microsoft, PowerPoint agent',
     body: 'Distributed container execution, stateless session pools, multi-turn trajectory simulation and LLM-as-judge grading for live RL rollouts. The hard part is telling a broken run from a weak model.',
   },
   {
     id: 'storage',
-    layer: 'Storage',
+    years: '2020–2022',
     title: 'Crash recovery for vSAN metadata',
-    org: 'VMware vSAN, 2020 to 2022',
+    org: 'VMware vSAN',
     body: 'A user-space distributed FSCK across B+ trees, bitmaps and segment usage tables, and WAL-based crash consistency for snapshots. Patented as US11573860B1.',
   },
   {
     id: 'replication',
-    layer: 'Replication',
+    years: '2020',
     title: 'Replicated multi-core transactions',
-    org: 'Stony Brook University, 2020',
+    org: 'Stony Brook University',
     body: 'Led early-stage development and evaluation of Rolis with Prof. Shuai Mu: asynchronous multi-process Paxos, checkpoint truncation and serializable replay. Published at EuroSys 2022.',
   },
 ];
@@ -33,7 +33,6 @@ const rows = [
   <div class="ed-head">
     <div>
       <h2 id="work-title" class="ed-title">Selected engineering work</h2>
-      <p class="ed-lede">Agent evaluation at Microsoft, storage at VMware, and distributed systems research at Stony Brook.</p>
     </div>
   </div>
 
@@ -41,11 +40,9 @@ const rows = [
     {
       rows.map((row) => (
         <a class="work-entry ed-row" href={withBase('/latest.html#work')} aria-labelledby={`${row.id}-title`}>
-          <span class="ed-row-index">{row.layer}</span>
-          <div class="ed-row-head">
-            <h3 id={`${row.id}-title`}>{row.title}</h3>
-            <p class="ed-row-org">{row.org}</p>
-          </div>
+          <h3 id={`${row.id}-title`}>{row.title}</h3>
+          <span class="ed-row-index"><span aria-hidden="true">{row.years}</span><span class="sr-only">{row.years.replace('–', ' to ')}</span></span>
+          <p class="ed-row-org">{row.org}</p>
           <p class="ed-row-body">{row.body}</p>
         </a>
       ))

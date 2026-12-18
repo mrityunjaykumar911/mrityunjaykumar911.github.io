@@ -17,11 +17,16 @@ const contrast = (fg: string, bg: string) => {
 test.describe('homepage hero on first paint', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('the name stays the page heading for search and screen readers, the lead line leads on screen', async ({ page }) => {
+  test('the name is the page heading and leads on screen, above the lead line', async ({ page }) => {
     await page.goto('/');
     const name = page.getByRole('heading', { level: 1 });
     await expect(name).toHaveText('Mrityunjay Kumar');
-    await expect(name).toHaveClass(/sr-only/);
+    // DESIGN.md v5: the homepage opens on the name, visibly, then the one-line headline.
+    await expect(name).not.toHaveClass(/sr-only/);
+    await expect(name).toBeVisible();
+    const nameBox = (await name.boundingBox())!;
+    const leadBox = (await page.locator('.hero-title').boundingBox())!;
+    expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(leadBox.y);
     // The lead starts before the actions, so the hero never sits half-built.
     const delays = await page.evaluate(() => {
       const delay = (el: Element | null) => Number(el?.getAnimations()[0]?.effect?.getTiming().delay ?? NaN);
@@ -46,9 +51,11 @@ test.describe('homepage hero on first paint', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const rows = page.locator('#research .research-note');
-    await expect(rows.first().locator('.ed-row-index')).toHaveText('Proposal');
+    // DESIGN.md v5: each row carries its year; the kind of work is in the venue line.
+    await expect(rows.first().locator('.ed-row-index')).toHaveText(/^\d{4}$/);
+    await expect(rows.first().locator('.ed-row-org')).toHaveText(/^Proposal/);
     await expect(rows.first()).toHaveAttribute('href', '/studies/run-broke-not-model.html');
-    // No promotional panels: one ruled list, and every row has a type, a title, a venue and a line.
+    // No promotional panels: one list, and every row has a year, a title, a venue and a line.
     await expect(page.locator('#research .feature-panel, #research .side-panel')).toHaveCount(0);
     const n = await rows.count();
     expect(n).toBeGreaterThanOrEqual(6);

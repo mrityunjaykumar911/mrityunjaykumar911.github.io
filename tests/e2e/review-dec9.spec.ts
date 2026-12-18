@@ -31,17 +31,33 @@ test.describe('P0: math on the paper page', () => {
 });
 
 test.describe('P1: rows and panels', () => {
-  test('work rows set year, title and summary in three columns above 900px', async ({ page }) => {
+  test('work rows set title and years on one line, with org and summary under the title', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    for (const row of await page.locator('.work-entry').all()) {
+    await page.locator('#work').scrollIntoViewIfNeeded();
+    // Measure the settled layout, not the entrance motion: wait until every title shares one edge.
+    await expect
+      .poll(() => page.locator('.work-entry h3').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().x))).size))
+      .toBe(1);
+    const rows = await page.locator('.work-entry').all();
+    expect(rows.length).toBe(3);
+    const titleLefts = new Set<number>();
+    for (const row of rows) {
+      // DESIGN.md v5: a dated list. Title left, years right on the same line, then org and summary.
       const year = (await row.locator('.ed-row-index').boundingBox())!;
-      const head = (await row.locator('.ed-row-head').boundingBox())!;
+      const head = (await row.locator('h3').boundingBox())!;
+      const org = (await row.locator('.ed-row-org').boundingBox())!;
       const body = (await row.locator('.ed-row-body').boundingBox())!;
-      expect(head.x).toBeGreaterThan(year.x + year.width);
-      expect(body.x).toBeGreaterThan(head.x + head.width);
+      // Seen as 2022–2026; read aloud as "2022 to 2026".
+      await expect(row.locator('.ed-row-index [aria-hidden="true"]')).toHaveText(/^\d{4}(–\d{4})?$/);
+      expect(year.x).toBeGreaterThan(head.x + head.width);
       expect(Math.abs(year.y - head.y)).toBeLessThan(8);
+      expect(org.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+      expect(body.y).toBeGreaterThanOrEqual(org.y + org.height - 1);
+      expect(Math.abs(body.x - head.x)).toBeLessThan(1);
+      titleLefts.add(Math.round(head.x));
     }
+    expect(titleLefts.size).toBe(1);
   });
 
   test('every "What I write" entry is one link, and only links that leave the site end in an arrow', async ({ page }) => {
@@ -110,7 +126,13 @@ test.describe('P1 and P2: header, strip and hero actions', () => {
     await expect(nav).toHaveText('Résumé');
     await expect(nav).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(nav).toHaveCSS('border-top-width', '0px');
-    // DESIGN.md v4: the one button shape is an ink outline, square, unfilled at rest.
+    // DESIGN.md v5: the homepage has no buttons at all. Its hero actions are underlined text links.
+    for (const action of await page.locator('#hero .hero-actions a').all()) {
+      await expect(action).toHaveCSS('border-top-width', '0px');
+      await expect(action).toHaveCSS('text-decoration-line', 'underline');
+    }
+    // The detailed résumé keeps the one button shape: an ink outline, square, unfilled at rest.
+    await page.goto('/latest.html');
     const primary = page.locator('.hero-primary');
     await expect(primary).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(primary).toHaveCSS('border-top-width', '1px');

@@ -7,28 +7,16 @@ interface Props {
 const { id, next } = Astro.props;
 ---
 
-{/* Where I am going. The company is deliberately unnamed (resume.yaml, profile.next). */}
+{/* Where I am going (DESIGN.md v5). The company is deliberately unnamed (resume.yaml, profile.next). */}
 <section class="next-step ed-section" id={id} aria-labelledby={`${id}-title`}>
-  <div class="next-panel">
-    <h2 id={`${id}-title`} class="ed-title">{next.title}</h2>
-    <p class="next-body">{next.body}</p>
+  <div class="ed-head">
+    <h2 id={`${id}-title`} class="ed-title">{next.label}</h2>
   </div>
+  <p class="next-title">{next.title}</p>
+  <p class="next-body">{next.body}</p>
 </section>
 
 <style>
-  /* A plain centered statement: no panel, no tint. */
-  .next-panel {
-    max-width: 720px;
-    margin: 0 auto;
-    text-align: center;
-  }
-  .next-body {
-    max-width: 32em;
-    margin: 20px auto 0;
-    color: var(--ink-body);
-    font-size: 18px;
-    line-height: 1.6;
-    letter-spacing: -0.012em;
-    text-wrap: pretty;
-  }
+  .next-title { color: var(--ink); font: 500 16px/1.4 var(--display); }
+  .next-body { margin-top: 4px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
 </style>

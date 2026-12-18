@@ -3,9 +3,10 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/vqa',
   timeout: 300_000,
-  fullyParallel: false,
+  fullyParallel: true,
   retries: 0,
-  workers: 1,
+  // Tests share no state, so they run on every core.
+  workers: '100%',
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'test-results/vqa-report' }]],
   outputDir: 'test-results/vqa-artifacts',
   use: {

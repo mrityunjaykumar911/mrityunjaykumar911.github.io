@@ -189,7 +189,7 @@ const consoleHint = `
 
   {isPublicationHome && research.latest && <LatestStrip {...research.latest} />}
 
-  <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} />
+  <SiteHeader name={profile.name} resumePdf={profile.resumePdf} nav={nav} column={isPublicationHome} />
 
   <main id="main">
     <Hero profile={profile} isPublicationHome={isPublicationHome} />
@@ -211,10 +211,10 @@ const consoleHint = `
         </>
       )
     }
-    <Contact links={links} heading={profile.contactHeading} />
+    <Contact links={links} heading={profile.contactHeading} column={isPublicationHome} />
   </main>
 
-  <SiteFooter name={profile.name} year={buildYear} />
+  <SiteFooter name={profile.name} year={buildYear} column={isPublicationHome} />
 </Base>
 
 <script>

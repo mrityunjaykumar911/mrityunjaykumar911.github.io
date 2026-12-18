@@ -107,13 +107,21 @@ async function heroGeometry(page: Page) {
     const title = box('#hero .hero-title');
     const facts = [...document.querySelectorAll('#hero .hero-facts dd')].map((el) => el.getBoundingClientRect());
     const tops = facts.map((r) => Math.round(r.top));
+    const inside = (r: DOMRect) => r.left >= hero.left - 1 && r.right <= hero.right + 1;
+    const note = document.querySelector('#hero .hero-note');
+    const actions = [...document.querySelectorAll('#hero .hero-actions a')].map((el) => el.getBoundingClientRect());
     return {
-      // DESIGN.md v4: the evidence always follows the copy. Wide screens set its three items in
-      // one row; narrow screens stack them.
+      // The evidence always follows the copy. On the detailed résumé, wide screens set its three
+      // facts in one row and narrow screens stack them.
       stacked: aside.top >= copy.bottom - 1,
       factsOneRow: new Set(tops).size === 1,
-      titleInside: title.left >= hero.left - 1 && title.right <= hero.right + 1,
-      factsInside: facts.length > 0 && facts.every((r) => r.right <= hero.right + 1 && r.left >= hero.left - 1),
+      titleInside: inside(title),
+      factsInside: facts.length > 0 && facts.every(inside),
+      // Homepage (DESIGN.md v5): one reading column, at most 640px, with the status note under the copy.
+      heroWidth: hero.width,
+      heroCentre: Math.abs(hero.left + hero.width / 2 - innerWidth / 2),
+      noteInside: note !== null && inside(note.getBoundingClientRect()),
+      actionsInside: actions.length === 3 && actions.every(inside),
       sideways: document.documentElement.scrollWidth - innerWidth,
       css: [...document.querySelectorAll('style')].map((s) => s.textContent).join(''),
     };
@@ -132,6 +140,21 @@ for (const viewport of [
     const g = await heroGeometry(page);
     // Non-vacuity: the emulation really removed the newer syntax.
     expect(g.css).not.toMatch(/\d(svh|dvh|lvh)\b|@media[^{]*width\s*[<>]|aspect-ratio|[;{]translate:/);
+    expect(g.sideways).toBeLessThanOrEqual(0);
+    expect(g.titleInside).toBe(true);
+    expect(g.actionsInside).toBe(true);
+    expect(g.noteInside).toBe(true);
+    expect(g.stacked).toBe(true);
+    // DESIGN.md v5: one centred column, never wider than 640px.
+    expect(g.heroWidth).toBeLessThanOrEqual(641);
+    expect(g.heroCentre).toBeLessThanOrEqual(1);
+  });
+
+  test(`résumé hero facts hold their layout on the floor engine: ${viewport.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await asFloorEngine(page);
+    await page.goto('/latest.html');
+    const g = await heroGeometry(page);
     expect(g.sideways).toBeLessThanOrEqual(0);
     expect(g.titleInside).toBe(true);
     expect(g.factsInside).toBe(true);

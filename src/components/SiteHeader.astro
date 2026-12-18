@@ -8,6 +8,8 @@ interface Props {
   resumePdf?: string;
   nav?: { href: string; label: string }[];
   homeHref?: string;
+  /** Homepage (DESIGN.md v5): the bar is as wide as the reading column. */
+  column?: boolean;
 }
 
 const {
@@ -20,10 +22,11 @@ const {
     { href: withBase('/#contact'), label: 'Contact' },
   ],
   homeHref = '#top',
+  column = false,
 } = Astro.props;
 ---
 
-<header class="site-header" id="top">
+<header class:list={['site-header', { 'site-header--column': column }]} id="top">
   <a class="wordmark" href={homeHref} translate="no">{name}</a>
 
   <button
@@ -48,7 +51,8 @@ const {
   <style is:inline>
     .site-header .menu-button { display: none !important; }
     .site-header .site-nav { position: static !important; display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 8px 20px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
-  </style>
+  
+</style>
 </noscript>
 
 <script>
@@ -201,4 +205,7 @@ const {
       display: flex;
     }
   }
+
+  /* Homepage (DESIGN.md v5): the bar lines up with the reading column. */
+  .site-header.site-header--column { width: var(--column); }
 </style>

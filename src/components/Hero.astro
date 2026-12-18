@@ -12,19 +12,25 @@ const { profile, isPublicationHome = false } = Astro.props;
 const facts = profile.facts ?? [];
 ---
 
-{/* Quiet hero (DESIGN.md v4): one centered claim, the lead and the actions, then the three pieces
-    of evidence in a row with space around them. No picture: no film, and never a stock or
-    generated photo. */}
-<section id="hero" class="hero" aria-labelledby="hero-title">
-  {/* The name is in the bar, so the page's h1 carries it for search and screen readers only;
-      the claim is the visible headline. */}
-  <h1 id="hero-title" class="sr-only" translate="no">{profile.name}</h1>
+{/* Two heroes share this component.
+    Homepage (DESIGN.md v5): a personal page. The name is the visible title, then a role line, a
+    two-sentence bio, plain text links and one grey status line, all on the narrow column.
+    Detailed résumé (DESIGN.md v4): one centered claim, then the evidence in a row of three.
+    No picture in either: no film, and never a stock or generated photo. */}
+<section id="hero" class:list={['hero', { 'hero--personal': isPublicationHome }]} aria-labelledby="hero-title">
+  {
+    isPublicationHome ? (
+      <h1 id="hero-title" class="hero-name" translate="no">{profile.name}</h1>
+    ) : (
+      <h1 id="hero-title" class="sr-only" translate="no">{profile.name}</h1>
+    )
+  }
   <div class="hero-copy">
     <p class="hero-kicker">{profile.focus}, {profile.location}</p>
     <p class="hero-title">{profile.headline}</p>
     <p class="hero-intro">{profile.intro}</p>
     <div class="hero-actions">
-      <a class="hero-primary btn-outline" href="#work">Selected work</a>
+      <a class:list={['hero-primary', { 'btn-outline': !isPublicationHome }]} href="#work">Selected work</a>
       <a class="hero-secondary" href="#research">Papers and writing</a>
       {isPublicationHome ? (
         <a class="hero-secondary" href={withBase('/latest.html')}>Full résumé</a>
@@ -36,7 +42,7 @@ const facts = profile.facts ?? [];
 
   <div class="hero-aside">
     {
-      facts.length > 0 && (
+      !isPublicationHome && facts.length > 0 && (
         <dl class="hero-facts">
           {facts.map((fact) => (
             <div>
@@ -170,5 +176,57 @@ const facts = profile.facts ?? [];
     .hero-facts { grid-template-columns: minmax(0, 1fr); }
     .hero-facts > div { padding: 18px 0; border-bottom: 1px solid var(--line); }
     .hero-note { margin-top: 28px; }
+  }
+
+  /* ---- Homepage: the personal column (DESIGN.md v5) ---- */
+  .hero--personal {
+    width: var(--column);
+    padding: 96px 0 0;
+    text-align: left;
+  }
+  .hero--personal .hero-name {
+    color: var(--ink);
+    font: 500 28px/1.2 var(--display);
+    letter-spacing: -0.02em;
+  }
+  .hero--personal .hero-copy { max-width: none; margin: 0; }
+  .hero--personal .hero-kicker { margin-top: 6px; font-size: 14px; }
+  .hero--personal .hero-title {
+    margin-top: 24px;
+    color: var(--ink);
+    font: 400 18px/1.6 var(--sans);
+    letter-spacing: -0.01em;
+  }
+  .hero--personal .hero-intro {
+    max-width: none;
+    margin: 8px 0 0;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .hero--personal .hero-actions {
+    justify-content: flex-start;
+    gap: 4px 24px;
+    margin-top: 16px;
+  }
+  .hero--personal .hero-primary,
+  .hero--personal .hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 16px;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 5px;
+  }
+  .hero--personal .hero-primary:hover,
+  .hero--personal .hero-secondary:hover { color: var(--accent); text-decoration-color: currentColor; }
+  .hero--personal .hero-aside { max-width: none; margin: 4px 0 0; }
+  .hero--personal .hero-note { margin-top: 0; }
+  @media (max-width: 820px) {
+    .hero--personal { padding-top: 48px; }
+    .hero--personal .hero-intro { font-size: 16px; }
+    .hero--personal .hero-aside { margin-top: 4px; }
   }
 </style>
