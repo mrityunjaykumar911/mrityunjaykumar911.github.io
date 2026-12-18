@@ -1,0 +1,216 @@
+{
+  "generated": "2026-12-18T18:05:49.459Z",
+  "lighthouse": "12",
+  "cores": 2,
+  "rows": [
+    {
+      "name": "Dec 5 baseline",
+      "external": false,
+      "performance": 80,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "byPreset": [
+        {
+          "preset": "mobile",
+          "performance": 74,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        {
+          "preset": "desktop",
+          "performance": 86,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        }
+      ]
+    },
+    {
+      "name": "Dec 6 product page",
+      "external": false,
+      "performance": 80,
+      "accessibility": 95,
+      "bestPractices": 100,
+      "seo": 100,
+      "byPreset": [
+        {
+          "preset": "mobile",
+          "performance": 77,
+          "accessibility": 95,
+          "best-practices": 100,
+          "seo": 100
+        },
+        {
+          "preset": "desktop",
+          "performance": 83,
+          "accessibility": 95,
+          "best-practices": 100,
+          "seo": 100
+        }
+      ]
+    },
+    {
+      "name": "Dec 12 video hero",
+      "external": false,
+      "performance": 79,
+      "accessibility": 95,
+      "bestPractices": 100,
+      "seo": 100,
+      "byPreset": [
+        {
+          "preset": "mobile",
+          "performance": 71,
+          "accessibility": 95,
+          "best-practices": 100,
+          "seo": 100
+        },
+        {
+          "preset": "desktop",
+          "performance": 87,
+          "accessibility": 95,
+          "best-practices": 100,
+          "seo": 100
+        }
+      ]
+    },
+    {
+      "name": "Dec 14 editorial v3",
+      "external": false,
+      "performance": 85,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "byPreset": [
+        {
+          "preset": "mobile",
+          "performance": 71,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        {
+          "preset": "desktop",
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        }
+      ]
+    },
+    {
+      "name": "Dec 16 quiet v4",
+      "external": false,
+      "performance": 86,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "byPreset": [
+        {
+          "preset": "mobile",
+          "performance": 74,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        {
+          "preset": "desktop",
+          "performance": 98,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        }
+      ]
+    },
+    {
+      "name": "Dec 17 personal v5",
+      "external": false,
+      "performance": 87,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "byPreset": [
+        {
+          "preset": "mobile",
+          "performance": 77,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        {
+          "preset": "desktop",
+          "performance": 96,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        }
+      ]
+    },
+    {
+      "name": "Dec 18 personal v6",
+      "external": false,
+      "performance": 76,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "byPreset": [
+        {
+          "preset": "mobile",
+          "performance": 59,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        {
+          "preset": "desktop",
+          "performance": 92,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        }
+      ]
+    }
+  ],
+  "agreement": [
+    {
+      "pillar": "speed",
+      "lighthouse": "performance",
+      "spearman": -0.43,
+      "pillarRange": [
+        93.4,
+        97.2
+      ],
+      "lighthouseRange": [
+        76,
+        87
+      ]
+    },
+    {
+      "pillar": "access",
+      "lighthouse": "accessibility",
+      "spearman": 0.87,
+      "pillarRange": [
+        82,
+        100
+      ],
+      "lighthouseRange": [
+        95,
+        100
+      ]
+    },
+    {
+      "pillar": "findability",
+      "lighthouse": "seo",
+      "spearman": null,
+      "pillarRange": [
+        100,
+        100
+      ],
+      "lighthouseRange": [
+        100,
+        100
+      ]
+    }
+  ]
+}

@@ -31,7 +31,8 @@
     "hero:build": "node scripts/hero-video/build.mjs",
     "hero:verify": "node scripts/hero-video/verify.mjs",
     "astro": "astro",
-    "bench:design": "node bench/design/run.mjs"
+    "bench:design": "node bench/design/run.mjs",
+    "bench:lighthouse": "node bench/design/lighthouse.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

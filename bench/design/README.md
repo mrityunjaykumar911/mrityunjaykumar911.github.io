@@ -79,3 +79,21 @@ score 100 on every version, so on this site they guard against regressions but d
   sites reached over the network.
 - Scores are deterministic for a given build and browser, but a Chromium update can move them
   slightly; rerun all versions together rather than comparing runs from different months.
+
+## Cross-check with Lighthouse (`npm run bench:lighthouse`)
+
+Google Lighthouse 12 (mobile and desktop presets, averaged) on the same builds, compared by rank
+with the pillars it overlaps (results in `results/lighthouse.json`):
+
+| Pillar | Lighthouse | Rank agreement (Spearman) | Reading |
+|---|---|---|---|
+| Access | Accessibility | 0.87 | Agree: both penalise the two versions with contrast failures |
+| Findability | SEO | both 100 on every version | Agree, and neither ranks this site's versions |
+| Speed | Performance | -0.43 | Disagree: Speed counts bytes and requests; Lighthouse times the load on a throttled phone |
+
+The disagreement found a real regression the pillars missed. On the mobile preset v6 scores 59
+and 60 in two runs, against 76 for v5: first contentful paint is 1.8 s for both, but largest
+contentful paint is 5.0 s for v6 against 1.8 s for v5. v6's short hero puts a work row on the
+first screen, and work rows are scroll-reveal targets, hidden by CSS until the reveal script runs.
+The Speed pillar should therefore time the first screen under CPU throttling, not only count
+bytes.
