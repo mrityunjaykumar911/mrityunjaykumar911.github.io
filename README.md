@@ -214,6 +214,13 @@ Measured on the same build, on a 2-core Intel Xeon at 2.1 GHz:
 | e2e, 137 tests | 406 s (6 min 46 s) | 224 s (3 min 44 s) | 1.81× |
 | VQA, 25 tests | 29 s | 24 s | 1.2× (mostly server start-up) |
 
+In CI (GitHub's 4-core `ubuntu-latest` runner), from the job logs:
+
+| Run | Workers | e2e | VQA |
+|---|---|---|---|
+| Last master run before the change | 1 | 134 tests, 5.9 min | 20.3 s |
+| PR #64 | 4 | 137 tests, 3.0 min | 22.1 s |
+
 More cores help further, up to a floor. Files that set `mode: 'serial'` (`disclosure`,
 `engine-floor`, `page-load-model`) run on one worker each. The slowest is
 `page-load-model.spec.ts`, about 2.4 minutes on its own, so no machine finishes the suite faster
