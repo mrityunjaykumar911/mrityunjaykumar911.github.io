@@ -266,3 +266,17 @@ test('each hypothesis has a mutant that TLC rejects', async ({ browser }) => {
     expect(v.event?.type, `${MUTANTS[k].hypothesis}: rejected at the wrong event`).toBe(MUTANTS[k].rejectedAt);
   });
 });
+
+/**
+ * The cause of a real H2 regression in v6: a shared import turned an inline module script into
+ * an external file. The browser rendered while it loaded, so pagereveal fired before
+ * DOMContentLoaded and on-screen rows were painted hidden, then popped in after the transition.
+ * Keep every module script on the reveal pages inline.
+ */
+test('pages with on-screen reveal targets load no external module script', () => {
+  for (const file of ['index.html', 'latest.html']) {
+    const html = readFileSync(path.join(DIST, file), 'utf8');
+    expect(html.match(/<script type="module" src=[^>]*>/g) ?? [], file).toEqual([]);
+    expect(html, file).toMatch(/<script type="module">/);
+  }
+});

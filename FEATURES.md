@@ -36,19 +36,21 @@ All rendered by `src/components/ResumePage.astro` when `isPublicationHome` is tr
 
 | Section | Component | Data (`src/data/resume.yaml`) | Hooks | Tests |
 |---|---|---|---|---|
-| Announcement strip | `src/components/LatestStrip.astro` | `research.latest` | `.latest-strip` | `tests/e2e/latest-strip.spec.ts` |
-| Bar and nav | `src/components/SiteHeader.astro` (`column` prop: homepage width); nav items in `ResumePage.astro` (`nav`) | `profile.name` | `.site-header`, `.wordmark`, `.site-nav`, `[data-menu-button]` | `tests/e2e/nav.spec.ts` (scroll-spy), `tests/e2e/nav-and-contact.spec.ts`, `tests/e2e/review-dec5.spec.ts` |
-| Hero | `src/components/Hero.astro` (homepage: `.hero--personal` column; `/latest.html`: v4 hero with facts) | `profile.headline`, `intro`, `focus`, `location`, `facts` (résumé only), `status`, `pronunciation` | `#hero`, `.hero-name`, `.hero-title`, `.hero-intro`, `.hero-facts`, `.hero-note`, `.hero-primary` | `tests/e2e/site.spec.ts` ("homepage leads with the author", "hero holds its column"), `tests/e2e/hero-motion.spec.ts`, `tests/e2e/engine-floor.spec.ts` |
+| Newest item (was the announcement strip, removed in v6) | `src/components/HomeResearch.astro` (first row) | `research.latest`, `research.notes` | `#research .research-note` | `tests/e2e/latest-strip.spec.ts` |
+| Bar and nav (detailed résumé only since v6; the homepage has `#top` and no bar) | `src/components/SiteHeader.astro` (`themeToggle` prop); nav items in `ResumePage.astro` (`nav`) | `profile.name` | `.site-header`, `.wordmark`, `.site-nav`, `[data-menu-button]` | `tests/e2e/nav.spec.ts` (scroll-spy), `tests/e2e/nav-and-contact.spec.ts`, `tests/e2e/review-dec5.spec.ts` |
+| Hero | `src/components/Hero.astro` (homepage: `.hero--personal` with name, switch, pronunciation, two-sentence bio, icon links; `/latest.html`: v4 hero with facts) | `profile.headline`, `status`, `pronunciation`, `links`; résumé: `intro`, `focus`, `location`, `facts` | `#hero`, `.hero-name`, `.hero-note`, `.hero-title`, `.hero-status`, `.hero-intro`, `.hero-links`, `.hero-facts`, `.hero-primary` | `tests/e2e/site.spec.ts` ("homepage leads with the author", "hero holds its column"), `tests/e2e/hero-motion.spec.ts`, `tests/e2e/engine-floor.spec.ts` |
 | Selected engineering work | `src/components/SelectedWork.astro` (dated rows are inline in the component) | none | `#work`, `.work-entry`, `.ed-row-index` (years) | `tests/e2e/site.spec.ts`, `tests/e2e/review-dec9.spec.ts` |
 | Research & writing | `src/components/HomeResearch.astro` (entries built in the component from `research.notes`) | `research.notes` | `#research`, `.research-note`, `.featured-study`, `.lead-entry` | `tests/e2e/review-dec5.spec.ts` ("one index"), `tests/e2e/review-dec9.spec.ts`, `tests/e2e/site.spec.ts` ("production accounts") |
 | Trajectory | `src/components/Trajectory.astro` (dated eras inline, newest first) | `education` | `#about`, `.era`, `.education` | `tests/e2e/site.spec.ts` ("published page stays generic") |
-| Next | `src/components/NextStep.astro` | `profile.next` | `#next` | `tests/e2e/site.spec.ts` |
-| Contact | `src/components/Contact.astro` (`column` prop: homepage text links) | `links`, `profile.contactHeading` | `#contact`, `.contact-links`, `data-email-reversed` | `tests/e2e/disclosure.spec.ts`, `tests/e2e/nav-and-contact.spec.ts` |
+| Theme switch (light default, black on request; stored as `mk-theme`) | `src/components/ThemeToggle.astro`; pre-paint script in `src/layouts/Base.astro` (`themeable`); dark tokens in `src/styles/global.css` | | `[data-theme-toggle]`, `html[data-theme]` | `tests/e2e/theme.spec.ts` |
+| Next (removed in v6; `profile.next` is unused, the hero status says it) | | `profile.next` | | `tests/e2e/site.spec.ts` |
+| Contact (detailed résumé only since v6; the homepage's ways to reach me are the hero icons) | `src/components/Contact.astro` | `links`, `profile.contactHeading` | `#contact`, `.contact-links`, `data-email-reversed` | `tests/e2e/disclosure.spec.ts`, `tests/e2e/nav-and-contact.spec.ts` |
 | Footer | `src/components/SiteFooter.astro` (`column` prop) | | `.site-footer` | `tests/e2e/site.spec.ts` ("visual system") |
 
 The shared section look (centered head, ruled rows, outlined button) is in
-`src/styles/global.css` under "Section primitives": `.ed-section`, `.ed-head`, `.ed-title`,
-`.ed-lede`, `.ed-rows`, `.ed-row`, `.btn-outline`.
+`src/styles/global.css` under "Column primitives (DESIGN.md v6)": `.ed-section`, `.ed-head`,
+`.ed-title`, `.ed-rows`, `.ed-row`, `.ed-row-org` (inline, opens the sentence), `.ed-more`
+("Show N more"), `.btn-outline` (detailed résumé only).
 
 ## Detailed résumé only (`/latest.html`)
 

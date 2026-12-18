@@ -11,9 +11,11 @@ const { id, research } = Astro.props;
 const isExternal = (href?: string) => Boolean(href && /^https?:\/\//.test(href) && !href.includes('mrityunjaykumar911.github.io'));
 const local = (href: string) => (href.includes('mrityunjaykumar911.github.io') ? withBase(new URL(href).pathname) : href);
 
-/* A publication index (DESIGN.md v5): one dated list, newest first, every entry the same shape.
-   Title and year, then type and venue, then one line on what it establishes. Only links that leave the site
-   carry an arrow. Teaching stays on the detailed résumé. */
+/* A publication index (DESIGN.md v6): one dated list, newest first, every entry two lines.
+   Title and year, then one sentence that opens with the venue. Only links that leave the site
+   carry an arrow, after the year. The first VISIBLE entries show; the rest wait behind
+   "Show N more" (with no JavaScript, all show). Teaching stays on the detailed résumé. */
+const VISIBLE = 4;
 const byTitle = (prefix: string) => research.notes.find((note) => note.title.startsWith(prefix));
 const study = byTitle('Scaling out');
 const rolis = byTitle('Rolis');
@@ -26,7 +28,7 @@ const entries = [
     title: 'The run broke, not the model.',
     venue: 'Proposal on evaluation reliability',
     year: '2026',
-    body: 'Separates infrastructure failures from model failures, so accuracy and coverage are reported apart and failed grades retry on stored answers.',
+    body: 'separates infrastructure failures from model failures, so accuracy and coverage are reported apart and failed grades retry on stored answers.',
     href: withBase('/studies/run-broke-not-model.html'),
     className: 'lead-entry',
   },
@@ -47,8 +49,8 @@ const entries = [
     body: 'Flexbox layout certification, publication disclosure contracts and the limits of formal feedback, measured with TLA+ and browser probes.',
     href: withBase('/method.html'),
   },
-  rolis && { kind: 'Paper', title: rolis.title, venue: 'Paper, EuroSys', year: '2022', body: 'Led early-stage development and evaluation of the replication engine.', href: rolis.href! },
-  patent && { kind: 'Patent', title: patent.title, venue: `US patent ${patent.meta ?? ''}`.trim(), year: '2023', body: 'Consistency checks for vSAN snapshot metadata.', href: patent.href! },
+  rolis && { kind: 'Paper', title: rolis.title, venue: 'Paper, EuroSys', year: '2022', body: 'led early-stage development and evaluation of the replication engine.', href: rolis.href! },
+  patent && { kind: 'Patent', title: patent.title, venue: `US patent ${patent.meta ?? ''}`.trim(), year: '2023', body: 'consistency checks for vSAN snapshot metadata.', href: patent.href! },
   icmla && { kind: 'Paper', title: icmla.title, venue: 'Paper, IEEE ICMLA', year: '2018', body: 'R. Guntur and M. Kumar, pp. 73–80.', href: icmla.href! },
 ].filter(Boolean) as { kind: string; title: string; venue: string; year: string; body: string; href: string; className?: string }[];
 ---
@@ -60,10 +62,10 @@ const entries = [
     </div>
   </div>
 
-  <ol class="ed-rows research-notes" aria-label="Research and writing index">
+  <ol class="ed-rows research-notes" id={`${id}-list`} aria-label="Research and writing index">
     {
-      entries.map((entry) => (
-        <li>
+      entries.map((entry, index) => (
+        <li data-more={index >= VISIBLE ? '' : undefined}>
           <a
             class:list={['research-note', 'ed-row', entry.className]}
             href={entry.href}
@@ -71,17 +73,36 @@ const entries = [
             rel={isExternal(entry.href) ? 'noreferrer' : undefined}
           >
             <h3>{entry.title}</h3>
-            <span class="ed-row-index">{entry.year}</span>
-            <p class="ed-row-org">{entry.venue}</p>
-            <p class="ed-row-body">{entry.body}</p>
-            {isExternal(entry.href) && <span class="ed-row-go" aria-hidden="true">↗</span>}
+            <span class="ed-row-index">{entry.year}{isExternal(entry.href) && <span class="ed-row-go" aria-hidden="true">↗</span>}</span>
+            <p class="ed-row-body"><span class="ed-row-org">{entry.venue}:</span> {entry.body}</p>
           </a>
         </li>
       ))
     }
   </ol>
+  {
+    entries.length > VISIBLE && (
+      <button class="ed-more" type="button" hidden data-show-more aria-controls={`${id}-list`}>
+        Show {entries.length - VISIBLE} more
+      </button>
+    )
+  }
 </section>
 
-<style>
-  .research-notes li { display: block; }
-</style>
+<script>
+  // Collapse the index to its first rows, as a personal page does; one click shows the rest and
+  // moves focus to the first row it revealed. Without this script every row stays visible.
+  document.querySelectorAll<HTMLButtonElement>('[data-show-more]').forEach((button) => {
+    const list = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!list) return;
+    list.classList.add('is-collapsed');
+    button.hidden = false;
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      list.classList.remove('is-collapsed');
+      button.remove();
+      list.querySelector<HTMLAnchorElement>('[data-more] a')?.focus();
+    });
+  });
+</script>
+

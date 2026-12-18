@@ -26,6 +26,8 @@ interface Props {
   canonicalPath?: string;
   /** Id of the last above-the-fold element; a page transition waits until it is parsed. */
   transitionAnchor?: string;
+  /** Apply the stored theme (DESIGN.md v6) before first paint. Only ResumePage pages opt in. */
+  themeable?: boolean;
 }
 
 const {
@@ -39,7 +41,12 @@ const {
   noindex = false,
   canonicalPath,
   transitionAnchor,
+  themeable = false,
 } = Astro.props;
+
+// The stored theme (DESIGN.md v6), applied before first paint so a dark page never flashes light.
+// ES5 on purpose: inline scripts are not transpiled (formal/engines/floor.json).
+const themeInit = "(function(){try{var t=localStorage.getItem('mk-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();";
 
 // Google Analytics 4. Override or disable via PUBLIC_GA_ID in the environment
 // (set it empty to ship no analytics at all).
@@ -59,6 +66,7 @@ const markdownResume = withBase('/resume.md');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {themeable && <script is:inline data-theme-init set:html={themeInit} />}
     <script is:inline data-floor-polyfills set:html={floorPolyfills} />
     <script is:inline>
       // Page transitions (View Transitions API, CSS in global.css). Remember

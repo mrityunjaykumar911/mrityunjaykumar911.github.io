@@ -1,30 +1,31 @@
 ---
 import { withBase } from '../lib/url';
 
-/* Selected engineering work (DESIGN.md v5): a dated list. Each row is the system with its years
-   on the same line, the organisation under it and one sentence with its evidence. Earlier work
-   (2014 to 2019) lives in Trajectory. Every row opens the detailed résumé, so none has an arrow. */
+/* Selected engineering work (DESIGN.md v6): a dated list of two-line rows. The system with its
+   years on the same line, then one sentence that opens with the organisation ("VMware vSAN: ...")
+   and ends with the evidence. A colon, not a period: a bare org would be a two-word sentence. The full account lives on the detailed résumé, which every row opens (so no arrow).
+   Earlier work (2014 to 2019) lives in Trajectory. */
 const rows = [
   {
     id: 'agents',
     years: '2022–2026',
     title: 'RL execution and evaluation',
     org: 'Microsoft, PowerPoint agent',
-    body: 'Distributed container execution, stateless session pools, multi-turn trajectory simulation and LLM-as-judge grading for live RL rollouts. The hard part is telling a broken run from a weak model.',
+    body: 'container execution, multi-turn trajectory simulation and LLM-as-judge grading for live RL rollouts.',
   },
   {
     id: 'storage',
     years: '2020–2022',
     title: 'Crash recovery for vSAN metadata',
     org: 'VMware vSAN',
-    body: 'A user-space distributed FSCK across B+ trees, bitmaps and segment usage tables, and WAL-based crash consistency for snapshots. Patented as US11573860B1.',
+    body: 'a distributed FSCK and WAL-based crash consistency for snapshots, patented as US11573860B1.',
   },
   {
     id: 'replication',
     years: '2020',
     title: 'Replicated multi-core transactions',
     org: 'Stony Brook University',
-    body: 'Led early-stage development and evaluation of Rolis with Prof. Shuai Mu: asynchronous multi-process Paxos, checkpoint truncation and serializable replay. Published at EuroSys 2022.',
+    body: 'led early-stage development and evaluation of Rolis with Prof. Shuai Mu, published at EuroSys 2022.',
   },
 ];
 ---
@@ -42,8 +43,7 @@ const rows = [
         <a class="work-entry ed-row" href={withBase('/latest.html#work')} aria-labelledby={`${row.id}-title`}>
           <h3 id={`${row.id}-title`}>{row.title}</h3>
           <span class="ed-row-index"><span aria-hidden="true">{row.years}</span><span class="sr-only">{row.years.replace('–', ' to ')}</span></span>
-          <p class="ed-row-org">{row.org}</p>
-          <p class="ed-row-body">{row.body}</p>
+          <p class="ed-row-body"><span class="ed-row-org">{row.org}:</span> {row.body}</p>
         </a>
       ))
     }

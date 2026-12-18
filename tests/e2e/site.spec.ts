@@ -44,15 +44,13 @@ test('published page stays generic and exposes complete metadata', async ({ page
 
   const microsoftRole = page.locator('.work-entry').filter({ hasText: 'Microsoft' }).first();
   await expect(microsoftRole).toContainText('LLM-as-judge grading');
-  // Where I am going is stated, and the company stays unnamed.
-  await expect(page.locator('#next')).toContainText('AI inference company');
+  // Where I am going is stated (DESIGN.md v6: in the hero's second sentence), and the company stays unnamed.
+  await expect(page.locator('#hero .hero-status')).toContainText('AI inference company');
   await expect(page.locator('body')).not.toContainText(/hedra/i);
-  const contact = page.getByRole('region', { name: 'Contact' });
-  await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/mrkumar20/');
-  await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mrityunjaykumar911');
-  const download = contact.getByRole('link', { name: 'Résumé' });
-  await expect(download).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
-  await expect(download).toHaveAttribute('download', '');
+  // DESIGN.md v6: the ways to reach me are the hero's icons; the PDF download is on the detailed résumé.
+  const heroLinks = page.locator('#hero .hero-links');
+  await expect(heroLinks.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/mrkumar20/');
+  await expect(heroLinks.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mrityunjaykumar911');
   // DESIGN.md v5: sections carry plain labels; the trajectory runs from firmware to RL infrastructure.
   const trajectory = page.getByRole('region', { name: 'Trajectory' });
   await expect(trajectory).toContainText('Stony Brook');
@@ -94,8 +92,8 @@ test('published page stays generic and exposes complete metadata', async ({ page
 
   // Distributed-systems research with Prof. Shuai Mu leads alongside the industry work.
   const researchAssistantRole = page.locator('.work-entry').filter({ hasText: 'Replicated multi-core transactions' });
-  // DESIGN.md v5: the year sits in the row's date column, the school in its org line.
-  await expect(researchAssistantRole.locator('.ed-row-org')).toHaveText('Stony Brook University');
+  // DESIGN.md v6: the year sits in the row's date column, the school opens its sentence.
+  await expect(researchAssistantRole.locator('.ed-row-org')).toHaveText('Stony Brook University:');
   await expect(researchAssistantRole.locator('.ed-row-index')).toContainText('2020');
   await expect(
     researchAssistantRole.getByText('Led early-stage development and evaluation of Rolis with Prof. Shuai Mu', { exact: false })
@@ -112,9 +110,15 @@ test('published page stays generic and exposes complete metadata', async ({ page
     'mailto:mjay.cse@gmail.com'
   );
 
-  // The hero is words and spec rows: no film, no portrait, no stock or generated photo.
+  // The hero is words and icons: no film, no portrait, no stock or generated photo.
   await expect(page.locator('#hero :is(img, iframe, video)')).toHaveCount(0);
   await expect(page.locator('#hero [style*="background-image"]')).toHaveCount(0);
+
+  // The PDF download lives in the detailed résumé's Contact section.
+  await page.goto('/latest.html');
+  const download = page.getByRole('region', { name: 'Contact' }).getByRole('link', { name: 'Résumé' });
+  await expect(download).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
+  await expect(download).toHaveAttribute('download', '');
 });
 
 test('email link degrades gracefully without JavaScript', async ({ browser }) => {
@@ -122,7 +126,17 @@ test('email link degrades gracefully without JavaScript', async ({ browser }) =>
   const page = await context.newPage();
   await page.goto('/');
 
-  const emailLink = page.getByRole('link', { name: 'Email' });
+  // Homepage (DESIGN.md v6): the Email icon in the hero, with its own explanation.
+  const heroEmail = page.getByRole('link', { name: 'Email' });
+  await expect(heroEmail).toHaveAttribute('href', '#hero-email');
+  await expect(heroEmail).toHaveAttribute('id', 'hero-email');
+  expect(await page.locator('#hero .hero-copy noscript').textContent()).toContain('Enable JavaScript to reveal my email address');
+  // A theme switch that cannot work is not shown.
+  await expect(page.locator('[data-theme-toggle]')).toBeHidden();
+
+  // The detailed résumé: the Contact section's Email link and the bar.
+  await page.goto('/latest.html');
+  const emailLink = page.getByRole('region', { name: 'Contact' }).getByRole('link', { name: 'Email' });
   await expect(emailLink).toHaveAttribute('href', '#contact-email');
   await expect(emailLink).toHaveAttribute('id', 'contact-email');
   const noscriptText = await page.locator('.contact-links noscript').textContent();
@@ -137,38 +151,40 @@ test('homepage leads with the author and features the design proposal under Rese
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  // DESIGN.md v5: a personal page. The hero opens on the name as the visible h1, then the claim.
+  // DESIGN.md v6: a personal page with no bar. The page opens on the name as the visible h1.
   const heroHeading = page.getByRole('heading', { level: 1 });
   await expect(heroHeading).toHaveText('Mrityunjay Kumar');
   await expect(heroHeading).not.toHaveClass(/sr-only/);
   await expect(heroHeading).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.site-header .wordmark')).toBeInViewport({ ratio: 1 });
-  // The bar carries the name and nothing after it.
-  await expect(page.locator('.site-header .wordmark')).toHaveText('Mrityunjay Kumar');
+  await expect(page.locator('.site-header')).toHaveCount(0);
   const hero = page.locator('.hero');
-  // The headline names the thread, not a category; the lead names the three systems.
+  // The headline names the thread, not a category; the three systems follow on the first screen.
   await expect(hero.locator('.hero-title')).toHaveText('I build systems that stay correct when parts fail.');
   await expect(hero.locator('.hero-title')).not.toContainText(/frontier|at scale/i);
   await expect(hero.locator('.hero-title')).toBeInViewport({ ratio: 1 });
-  for (const system of ['PowerPoint', 'vSAN', 'Rolis']) await expect(hero.locator('.hero-intro')).toContainText(system);
-  // DESIGN.md v5: one centred 640px column, text set from its left edge; the note follows the copy.
+  for (const system of ['PowerPoint', 'vSAN', 'Rolis']) await expect(page.locator('#work')).toContainText(system);
+  await expect(page.locator('.work-entry').first()).toBeInViewport();
+  // One centred 440px column, text set from its left edge; the pronunciation sits under the name.
   const column = (await hero.boundingBox())!;
   const copy = (await hero.locator('.hero-copy').boundingBox())!;
-  const aside = (await hero.locator('.hero-aside').boundingBox())!;
+  const note = (await hero.locator('.hero-note').boundingBox())!;
+  const nameBox = (await heroHeading.boundingBox())!;
   const viewportWidth = page.viewportSize()!.width;
-  expect(column.width).toBeLessThanOrEqual(641);
+  expect(column.width).toBeLessThanOrEqual(441);
   expect(Math.abs(column.x + column.width / 2 - viewportWidth / 2)).toBeLessThanOrEqual(1);
   expect(Math.abs(copy.x - column.x)).toBeLessThanOrEqual(1);
-  expect(aside.y).toBeGreaterThanOrEqual(copy.y + copy.height);
-  await expect(hero.locator('.hero-note')).toContainText('AI inference company');
+  expect(note.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 1);
+  expect(copy.y).toBeGreaterThanOrEqual(note.y + note.height - 1);
+  await expect(hero.locator('.hero-note')).toContainText('MRIT-yen-jay koo-MARR');
+  await expect(hero.locator('.hero-status')).toContainText('AI inference company');
   // The homepage needs no spec rows: the dated work list below is the evidence.
   await expect(hero.locator('.hero-facts')).toHaveCount(0);
   // No picture in the hero: no film, and no stock or generated photo.
   await expect(hero.locator('iframe, video, img')).toHaveCount(0);
-  // Three text links: the work first, then the writing and the detailed résumé.
+  // Four icon links, each named for screen readers; the last opens the detailed résumé.
+  await expect(hero.locator('.hero-links a')).toHaveCount(4);
   await expect(hero.locator('.hero-primary')).toHaveCount(1);
-  await expect(hero.locator('.hero-primary')).toHaveAttribute('href', '#work');
-  await expect(hero.getByRole('link', { name: 'Papers and writing' })).toHaveAttribute('href', '#research');
+  await expect(hero.locator('.hero-primary')).toHaveAttribute('href', '/latest.html');
   await expect(hero.getByRole('link', { name: 'Full résumé' })).toHaveAttribute('href', '/latest.html');
   // The proposal is research, not identity: it must not sit in the hero.
   await expect(hero.getByRole('link', { name: /evaluation pipeline/ })).toHaveCount(0);
@@ -189,12 +205,6 @@ test('homepage leads with the author and features the design proposal under Rese
     expect(await card.evaluate((element) => getComputedStyle(element).borderTopLeftRadius)).toBe('0px');
     expect(await card.evaluate((element) => getComputedStyle(element).boxShadow)).toBe('none');
   }
-  // The sticky bar is a solid paper layer: content scrolls underneath it, no text shows through.
-  const header = page.locator('.site-header');
-  expect(await header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
-  const paper = await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(await header.evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe(paper);
-
   await expect(page.locator('.signal-strip')).toHaveCount(0);
   const workBox = await page.locator('#work').boundingBox();
   expect(workBox).not.toBeNull();
@@ -220,6 +230,11 @@ test('homepage leads with the author and features the design proposal under Rese
   await expect(resumeHero.locator('.hero-facts dd')).toContainText(['Microsoft', 'US11573860B1', 'EuroSys 2022']);
   const factTops = await resumeHero.locator('.hero-facts > div').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(factTops).size).toBe(1);
+  // Its sticky bar is a solid paper layer: content scrolls underneath it, no text shows through.
+  const header = page.locator('.site-header');
+  expect(await header.evaluate((element) => getComputedStyle(element).position)).toBe('sticky');
+  const paper = await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(await header.evaluate((element) => getComputedStyle(element, '::before').backgroundColor)).toBe(paper);
 });
 
 test('ultrawide view preserves a bounded editorial reading width', async ({ page }) => {
@@ -233,21 +248,21 @@ test('ultrawide view preserves a bounded editorial reading width', async ({ page
     .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
 
   expect(hero).not.toBeNull();
-  // DESIGN.md v5: the column stays 640px and centred however wide the screen; the lead keeps a
-  // reading measure, and the headline stays a line of text, not a display slogan.
-  expect(hero!.width).toBeGreaterThanOrEqual(600);
-  expect(hero!.width).toBeLessThanOrEqual(641);
+  // DESIGN.md v6: the column stays 440px and centred however wide the screen; the lead keeps a
+  // reading measure, and the headline reads as the start of the bio, not a display slogan.
+  expect(hero!.width).toBeGreaterThanOrEqual(400);
+  expect(hero!.width).toBeLessThanOrEqual(441);
   expect(Math.abs(hero!.x + hero!.width / 2 - 3840 / 2)).toBeLessThanOrEqual(1);
   expect(intro!.width).toBeLessThanOrEqual(680);
-  expect(headlineSize).toBeGreaterThanOrEqual(18);
+  expect(headlineSize).toBeGreaterThanOrEqual(16);
   // Everything below the hero shares the hero's column edge.
-  for (const section of ['#work', '#research', '#contact', '.site-header', '.site-footer']) {
+  for (const section of ['#work', '#research', '#about', '.site-footer']) {
     const box = (await page.locator(section).boundingBox())!;
     expect(Math.abs(box.x - hero!.x), section).toBeLessThanOrEqual(1);
   }
 
   for (const [selector, minimum] of [
-    ['.site-nav', 14],
+    ['.hero-note', 14],
     ['.hero-name', 28],
     ['.hero-intro', 16],
     ['.ed-row-body', 14],
@@ -279,7 +294,8 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
     expect(await row.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe('0px');
   }
   expect(Number.parseFloat(await engineering.locator('.ed-rows').evaluate((element) => getComputedStyle(element).rowGap))).toBeGreaterThanOrEqual(24);
-  expect(await page.locator('.site-header').evaluate((element) => getComputedStyle(element, '::before').borderBottomWidth)).toBe('0px');
+  // The default theme is the light paper (DESIGN.md v6: black is opt-in through the switch).
+  expect(await page.locator('html').getAttribute('data-theme')).toBe('light');
   expect(await page.locator('body').evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
     'rgb(251, 251, 250)'
   );
@@ -295,10 +311,10 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
   expect(shouted).toBe(0);
 
   const metadataSelectors = [
-    '.wordmark',
-    '.site-nav',
+    '.hero-note',
+    '.ed-title',
     '.featured-study .ed-row-org',
-    '.contact-links a',
+    '.ed-more',
     '.site-footer',
   ];
   for (const selector of metadataSelectors) {
@@ -311,16 +327,8 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
     expect(fontSize, selector).toBeGreaterThanOrEqual(12);
   }
 
-  const contact = page.locator('.contact-section');
   const footer = page.locator('.site-footer');
-  for (const frame of [page.locator('.site-header'), contact, footer]) {
-    expect(await frame.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
-      'rgba(0, 0, 0, 0)'
-    );
-  }
-  expect(await contact.evaluate((element) => getComputedStyle(element, '::after').content)).toBe(
-    'none'
-  );
+  expect(await footer.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
 
   const families = await page.locator('body').evaluate((body) => [
     ...new Set(
@@ -335,6 +343,19 @@ test('visual system stays readable and color-coherent', async ({ page }) => {
   ].sort());
   // DESIGN.md v4: one face for everything on the homepage. No serif, no monospace labels.
   expect(families).toEqual(['Inter Variable']);
+
+  // The detailed résumé's bar and Contact are frames, not panels: no fill, no rule, no decoration.
+  await page.goto('/latest.html');
+  expect(await page.locator('.site-header').evaluate((element) => getComputedStyle(element, '::before').borderBottomWidth)).toBe('0px');
+  const contact = page.locator('.contact-section');
+  for (const frame of [page.locator('.site-header'), contact, page.locator('.site-footer')]) {
+    expect(await frame.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  }
+  expect(await contact.evaluate((element) => getComputedStyle(element, '::after').content)).toBe('none');
+  for (const selector of ['.wordmark', '.site-nav', '.contact-links a']) {
+    const fontSize = await page.locator(selector).first().evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+    expect(fontSize, selector).toBeGreaterThanOrEqual(12);
+  }
 });
 
 test('production accounts cite their sources and writing links to the studies and publications', async ({ page }) => {
@@ -345,11 +366,15 @@ test('production accounts cite their sources and writing links to the studies an
   await expect(microsoftRole).toHaveAttribute('href', '/latest.html#work');
 
   const writing = page.locator('#research .research-notes');
+  // DESIGN.md v6: the older entries wait behind "Show 2 more"; a reader opens them first.
+  await page.locator('#research [data-show-more]').click();
   await expect(writing.getByRole('link', { name: /Engineering evidence/ })).toHaveAttribute('href', '/method.html');
   await expect(writing.getByRole('link', { name: /Rolis:/ })).toHaveAttribute('href', 'https://dl.acm.org/doi/10.1145/3492321.3519576');
   await expect(writing.getByRole('link', { name: /snapshot COW/ })).toHaveAttribute('href', 'https://patents.google.com/patent/US11573860B1');
   await expect(writing.getByRole('link', { name: /question articulation/ })).toHaveAttribute('href', 'https://ieeexplore.ieee.org/document/8614044');
 
+  // DESIGN.md v6: the bar lives on the detailed résumé; its Research link lands below the bar.
+  await page.goto('/latest.html');
   const researchLink = page.locator('.site-nav a[href="#research"]');
   await researchLink.click();
   await expect(researchLink).toHaveAttribute('aria-current', 'true');
@@ -368,7 +393,8 @@ test('fast navigation never leaves content hidden', async ({ page }) => {
   for (const id of ['work', 'research', 'about']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
   }
-  await page.locator('.contact-section').scrollIntoViewIfNeeded();
+  // DESIGN.md v6: the homepage ends with Trajectory and the footer (Contact is on the résumé).
+  await page.locator('.site-footer').scrollIntoViewIfNeeded();
 
   // Sections rise in as they arrive, but a fast jump never strands one half-shown.
   await expect
@@ -550,7 +576,11 @@ test('detailed resume is a shareable and indexable document', async ({
 
 test('mobile navigation works without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  // DESIGN.md v6: the homepage is one short column with no menu at all; the résumé has the drawer.
   await page.goto('/');
+  await expect(page.locator('[data-menu-button]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await page.goto('/latest.html');
 
   const menu = page.locator('[data-menu-button]');
   await expect(page.locator('.hero-intro')).toBeInViewport({ ratio: 1 });

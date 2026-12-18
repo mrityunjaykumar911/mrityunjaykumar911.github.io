@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { resume } from '../data/resume';
 import { withBase } from '../lib/url';
 
@@ -8,8 +9,8 @@ interface Props {
   resumePdf?: string;
   nav?: { href: string; label: string }[];
   homeHref?: string;
-  /** Homepage (DESIGN.md v5): the bar is as wide as the reading column. */
-  column?: boolean;
+  /** The theme switch (DESIGN.md v6), only on pages whose Base is `themeable`. */
+  themeToggle?: boolean;
 }
 
 const {
@@ -22,11 +23,11 @@ const {
     { href: withBase('/#contact'), label: 'Contact' },
   ],
   homeHref = '#top',
-  column = false,
+  themeToggle = false,
 } = Astro.props;
 ---
 
-<header class:list={['site-header', { 'site-header--column': column }]} id="top">
+<header class="site-header" id="top">
   <a class="wordmark" href={homeHref} translate="no">{name}</a>
 
   <button
@@ -45,6 +46,8 @@ const {
     {nav.map((item) => <a href={item.href}>{item.label}</a>)}
     <a class="nav-action" href={resumePdf} download target="_blank" rel="noreferrer">Résumé</a>
   </nav>
+  {/* DESIGN.md v6: the same theme switch as the homepage, at the end of the bar. */}
+  {themeToggle && <ThemeToggle class="bar-theme-toggle" />}
 </header>
 
 <noscript>
@@ -206,6 +209,14 @@ const {
     }
   }
 
-  /* Homepage (DESIGN.md v5): the bar lines up with the reading column. */
-  .site-header.site-header--column { width: var(--column); }
+  /* The theme switch ends the bar: after the nav on desktop, before the menu button on a phone. */
+  .site-nav { margin-left: auto; }
+  :global(.theme-toggle.bar-theme-toggle) { margin: 0 -12px 0 -12px; }
+  @media (max-width: 820px) {
+    /* The name takes the free space; the switch (if any) and the menu pack at the right. */
+    .site-header { justify-content: flex-end; }
+    .wordmark { margin-right: auto; }
+    :global(.theme-toggle.bar-theme-toggle) { order: 1; margin: 0 -16px 0 0; }
+    .menu-button { order: 2; }
+  }
 </style>

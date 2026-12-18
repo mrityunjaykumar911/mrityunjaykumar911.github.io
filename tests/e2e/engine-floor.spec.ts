@@ -103,25 +103,38 @@ async function heroGeometry(page: Page) {
     const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
     const hero = box('#hero');
     const copy = box('#hero .hero-copy');
-    const aside = box('#hero .hero-aside');
+    // Homepage (v6) has no aside: the pronunciation note sits between the name and the copy.
+    const asideEl = document.querySelector('#hero .hero-aside');
+    const aside = asideEl ? asideEl.getBoundingClientRect() : null;
     const title = box('#hero .hero-title');
     const facts = [...document.querySelectorAll('#hero .hero-facts dd')].map((el) => el.getBoundingClientRect());
     const tops = facts.map((r) => Math.round(r.top));
     const inside = (r: DOMRect) => r.left >= hero.left - 1 && r.right <= hero.right + 1;
     const note = document.querySelector('#hero .hero-note');
-    const actions = [...document.querySelectorAll('#hero .hero-actions a')].map((el) => el.getBoundingClientRect());
+    const actions = [...document.querySelectorAll('#hero .hero-actions a, #hero .hero-links a')].map((el) => el.getBoundingClientRect());
+    const name = document.querySelector('#hero .hero-name');
+    const toggle = document.querySelector('#hero .theme-toggle');
     return {
       // The evidence always follows the copy. On the detailed résumé, wide screens set its three
       // facts in one row and narrow screens stack them.
-      stacked: aside.top >= copy.bottom - 1,
+      stacked: aside ? aside.top >= copy.bottom - 1 : false,
+      // Homepage (v6): the note sits under the name and above the copy.
+      noteBetween: note !== null && name !== null &&
+        note.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1 &&
+        note.getBoundingClientRect().bottom <= copy.top + 1,
+      // The theme switch shares the name's line, at the column's right edge.
+      toggleBesideName: toggle !== null && name !== null &&
+        Math.abs((toggle.getBoundingClientRect().top + toggle.getBoundingClientRect().bottom) / 2 - (name.getBoundingClientRect().top + name.getBoundingClientRect().bottom) / 2) <= 4 &&
+        toggle.getBoundingClientRect().right <= hero.right + 13,
       factsOneRow: new Set(tops).size === 1,
       titleInside: inside(title),
       factsInside: facts.length > 0 && facts.every(inside),
-      // Homepage (DESIGN.md v5): one reading column, at most 640px, with the status note under the copy.
+      // Homepage (DESIGN.md v6): one reading column, at most 440px.
       heroWidth: hero.width,
       heroCentre: Math.abs(hero.left + hero.width / 2 - innerWidth / 2),
       noteInside: note !== null && inside(note.getBoundingClientRect()),
-      actionsInside: actions.length === 3 && actions.every(inside),
+      // Icons are 44px targets whose glyphs align with the column; the target may overhang by 12px.
+      actionsInside: actions.length >= 3 && actions.every((r) => r.left >= hero.left - 13 && r.right <= hero.right + 13),
       sideways: document.documentElement.scrollWidth - innerWidth,
       css: [...document.querySelectorAll('style')].map((s) => s.textContent).join(''),
     };
@@ -144,9 +157,10 @@ for (const viewport of [
     expect(g.titleInside).toBe(true);
     expect(g.actionsInside).toBe(true);
     expect(g.noteInside).toBe(true);
-    expect(g.stacked).toBe(true);
-    // DESIGN.md v5: one centred column, never wider than 640px.
-    expect(g.heroWidth).toBeLessThanOrEqual(641);
+    expect(g.noteBetween).toBe(true);
+    expect(g.toggleBesideName).toBe(true);
+    // DESIGN.md v6: one centred column, never wider than 440px.
+    expect(g.heroWidth).toBeLessThanOrEqual(441);
     expect(g.heroCentre).toBeLessThanOrEqual(1);
   });
 
@@ -167,7 +181,8 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1440, height: 90
   test(`header bar and link spacing hold on the floor engine at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await asFloorEngine(page);
-    await page.goto('/');
+    // DESIGN.md v6: only the detailed résumé has the bar.
+    await page.goto('/latest.html');
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-flexgap-shim'));
     await page.waitForTimeout(150);
     const g = await chromeGeometry(page);
@@ -186,7 +201,7 @@ test('the spacing check fires without the flex-gap shim (the Dec 11 TV render)',
   await page.setViewportSize({ width: 1920, height: 1080 });
   let removed = 0;
   await asFloorEngine(page, undefined, (html) => html.replace(/<script\b[^>]*data-flexgap-shim-src[^>]*>[\s\S]*?<\/script>/, () => { removed++; return ''; }));
-  await page.goto('/');
+  await page.goto('/latest.html'); // v6: the bar lives here
   await page.waitForTimeout(300);
   expect(removed).toBe(1); // non-vacuity: the shim was in the page and is now gone
   const g = await chromeGeometry(page);
@@ -198,7 +213,7 @@ test('the bar check fires when the header bar uses inset (the Dec 11 TV render)'
   const longhands = /(\.site-header\[[^\]]*\]:before\{[^}]*?)top:0;bottom:0;left:calc\(50% - 50vw\);right:calc\(50% - 50vw\)/g;
   let removed = 0;
   await asFloorEngine(page, (css) => css.replace(longhands, (_m, head) => { removed++; return `${head}inset:0 calc(50% - 50vw)`; }));
-  await page.goto('/');
+  await page.goto('/latest.html'); // v6: the bar lives here
   await page.waitForTimeout(300);
   expect(removed).toBeGreaterThan(0);
   const g = await chromeGeometry(page);

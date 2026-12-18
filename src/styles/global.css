@@ -100,6 +100,33 @@
   color-scheme: light;
 }
 
+/* Dark theme (DESIGN.md v6): black paper and light ink, chosen with the theme switch and stored
+   in localStorage ('mk-theme'). Only pages built from ResumePage opt in (Base `themeable`). The
+   accent stays for links only, lifted so it reads on black. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #000000;
+  --paper-bright: #0b0b0b;
+  --surface: #0b0b0b;
+  --stone: #121212;
+  --panel: #121212;
+  --panel-2: #1a1a1a;
+  --fjord: #1f2a33;
+  --ink: #f2f2f2;
+  --ink-body: #c9c9c9;
+  --ink-soft: #8e8e8e;
+  --ink-faint: #8e8e8e;
+  --ink-meta: #c9c9c9;
+  --line: #222222;
+  --line-strong: #4a4a4a;
+  --hairline: rgba(255, 255, 255, 0.1);
+  --accent: #9dbcd6;
+  --accent-strong: #9dbcd6;
+  --accent-focus: #f2f2f2;
+  --accent-tint: rgba(157, 188, 214, 0.1);
+  --ink-deep: #f2f2f2;
+}
+
 /* ===========================================================================
    Base
    ========================================================================= */
@@ -477,13 +504,14 @@ th {
 }
 
 /* ===========================================================================
-   Column primitives (DESIGN.md v5), shared by the homepage sections.
+   Column primitives (DESIGN.md v6), shared by the homepage sections.
    The homepage is one narrow column read top to bottom, like a personal page: a small grey
-   section label, then a list. A list row is a title with its date on the right, then one grey
-   line of context and one sentence. No rules, no cards; space separates rows and sections.
+   section label, then a list. A list row is two lines: a title with its date on the right, then
+   one grey sentence that opens with where (`.ed-row-org`, inline). No rules, no cards; space
+   separates rows and sections.
    ========================================================================= */
 :root {
-  --column: min(640px, calc(100vw - 48px));
+  --column: min(440px, calc(100vw - 48px));
 }
 .ed-section {
   width: var(--column);
@@ -498,7 +526,7 @@ th {
 }
 .ed-rows {
   display: grid;
-  gap: 28px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -542,18 +570,29 @@ a.ed-row:hover h3 { color: var(--accent); }
   font: 400 14px/1.6 var(--sans);
   text-wrap: pretty;
 }
-/* Only a row that leaves the site gets an arrow, under its date. */
+/* Only a row that leaves the site gets an arrow, after its date. */
 .ed-row-go {
-  grid-column: 2;
-  grid-row: 2;
+  margin-left: 6px;
   color: var(--ink-soft);
   font-size: 14px;
-  text-align: right;
 }
 a.ed-row:hover .ed-row-go { color: var(--accent); }
+/* The where of a row, set inline at the start of its sentence, one step darker than the rest. */
+.ed-row-body .ed-row-org { display: inline; color: var(--ink-body); font: inherit; }
+/* Long lists show their first rows; the rest wait behind "Show N more" (no-JS: all shown). */
+.ed-rows.is-collapsed > [data-more] { display: none; }
+.ed-more {
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 400 14px/1.4 var(--sans);
+  cursor: pointer;
+}
+.ed-more:hover { color: var(--accent); }
 @media (max-width: 820px) {
   .ed-section { padding-top: 56px; }
-  .ed-rows { gap: 24px; }
 }
 
 /* The one button shape: an ink outline. Filled only on hover. */

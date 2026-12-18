@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('pronunciation renders once, visibly', async ({ page }) => {
-  // Homepage: beside the spec rows in the hero. Detailed résumé: in Background.
+  // Homepage: under the name in the hero (DESIGN.md v6). Detailed résumé: in Background.
   for (const [path, where, text] of [
     ['/', '#hero', 'Pronounced MRIT-yen-jay koo-MARR.'],
     ['/latest.html', '#about', 'My name is pronounced MRIT-yen-jay koo-MARR.'],
@@ -76,10 +76,16 @@ test('homepage headings are direct and the detailed résumé links to its PDF', 
   await page.goto('/');
   await expect(page.locator('#work-title')).toHaveText('Selected engineering work');
   await expect(page.locator('#research-title')).toHaveText('Research & writing');
-  await expect(page.locator('#contact-title')).toHaveText('Contact');
+  // DESIGN.md v6: no Contact section on the homepage. The ways to reach me are the hero's icons,
+  // each named for screen readers, and the full résumé is one of them.
+  await expect(page.locator('#contact-title')).toHaveCount(0);
+  const hero = page.locator('#hero .hero-links');
+  for (const name of ['LinkedIn', 'GitHub', 'Email', 'Full résumé']) await expect(hero.getByRole('link', { name })).toHaveCount(1);
   await expect(page.locator('#hero').getByRole('link', { name: 'Full résumé' })).toHaveAttribute('href', '/latest.html');
+  await expect(hero.getByRole('link', { name: 'Email' })).toHaveAttribute('href', /^mailto:/);
 
   await page.goto('/latest.html');
+  await expect(page.locator('#contact-title')).toHaveCount(1);
   await expect(page.locator('.hero-title')).toHaveText('I build infrastructure for reinforcement learning and agent execution.');
   await expect(page.locator('#hero').getByRole('link', { name: 'Full résumé' })).toHaveCount(0);
   await expect(page.locator('#hero').getByRole('link', { name: 'Résumé PDF' })).toHaveAttribute('href', '/cv/MrityunjayKumar-CV.pdf');
