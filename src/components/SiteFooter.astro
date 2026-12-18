@@ -4,12 +4,14 @@ import { withBase } from '../lib/url';
 interface Props {
   name: string;
   year: number;
+  /** Homepage (DESIGN.md v5): as wide as the reading column. */
+  column?: boolean;
 }
 
-const { name, year } = Astro.props;
+const { name, year, column = false } = Astro.props;
 ---
 
-<footer class="site-footer">
+<footer class:list={['site-footer', { 'site-footer--column': column }]}>
   <p>© {year} {name}</p>
   <nav aria-label="Footer">
     <a href={withBase('/')}>Home</a>
@@ -52,4 +54,6 @@ const { name, year } = Astro.props;
     color: var(--ink);
     text-decoration: underline;
   }
+
+  .site-footer.site-footer--column { width: var(--column); }
 </style>

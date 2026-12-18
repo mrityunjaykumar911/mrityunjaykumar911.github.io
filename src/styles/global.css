@@ -477,88 +477,83 @@ th {
 }
 
 /* ===========================================================================
-   Section primitives (DESIGN.md v4), shared by the homepage sections.
-   A section: a centered heading and lede, then the content on a centered measure.
-   No borders between sections; rules only between the rows of a list.
+   Column primitives (DESIGN.md v5), shared by the homepage sections.
+   The homepage is one narrow column read top to bottom, like a personal page: a small grey
+   section label, then a list. A list row is a title with its date on the right, then one grey
+   line of context and one sentence. No rules, no cards; space separates rows and sections.
    ========================================================================= */
+:root {
+  --column: min(640px, calc(100vw - 48px));
+}
 .ed-section {
-  width: var(--content);
+  width: var(--column);
   margin: 0 auto;
-  padding: 112px 0 0;
+  padding: 72px 0 0;
 }
-.ed-head {
-  max-width: 720px;
-  margin: 0 auto 56px;
-  text-align: center;
-}
+.ed-head { margin: 0 0 20px; }
 .ed-title {
-  color: var(--ink);
-  font: 400 clamp(28px, 3.1vw, 40px)/1.18 var(--display);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-.ed-lede {
-  max-width: 36em;
-  margin: 18px auto 0;
   color: var(--ink-soft);
-  font-size: 16px;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-/* A small grey label in sentence case: the one label style on the page. */
-.ed-label,
-.ed-row-index,
-.ed-row-org {
-  color: var(--ink-soft);
-  font: 400 14px/1.45 var(--sans);
+  font: 500 14px/1.4 var(--sans);
   letter-spacing: 0;
-  text-transform: none;
 }
 .ed-rows {
-  max-width: 960px;
-  margin: 0 auto;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .ed-row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.15fr) 20px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 4px;
   align-items: baseline;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
 }
-a.ed-row:hover h3 { color: var(--accent); }
-.ed-row-index { padding-top: 0; }
 .ed-row h3 {
+  grid-column: 1;
+  grid-row: 1;
   color: var(--ink);
-  font: 500 18px/1.35 var(--display);
-  letter-spacing: -0.015em;
+  font: 500 16px/1.4 var(--display);
+  letter-spacing: -0.01em;
   transition: color 0.15s ease;
 }
-.ed-row-org { margin-top: 4px; }
-.ed-row-body {
-  color: var(--ink-body);
-  font-size: 16px;
-  line-height: 1.6;
-}
-/* Only a row that leaves the site gets the arrow column. */
-.ed-row-go {
+a.ed-row:hover h3 { color: var(--accent); }
+/* The date (or year span) sits on the title's line, right-aligned, in tabular figures. */
+.ed-row-index {
+  grid-column: 2;
+  grid-row: 1;
   color: var(--ink-soft);
-  font-size: 16px;
+  font: 400 14px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.ed-row-org {
+  grid-column: 1;
+  color: var(--ink-soft);
+  font: 400 14px/1.5 var(--sans);
+}
+.ed-row-body {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font: 400 14px/1.6 var(--sans);
+  text-wrap: pretty;
+}
+/* Only a row that leaves the site gets an arrow, under its date. */
+.ed-row-go {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--ink-soft);
+  font-size: 14px;
   text-align: right;
 }
 a.ed-row:hover .ed-row-go { color: var(--accent); }
 @media (max-width: 820px) {
-  .ed-section { padding-top: 80px; }
-  .ed-head { margin-bottom: 36px; }
-  /* One column: the type sits on its own line, the arrow stays beside the title. */
-  .ed-row { grid-template-columns: minmax(0, 1fr) 20px; gap: 4px 12px; padding: 20px 0; }
-  .ed-row-index { grid-column: 1 / -1; }
-  .ed-row-head { grid-column: 1; }
-  .ed-row-body { grid-column: 1 / -1; margin-top: 6px; }
-  .ed-row-go { grid-column: 2; grid-row: 2; }
+  .ed-section { padding-top: 56px; }
+  .ed-rows { gap: 24px; }
 }
 
 /* The one button shape: an ink outline. Filled only on hover. */

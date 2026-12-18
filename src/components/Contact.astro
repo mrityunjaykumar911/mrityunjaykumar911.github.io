@@ -5,9 +5,11 @@ import type { Link } from '../data/schema';
 interface Props {
   links: Link[];
   heading?: string;
+  /** Homepage (DESIGN.md v5): a small label and plain text links on the narrow column. */
+  column?: boolean;
 }
 
-const { links, heading = 'Contact' } = Astro.props;
+const { links, heading = 'Contact', column = false } = Astro.props;
 const isExternal = (href: string) => href.startsWith('http');
 const opensNewTab = (href: string) => isExternal(href) || href.endsWith('.pdf');
 const iconFor = (label: string) => (label === 'Résumé' ? 'download' : 'arrow-up-right');
@@ -23,7 +25,7 @@ const orderedLinks = [...links].sort(
 );
 ---
 
-<section class="contact-section" id="contact" aria-label="Contact">
+<section class:list={['contact-section', { 'contact--column': column }]} id="contact" aria-label="Contact">
   <h2 id="contact-title">{heading}</h2>
 
   <div class="contact-links">
@@ -123,5 +125,39 @@ const orderedLinks = [...links].sort(
     margin-top: 8px;
     color: var(--ink-soft);
     font-size: 14px;
+  }
+
+  /* ---- Homepage column (DESIGN.md v5) ---- */
+  .contact--column {
+    width: var(--column);
+    padding: 72px 0 64px;
+    text-align: left;
+  }
+  .contact--column h2 {
+    max-width: none;
+    margin: 0;
+    color: var(--ink-soft);
+    font: 500 14px/1.4 var(--sans);
+    letter-spacing: 0;
+  }
+  .contact--column .contact-links {
+    justify-content: flex-start;
+    gap: 4px 24px;
+    margin-top: 12px;
+  }
+  .contact--column .contact-links a,
+  .contact--column .contact-links a.is-primary {
+    padding-left: 0; padding-right: 0;
+    border: 0;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 5px;
+  }
+  .contact--column .contact-links a:hover,
+  .contact--column .contact-links a.is-primary:hover {
+    background: none;
+    color: var(--accent);
+    text-decoration-color: currentColor;
   }
 </style>

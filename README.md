@@ -31,7 +31,7 @@ Astro preserves the important constraint of a fully static GitHub Pages deployme
 | Content errors discovered after publishing | Zod schema failures during build |
 | External fonts and icon scripts | Self-hosted fonts and inline SVG icons |
 | Limited SEO and social metadata | Canonical, OpenGraph, Twitter, and JSON-LD metadata |
-| No automated tests | Seven Playwright browser tests |
+| No automated tests | 137 Playwright browser tests on every core, 25 visual QA checks, TLA+ models and a real Chromium 79 comparison |
 | Branch output deployed directly | Test-gated GitHub Actions deployment |
 
 ## Architecture
@@ -175,17 +175,62 @@ Run with Playwright's interactive UI:
 npm run test:e2e:ui
 ```
 
-The suite builds and serves the production site, then verifies:
+Run one test while you work (see the recipes in [`FEATURES.md`](FEATURES.md)):
 
-1. The default page remains generic and includes complete metadata.
-2. The normal URL never requests or renders the detailed résumé.
-3. The console greeting and preview link appear, including after DevTools-style resizing.
-4. `?flags=latest` loads the detailed résumé.
-5. `?preview` loads the detailed résumé.
-6. Mobile navigation works without horizontal overflow.
-7. The portrait badge remains inside the photo and clear of its caption.
+```powershell
+npx playwright test -g "homepage leads with the author"
+```
+
+The suite builds and serves the production site. Locally it reuses a server already on port 4173
+that serves `dist/`, so run `npx astro build` before rerunning. There are 137 tests in 16 files:
+
+| File | Tests | What it guards |
+|---|---|---|
+| `site.spec.ts` | 27 | metadata, the hero column at nine sizes, type and colour, links, flags, no em dashes |
+| `slop.spec.ts` | 21 | design-slop detectors on every page, and that every figure is backed by the résumé |
+| `review-dec5.spec.ts` | 18 | hero first paint, the research index, scroll reveal, the eval-pipeline page |
+| `hero-motion.spec.ts` | 12 | load motion, View Transitions, reduced motion, no-JavaScript fallback |
+| `engine-floor.spec.ts` | 12 | layout on the TV floor engines (Chromium 79/87), with mutants that must fail |
+| `review-dec9.spec.ts` | 11 | dated rows, text-link actions, KaTeX, the announcement strip |
+| `disclosure.spec.ts` | 9 | the email and phone policy on the built bytes (TLA+), with mutants |
+| `profile-port.spec.ts`, `latest-strip.spec.ts` | 5 each | headings, pronunciation, the strip |
+| `paper.spec.ts`, `notes.spec.ts` | 4, 3 | the paper and note pages |
+| `page-load-model.spec.ts` | 2 | every page's reveal trace checked against `formal/page/PageLoad.tla` |
+| `visual.spec.ts`, `nav.spec.ts`, `nav-and-contact.spec.ts`, `analytics.spec.ts` | 2 each | screenshots, scroll-spy, analytics |
 
 Playwright uses a visible list reporter locally. Astro build and preview output is piped to the terminal so startup progress is never silent. On failure, screenshots, traces, and an HTML report are generated; CI uploads the report as an artifact.
+
+### Parallel runs
+
+Both Playwright configs run on every core (`workers: '100%'`), locally and in CI. Until December
+17, 2026 they did not: the e2e config used Playwright's default of half the cores, which is a
+single worker on a 2-core machine, and CI pinned it to 1. VQA was pinned to one worker with
+`fullyParallel: false`, although its tests share no state.
+
+Measured on the same build, on a 2-core Intel Xeon at 2.1 GHz:
+
+| Suite | 1 worker (before) | Every core (now) | Speedup |
+|---|---|---|---|
+| e2e, 137 tests | 406 s (6 min 46 s) | 224 s (3 min 44 s) | 1.81× |
+| VQA, 25 tests | 29 s | 24 s | 1.2× (mostly server start-up) |
+
+In CI (GitHub's 4-core `ubuntu-latest` runner), from the job logs:
+
+| Run | Workers | e2e | VQA |
+|---|---|---|---|
+| Last master run before the change | 1 | 134 tests, 5.9 min | 20.3 s |
+| PR #64 | 4 | 137 tests, 3.0 min | 22.1 s |
+
+More cores help further, up to a floor. Files that set `mode: 'serial'` (`disclosure`,
+`engine-floor`, `page-load-model`) run on one worker each. The slowest is
+`page-load-model.spec.ts`, about 2.4 minutes on its own, so no machine finishes the suite faster
+than that until that file is split.
+
+Running in parallel exposed one hidden timing bug. The page-load trace settled after a fixed
+1.5-second wait, so under load an IntersectionObserver callback could arrive after "settle" and
+the model rejected a correct page. It now settles once the event loop has drained: a few frames,
+each followed by a task. A test that passes only when run alone has a timing bug; fix it rather
+than pinning workers to 1.
 
 ### Visual QA gate
 

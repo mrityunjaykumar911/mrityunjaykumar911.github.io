@@ -11,8 +11,8 @@ const { id, research } = Astro.props;
 const isExternal = (href?: string) => Boolean(href && /^https?:\/\//.test(href) && !href.includes('mrityunjaykumar911.github.io'));
 const local = (href: string) => (href.includes('mrityunjaykumar911.github.io') ? withBase(new URL(href).pathname) : href);
 
-/* A publication index (DESIGN.md v4): one ruled list, newest first, every entry the same shape.
-   Type, title, venue and year, one line on what it establishes. Only links that leave the site
+/* A publication index (DESIGN.md v5): one dated list, newest first, every entry the same shape.
+   Title and year, then type and venue, then one line on what it establishes. Only links that leave the site
    carry an arrow. Teaching stays on the detailed résumé. */
 const byTitle = (prefix: string) => research.notes.find((note) => note.title.startsWith(prefix));
 const study = byTitle('Scaling out');
@@ -24,7 +24,8 @@ const entries = [
   {
     kind: 'Proposal',
     title: 'The run broke, not the model.',
-    venue: 'Evaluation reliability, 2026',
+    venue: 'Proposal on evaluation reliability',
+    year: '2026',
     body: 'Separates infrastructure failures from model failures, so accuracy and coverage are reported apart and failed grades retry on stored answers.',
     href: withBase('/studies/run-broke-not-model.html'),
     className: 'lead-entry',
@@ -32,7 +33,8 @@ const entries = [
   study && {
     kind: 'Study',
     title: study.title,
-    venue: 'Architecture study, 2026',
+    venue: 'Architecture study',
+    year: '2026',
     body: 'Temporal mini-workers, admission control, idempotency and outbox/inbox boundaries.',
     href: local(study.href!),
     className: 'featured-study',
@@ -40,21 +42,21 @@ const entries = [
   {
     kind: 'Notes',
     title: 'Engineering evidence and its limits',
-    venue: 'Empirical notes, 2026',
+    venue: 'Empirical notes',
+    year: '2026',
     body: 'Flexbox layout certification, publication disclosure contracts and the limits of formal feedback, measured with TLA+ and browser probes.',
     href: withBase('/method.html'),
   },
-  rolis && { kind: 'Paper', title: rolis.title, venue: 'EuroSys 2022', body: 'Led early-stage development and evaluation of the replication engine.', href: rolis.href! },
-  patent && { kind: 'Patent', title: patent.title, venue: patent.meta ?? '', body: 'Consistency checks for vSAN snapshot metadata.', href: patent.href! },
-  icmla && { kind: 'Paper', title: icmla.title, venue: 'IEEE ICMLA 2018', body: 'R. Guntur and M. Kumar, pp. 73–80.', href: icmla.href! },
-].filter(Boolean) as { kind: string; title: string; venue: string; body: string; href: string; className?: string }[];
+  rolis && { kind: 'Paper', title: rolis.title, venue: 'Paper, EuroSys', year: '2022', body: 'Led early-stage development and evaluation of the replication engine.', href: rolis.href! },
+  patent && { kind: 'Patent', title: patent.title, venue: `US patent ${patent.meta ?? ''}`.trim(), year: '2023', body: 'Consistency checks for vSAN snapshot metadata.', href: patent.href! },
+  icmla && { kind: 'Paper', title: icmla.title, venue: 'Paper, IEEE ICMLA', year: '2018', body: 'R. Guntur and M. Kumar, pp. 73–80.', href: icmla.href! },
+].filter(Boolean) as { kind: string; title: string; venue: string; year: string; body: string; href: string; className?: string }[];
 ---
 
 <section class="home-research ed-section" id={id} aria-labelledby={`${id}-title`}>
   <div class="ed-head">
     <div>
       <h2 id={`${id}-title`} class="ed-title">Research &amp; writing</h2>
-      <p class="ed-lede">My recent work focuses on evaluation reliability and what verification can establish.</p>
     </div>
   </div>
 
@@ -68,11 +70,9 @@ const entries = [
             target={isExternal(entry.href) ? '_blank' : undefined}
             rel={isExternal(entry.href) ? 'noreferrer' : undefined}
           >
-            <span class="ed-row-index">{entry.kind}</span>
-            <div class="ed-row-head">
-              <h3>{entry.title}</h3>
-              <p class="ed-row-org">{entry.venue}</p>
-            </div>
+            <h3>{entry.title}</h3>
+            <span class="ed-row-index">{entry.year}</span>
+            <p class="ed-row-org">{entry.venue}</p>
             <p class="ed-row-body">{entry.body}</p>
             {isExternal(entry.href) && <span class="ed-row-go" aria-hidden="true">↗</span>}
           </a>
@@ -83,8 +83,5 @@ const entries = [
 </section>
 
 <style>
-  .research-notes { list-style: none; }
   .research-notes li { display: block; }
-  /* The newest proposal leads the index: same row, a heavier title. Nothing else is promoted. */
-  .lead-entry h3 { font-size: 20px; }
 </style>

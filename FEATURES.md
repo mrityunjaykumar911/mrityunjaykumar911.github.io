@@ -37,14 +37,14 @@ All rendered by `src/components/ResumePage.astro` when `isPublicationHome` is tr
 | Section | Component | Data (`src/data/resume.yaml`) | Hooks | Tests |
 |---|---|---|---|---|
 | Announcement strip | `src/components/LatestStrip.astro` | `research.latest` | `.latest-strip` | `tests/e2e/latest-strip.spec.ts` |
-| Bar and nav | `src/components/SiteHeader.astro`; nav items in `ResumePage.astro` (`nav`) | `profile.name` | `.site-header`, `.wordmark`, `.site-nav`, `[data-menu-button]` | `tests/e2e/nav.spec.ts` (scroll-spy), `tests/e2e/nav-and-contact.spec.ts`, `tests/e2e/review-dec5.spec.ts` |
-| Hero | `src/components/Hero.astro` | `profile.headline`, `intro`, `focus`, `location`, `facts`, `status`, `pronunciation` | `#hero`, `.hero-title`, `.hero-intro`, `.hero-facts`, `.hero-note`, `.hero-primary` | `tests/e2e/site.spec.ts` ("homepage leads with the author", "hero holds its column"), `tests/e2e/hero-motion.spec.ts`, `tests/e2e/engine-floor.spec.ts` |
-| Selected engineering work | `src/components/SelectedWork.astro` (rows are inline in the component) | none | `#work`, `.work-entry` | `tests/e2e/site.spec.ts`, `tests/e2e/review-dec9.spec.ts` |
+| Bar and nav | `src/components/SiteHeader.astro` (`column` prop: homepage width); nav items in `ResumePage.astro` (`nav`) | `profile.name` | `.site-header`, `.wordmark`, `.site-nav`, `[data-menu-button]` | `tests/e2e/nav.spec.ts` (scroll-spy), `tests/e2e/nav-and-contact.spec.ts`, `tests/e2e/review-dec5.spec.ts` |
+| Hero | `src/components/Hero.astro` (homepage: `.hero--personal` column; `/latest.html`: v4 hero with facts) | `profile.headline`, `intro`, `focus`, `location`, `facts` (résumé only), `status`, `pronunciation` | `#hero`, `.hero-name`, `.hero-title`, `.hero-intro`, `.hero-facts`, `.hero-note`, `.hero-primary` | `tests/e2e/site.spec.ts` ("homepage leads with the author", "hero holds its column"), `tests/e2e/hero-motion.spec.ts`, `tests/e2e/engine-floor.spec.ts` |
+| Selected engineering work | `src/components/SelectedWork.astro` (dated rows are inline in the component) | none | `#work`, `.work-entry`, `.ed-row-index` (years) | `tests/e2e/site.spec.ts`, `tests/e2e/review-dec9.spec.ts` |
 | Research & writing | `src/components/HomeResearch.astro` (entries built in the component from `research.notes`) | `research.notes` | `#research`, `.research-note`, `.featured-study`, `.lead-entry` | `tests/e2e/review-dec5.spec.ts` ("one index"), `tests/e2e/review-dec9.spec.ts`, `tests/e2e/site.spec.ts` ("production accounts") |
-| Trajectory | `src/components/Trajectory.astro` (eras inline) | `education` | `#about`, `.era` | `tests/e2e/site.spec.ts` ("published page stays generic") |
+| Trajectory | `src/components/Trajectory.astro` (dated eras inline, newest first) | `education` | `#about`, `.era`, `.education` | `tests/e2e/site.spec.ts` ("published page stays generic") |
 | Next | `src/components/NextStep.astro` | `profile.next` | `#next` | `tests/e2e/site.spec.ts` |
-| Contact | `src/components/Contact.astro` | `links`, `profile.contactHeading` | `#contact`, `.contact-links`, `data-email-reversed` | `tests/e2e/disclosure.spec.ts`, `tests/e2e/nav-and-contact.spec.ts` |
-| Footer | `src/components/SiteFooter.astro` | | `.site-footer` | `tests/e2e/site.spec.ts` ("visual system") |
+| Contact | `src/components/Contact.astro` (`column` prop: homepage text links) | `links`, `profile.contactHeading` | `#contact`, `.contact-links`, `data-email-reversed` | `tests/e2e/disclosure.spec.ts`, `tests/e2e/nav-and-contact.spec.ts` |
+| Footer | `src/components/SiteFooter.astro` (`column` prop) | | `.site-footer` | `tests/e2e/site.spec.ts` ("visual system") |
 
 The shared section look (centered head, ruled rows, outlined button) is in
 `src/styles/global.css` under "Section primitives": `.ed-section`, `.ed-head`, `.ed-title`,
@@ -105,7 +105,10 @@ Before pushing, the full set CI runs (in this order): `npm run test:tla`, `npm r
 | `npm run test:method:vqa` | ~30 s | type size or layout changes |
 | `npm run test:engine79` | ~90 s | layout changes (real Chromium 79) |
 | `npm run test:tla` | 1 to 3 min | data, disclosure, overlay or page-load changes |
-| `npm run test:e2e` | ~4 min | before pushing (the pre-push hook runs it) |
+| `npm run test:e2e` | ~3.5 min on 2 cores, less with more | before pushing (the pre-push hook runs it) |
+
+Both Playwright configs use every core (`workers: '100%'`), locally and in CI. Never pin a suite to one
+worker; a test that only passes serially has a timing bug (see `drain()` in `tests/e2e/page-load-model.spec.ts`).
 
 ## Traps that have cost time
 

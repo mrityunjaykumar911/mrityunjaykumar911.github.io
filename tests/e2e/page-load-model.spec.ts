@@ -104,8 +104,24 @@ const RECORDER = `(() => {
   }, { once: true });
 })();`;
 
+/**
+ * Settle means the event queue has drained, not that wall time has passed. Intersection
+ * observations are delivered as a task after a rendering update, so under CPU contention (tests
+ * run on every core) a fixed wait can end before a pending reveal is delivered. After the minimum
+ * wait, run a few frames, each followed by a task, so every queued observation lands first. A page
+ * that never reveals (the mutants below) still ends hidden, so H1 can still fail.
+ */
+async function drain(page: Page) {
+  await page.evaluate(async () => {
+    for (let i = 0; i < 4; i += 1) {
+      await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 0))));
+    }
+  });
+}
+
 async function collect(page: Page, label: string): Promise<Trace> {
   await page.waitForTimeout(SETTLE_MS);
+  await drain(page);
   await page.evaluate(() => (window as any).__trace.settle());
   const meta = await page.evaluate(() => (window as any).__trace.meta());
   const events = await page.evaluate(() => (window as any).__pageTrace.slice());
