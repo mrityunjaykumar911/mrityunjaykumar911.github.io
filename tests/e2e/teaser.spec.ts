@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 // The seasonal teaser (resume.yaml `profile.teaser`, HolidayTeaser.astro, HolidaySnow.astro): a
-// gift in the homepage hero that opens to one line, with snow behind the top of the page. It hints
+// gift in the homepage hero that opens to one line, with a snowy view of the Bay above it. It hints
 // at the next job without naming the company or a start date. When the yaml block is removed for
 // the season, both disappear; these tests then check that nothing is left behind.
 
@@ -91,10 +91,31 @@ test.describe('seasonal teaser', () => {
     await context.close();
   });
 
+  test('the winter scene follows the theme and stays clear of the name', async ({ page }) => {
+    await page.goto('/');
+    const scene = page.locator('.winter');
+    await expect(scene).toHaveAttribute('aria-hidden', 'true');
+    await expect(scene).toHaveCSS('pointer-events', 'none');
+    await expect(scene.locator('.sun')).toBeVisible();
+    await expect(scene.locator('.moon')).toBeHidden();
+    await page.locator('[data-theme-toggle]').click();
+    await expect(scene.locator('.sun')).toBeHidden();
+    await expect(scene.locator('.moon')).toBeVisible();
+    for (const width of [320, 390, 820, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const art = (await scene.boundingBox())!;
+      const name = (await page.locator('.hero-name').boundingBox())!;
+      expect(art.y + art.height).toBeLessThanOrEqual(name.y);
+      expect(art.x).toBeCloseTo(name.x, 0);
+    }
+    await page.emulateMedia({ media: 'print' });
+    await expect(scene).toBeHidden();
+  });
+
   test('only the homepage has it', async ({ page }) => {
     for (const path of ['/latest.html', '/method.html']) {
       await page.goto(path);
-      await expect(page.locator('.teaser, .snow'), path).toHaveCount(0);
+      await expect(page.locator('.teaser, .snow, .winter'), path).toHaveCount(0);
     }
   });
 });
@@ -102,5 +123,5 @@ test.describe('seasonal teaser', () => {
 test('out of season nothing is left behind', async ({ page }) => {
   test.skip(seasonal, 'the teaser is on this season');
   await page.goto('/');
-  await expect(page.locator('.teaser, .snow')).toHaveCount(0);
+  await expect(page.locator('.teaser, .snow, .winter')).toHaveCount(0);
 });

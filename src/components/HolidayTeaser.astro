@@ -15,15 +15,18 @@ const { summary, detail } = Astro.props;
 <details class="teaser">
   <summary>
     <svg class="gift" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path fill="#cd4133" d="M3 10h18v12H3z" />
+      <path stroke="#ffe29a" stroke-width="3" d="M12 10v12" />
       <g class="gift-lid">
-        <rect x="3" y="7" width="18" height="4" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-        <path class="gift-ribbon" d="M12 7v4" stroke-width="2" />
-        <path class="gift-ribbon" d="M12 7c-1.5-3-5-3.5-5-1.5S10.5 7 12 7Zm0 0c1.5-3 5-3.5 5-1.5S13.5 7 12 7Z" fill="none" stroke-width="1.5" stroke-linejoin="round" />
+        <path d="M12 7C10-1 0 3 7 6l5 1c2-8 12-4 5-1Z" fill="none" stroke="#d99a30" stroke-width="1.8" />
+        <path fill="#ef5942" d="M1 6h22v5H1z" />
+        <path stroke="#ffe29a" stroke-width="3" d="M12 6v5" />
       </g>
-      <rect x="4.5" y="11" width="15" height="9" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-      <path class="gift-ribbon" d="M12 11v9" stroke-width="2" />
     </svg>
     <span class="teaser-summary">{summary}</span>
+    <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+      <path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" />
+    </svg>
   </summary>
   <p class="teaser-detail">{detail}</p>
 </details>
@@ -42,10 +45,9 @@ const { summary, detail } = Astro.props;
   .teaser summary::-webkit-details-marker { display: none; }
   .teaser summary:hover .teaser-summary { color: var(--ink); }
   .teaser summary:focus-visible { outline: 2px solid var(--accent-focus); outline-offset: 4px; }
-  .gift { flex: none; color: var(--ink); overflow: visible; }
-  /* The one seasonal colour, on the ribbon only (text stays in the site's inks). */
-  .gift-ribbon { stroke: #b3261e; }
-  :global(:root[data-theme='dark']) .gift-ribbon { stroke: #ff8a80; }
+  .gift { flex: none; overflow: visible; }
+  .chevron { flex: none; color: var(--ink-soft); }
+  .teaser[open] .chevron { transform: rotate(180deg); }
   .gift-lid { transform-origin: 4px 11px; transition: transform 0.35s var(--ease-entrance, ease-out); }
   .teaser[open] .gift-lid { transform: translate(-1px, -3px) rotate(-14deg); }
   .teaser-detail { margin: 2px 0 0 30px; color: var(--ink-soft); font-size: 14px; }

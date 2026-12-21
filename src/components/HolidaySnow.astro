@@ -1,10 +1,5 @@
 ---
-/**
- * Seasonal snow behind the top of the homepage, shown with the teaser (resume.yaml
- * `profile.teaser`). Decoration only: hidden from assistive technology, never in the way of a
- * tap, outside the hero (so it is never mistaken for hero content), gone with reduced motion and
- * in print, and finite: a short flurry on arrival, never an endless loop.
- */
+/** A winter view of the Bay, mounted only while the homepage gift is present. */
 // Fixed flakes (no randomness, so every build and screenshot is identical): horizontal position
 // in %, size in px, fall time and start offset in seconds, sideways drift in px.
 const flakes = [
@@ -15,25 +10,140 @@ const flakes = [
 ] as const;
 ---
 
-<div class="snow" aria-hidden="true">
-  {flakes.map(([x, size, fall, offset, drift]) => (
-    <i style={`--x:${x}%;--s:${size}px;--t:${fall}s;--o:${offset}s;--dx:${drift}px`} />
-  ))}
+<div class="winter" aria-hidden="true">
+  <svg viewBox="0 0 440 138" width="440" height="138" focusable="false">
+    <defs>
+      <g id="fir">
+        <path fill="currentColor" d="M0 0Q-4 14-11 21l5-1q-4 10-12 16l9-2q-7 13-15 18l13-2q-7 12-18 18 10 4 26 2v8h6v-8q17 2 26-2-10-6-18-18l13 2q-10-8-15-18l9 2q-8-7-12-16l5 1Q4 13 0 0"/>
+        <path fill="#fff" fill-opacity=".82" d="M0 0q-3 11-10 20l8-5 4 2 1-4 6 5ZM-6 21l-10 14 8-5 5 1-4-3ZM6 33l6 10 7 5-7-1-3-4-4 1 3-4ZM-10 50l-16 17 13-6 5 1-4-4Z"/>
+      </g>
+      <path id="spark" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/>
+    </defs>
+
+    <!-- Sky, Marin headlands and the bay -->
+    <circle class="sun" cx="213" cy="41" r="17" fill="#f8cc86"/>
+    <path class="moon" fill="#ffe5a6" d="M218 20a17 17 0 1 0 12 25 17 17 0 0 1-12-25Z"/>
+    <g fill="var(--gold)">
+      <use href="#spark" x="37" y="43"/><use href="#spark" x="119" y="26"/>
+      <use href="#spark" x="285" y="31"/><use href="#spark" x="402" y="44"/>
+    </g>
+    <path fill="var(--far)" d="M42 105Q98 36 136 61T225 69Q268 38 304 63T401 94L401 108Z"/>
+    <path fill="var(--near)" d="M44 106Q103 48 155 80T263 80Q299 54 384 100L384 115Z"/>
+    <path fill="var(--water)" d="M82 93h255l-26 30H117Z"/>
+    <path stroke="var(--ice)" stroke-width="2" d="M168 98h26m-9 6h28m-4-5h10m3 6h16m-8-5h30m-117 4h19"/>
+
+    <!-- Golden Gate Bridge -->
+    <g stroke="var(--bridge)" fill="none">
+      <path stroke-width="2" d="M92 81Q131 74 150 39Q204 107 258 39Q280 74 325 81"/>
+      <path d="M118 73v10m10-17v17m11-27v27m22-32v32m11-22v22m11-15v15m11-11v11m10-10v10m10-11v11m11-15v15m11-22v22m11-32v32m22-27v27m11-17v17m11-11v11"/>
+      <path stroke-width="4" d="M90 84h232"/>
+      {[150,258].map(x => (
+        <g transform={`translate(${x} 0)`} stroke-width="3">
+          <path d="M-6 97l2-60m10 60L4 37m-9 6H5m-10 11H5m-10 12H5m-11 12H6M-9 96H9"/>
+          <path opacity=".35" d="M-6 101H7m-10 5h7"/>
+        </g>
+      ))}
+    </g>
+
+    <!-- The wooded shore -->
+    <path fill="var(--ice)" d="M0 116q33-19 90-15t102 15q57-11 110-10t138 9q-30 15-88 13l-112 4-97-2q-106 1-143-14"/>
+    <g color="var(--spruce)">
+      <use href="#fir" transform="translate(30 61) scale(.68)"/>
+      <use href="#fir" transform="translate(117 58) scale(.6)"/>
+      <use href="#fir" transform="translate(136 82) scale(.34)"/>
+      <use href="#fir" transform="translate(282 69) scale(.55)"/>
+      <use href="#fir" transform="translate(377 36) scale(.98)"/>
+      <use href="#fir" transform="translate(415 75) scale(.49)"/>
+    </g>
+    <use href="#fir" color="var(--pine)" transform="translate(397 58) scale(.75)"/>
+    <path fill="var(--snowbank)" d="M7 119q42-19 114-10t106 6q77-12 103-8t95 9q-26 7-61 8l-104-1q-41 9-87 5T7 119"/>
+
+    <!-- Christmas tree, lights and parcels -->
+    <use href="#fir" color="var(--pine)" transform="translate(76 20) scale(1.32)"/>
+    <path fill="#ffbf46" stroke="#dd8c21" stroke-linejoin="round" d="M76 4l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/>
+    <path fill="none" stroke="#e8b968" stroke-width="1.3" d="M65 46q11 6 22-4M56 64q20 9 40-5M47 87q30 9 56-7"/>
+    <g fill="#ffcf59">
+      <circle cx="77" cy="37" r="2.3"/><circle cx="68" cy="58" r="2.7"/><circle cx="90" cy="67" r="2.6"/>
+      <circle cx="80" cy="86" r="2.6"/><circle cx="58" cy="94" r="2.8"/><circle cx="98" cy="101" r="2.7"/>
+    </g>
+    <g fill="#fa5141">
+      <circle cx="73" cy="46" r="3"/><circle cx="83" cy="56" r="3"/><circle cx="62" cy="73" r="3.2"/>
+      <circle cx="92" cy="78" r="3.2"/><circle cx="74" cy="99" r="3.4"/>
+      <path d="M44 108h20v14H44Zm45 3h14v9H89Z"/>
+    </g>
+    <path stroke="#ffe192" stroke-width="3" d="M54 108v14m-10-10h20m32-1v9"/>
+    <g fill="#fff7cc"><use href="#spark" x="80" y="70"/><use href="#spark" x="59" y="83"/></g>
+
+    <!-- Snow-covered cabin, lit windows, chimney smoke -->
+    <path fill="var(--far)" d="M349 59q-10-8 2-18t-5-19q26 6 12 21t-3 16Z"/>
+    <path fill="#934235" d="M346 74V54h11v20Z"/>
+    <path fill="var(--ice)" d="M344 52h15v5h-15Z"/>
+    <path fill="#aa4835" d="M299 114V87l24-23h28l20 23v27Z"/>
+    <path fill="#e46743" d="M299 114V87l24-23 23 23v27Z"/>
+    <path fill="#613533" d="M291 89l30-30h32l27 30h-35l-23-23-23 23Z"/>
+    <path fill="var(--ice)" d="M321 58h32l26 26h-34Z"/>
+    <path fill="none" stroke="var(--snowbank)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M293 86l28-28h32l24 24m-56-24 25 26"/>
+    <g fill="#ffe08a" stroke="#70342b" stroke-width="2">
+      <circle cx="322" cy="81" r="5"/>
+      <path d="M305 94h12v12h-12Zm47 0h12v12h-12Z"/>
+      <path d="M311 94v12m-6-6h12m41-6v12m-6-6h12"/>
+    </g>
+    <path fill="#62372e" d="M325 114V93h13v21Z"/>
+    <circle cx="331.5" cy="98" r="4" fill="none" stroke="#409069" stroke-width="2.5"/>
+    <path fill="var(--snowbank)" d="M276 117q7-11 40-6t39 0q20-3 28 4v6H276Z"/>
+    <path fill="var(--ice)" d="M323 114h14q-2 6 29 11h-28q-24-6-15-11"/>
+  </svg>
+  <div class="snow" aria-hidden="true">
+    {flakes.map(([x, size, fall, offset, drift]) => (
+      <i style={`--x:${x}%;--s:${size}px;--t:${fall}s;--o:${offset}s;--dx:${drift}px`} />
+    ))}
+  </div>
 </div>
 
 <style>
-  /* ---- Snow behind the hero ---- */
+  .winter {
+    --far: #e0e9ee;
+    --near: #c2d5db;
+    --water: #a9c6cf;
+    --ice: #d7e5ed;
+    --snowbank: #f2f7fa;
+    --pine: #155143;
+    --spruce: #609384;
+    --gold: #d6993c;
+    --bridge: #ce5743;
+    position: relative;
+    width: var(--column);
+    margin: 0 auto;
+    padding-top: 40px;
+    pointer-events: none;
+  }
+  :global(:root[data-theme='dark']) .winter {
+    --far: #192939;
+    --near: #293e4c;
+    --water: #345366;
+    --ice: #7694ac;
+    --snowbank: #b8cfdf;
+    --pine: #176051;
+    --spruce: #347969;
+    --gold: #ffe7a6;
+    --bridge: #f16c50;
+  }
+  .winter svg { display: block; width: 100%; height: auto; }
+  .moon, :global(:root[data-theme='dark']) .sun { display: none; }
+  :global(:root[data-theme='dark']) .moon { display: inline; }
+  .winter ~ :global(main .hero--personal) { padding-top: 16px; }
+  @media (max-width: 820px) { .winter { padding-top: 24px; } }
+
   .snow {
     position: absolute;
-    z-index: -1;
     top: 0;
     left: 0;
     right: 0;
-    height: 360px;
+    height: 100%;
     overflow: hidden;
-    pointer-events: none;
-    color: var(--ink-soft);
+    color: #a4bfcb;
   }
+  :global(:root[data-theme='dark']) .snow { color: #fff; }
   .snow i {
     position: absolute;
     top: -8px;
@@ -50,8 +160,8 @@ const flakes = [
     0% { opacity: 0; transform: translate3d(0, 0, 0); }
     15% { opacity: 0.6; }
     80% { opacity: 0.45; }
-    100% { opacity: 0; transform: translate3d(var(--dx), 360px, 0); }
+    100% { opacity: 0; transform: translate3d(var(--dx), 180px, 0); }
   }
   @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
-  @media print { .snow { display: none; } }
+  @media print { .winter { display: none; } }
 </style>
