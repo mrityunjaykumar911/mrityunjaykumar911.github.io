@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SiteHeader from './SiteHeader.astro';
 import Hero from './Hero.astro';
+import HolidaySnow from './HolidaySnow.astro';
 import SignalStrip from './SignalStrip.astro';
 import Work from './Work.astro';
 import SelectedWork from './SelectedWork.astro';
@@ -193,6 +194,7 @@ const consoleHint = `
   {/* Homepage (DESIGN.md v6): no bar. The page opens on the name; #top anchors the
       render-blocking expectation in Base.astro. The newest item (research.latest) leads the
       writing list instead of sitting in a strip. The detailed résumé keeps the bar. */}
+  {isPublicationHome && profile.teaser && <HolidaySnow />}
   {isPublicationHome ? (
     <div id="top" />
   ) : (

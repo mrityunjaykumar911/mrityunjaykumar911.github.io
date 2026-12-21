@@ -3,6 +3,7 @@ import { withBase } from '../lib/url';
 import type { Link, Resume } from '../data/schema';
 import Icon from './Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import HolidayTeaser from './HolidayTeaser.astro';
 
 interface Props {
   profile: Resume['profile'];
@@ -51,6 +52,8 @@ const heroLinks: Pick<Link, 'label' | 'href' | 'icon'>[] = [
         <p class="hero-intro">
           <span class="hero-title">{profile.headline}</span> <span class="hero-status">{profile.status}</span>
         </p>
+        {/* Wrapped in a hero element so it joins the hero's entrance sequence (scoped styles). */}
+        {profile.teaser && <div class="hero-teaser"><HolidayTeaser {...profile.teaser} /></div>}
         <ul class="hero-links" aria-label="Links">
           {heroLinks.map((link) => (
             <li>

@@ -45,7 +45,10 @@ test('published page stays generic and exposes complete metadata', async ({ page
   const microsoftRole = page.locator('.work-entry').filter({ hasText: 'Microsoft' }).first();
   await expect(microsoftRole).toContainText('LLM-as-judge grading');
   // Where I am going is stated (DESIGN.md v6: in the hero's second sentence), and the company stays unnamed.
-  await expect(page.locator('#hero .hero-status')).toContainText('AI inference company');
+  // The status says where I am; the next step lives in the seasonal teaser (no name, no date).
+  await expect(page.locator('#hero .hero-status')).toHaveText('At Microsoft since 2022.');
+  await expect(page.locator('#hero .teaser-detail')).toContainText('AI inference company');
+  await expect(page.locator('body')).not.toContainText(/January 2027|start(s|ing)? in \w+ 20\d\d/i);
   await expect(page.locator('body')).not.toContainText(/hedra/i);
   // DESIGN.md v6: the ways to reach me are the hero's icons; the PDF download is on the detailed résumé.
   const heroLinks = page.locator('#hero .hero-links');
@@ -176,7 +179,8 @@ test('homepage leads with the author and features the design proposal under Rese
   expect(note.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 1);
   expect(copy.y).toBeGreaterThanOrEqual(note.y + note.height - 1);
   await expect(hero.locator('.hero-note')).toContainText('MRIT-yen-jay koo-MARR');
-  await expect(hero.locator('.hero-status')).toContainText('AI inference company');
+  await expect(hero.locator('.hero-status')).toContainText('Microsoft');
+  await expect(hero.locator('.teaser summary')).toContainText('under the tree');
   // The homepage needs no spec rows: the dated work list below is the evidence.
   await expect(hero.locator('.hero-facts')).toHaveCount(0);
   // No picture in the hero: no film, and no stock or generated photo.

@@ -46,8 +46,9 @@ test('load: on the homepage the bio and the icons rise in under the name, all wi
   // The noscript note is not rendered with JavaScript on, so it is not part of the sequence.
   const delays = await page.locator('.hero-copy > :not(noscript)').evaluateAll((els) =>
     els.map((el) => Number(el.getAnimations()[0].effect!.getTiming().delay)));
-  expect(delays).toHaveLength(2);
-  expect(delays[1]).toBeGreaterThan(delays[0]);
+  // The bio, then the seasonal teaser when there is one, then the icons: each starts later.
+  expect(delays.length).toBeGreaterThanOrEqual(2);
+  for (let i = 1; i < delays.length; i += 1) expect(delays[i]).toBeGreaterThan(delays[i - 1]);
   await expect(page.locator('.hero-intro')).toHaveCSS('animation-name', 'detail-in');
   expect(Math.max(...(await heroAnimationEnds(page)))).toBeLessThanOrEqual(1300);
   await page.waitForTimeout(1500);
