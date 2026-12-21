@@ -41,14 +41,19 @@ profile:
     - label: Replication
       value: Rolis, EuroSys 2022
   # One line under the spec rows. Update it when the move below happens.
-  status: At Microsoft since 2022, joining an AI inference company in January 2027.
-  # The company is deliberately not named anywhere on the site.
+  status: At Microsoft since 2022.
+  # The company and the start date are deliberately not named anywhere on the site.
   next:
     label: Next
     title: Joining an AI inference company.
     body: >-
       After four and a half years on PowerPoint’s agent infrastructure at
-      Microsoft, I start at an AI inference company in January 2027.
+      Microsoft, I am joining an AI inference company.
+  # Seasonal teaser (DESIGN.md v6): a wrapped gift in the hero, with snow behind it. Delete this
+  # block after the holidays and both disappear. Never name the company or a date here.
+  teaser:
+    summary: Something big is wrapped and waiting under the tree.
+    detail: A new chapter at an AI inference company, with more to share soon.
   signals:
     - value: 7,000
       label: agent containers held under a 120s P95

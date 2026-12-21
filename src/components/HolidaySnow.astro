@@ -1,0 +1,57 @@
+---
+/**
+ * Seasonal snow behind the top of the homepage, shown with the teaser (resume.yaml
+ * `profile.teaser`). Decoration only: hidden from assistive technology, never in the way of a
+ * tap, outside the hero (so it is never mistaken for hero content), gone with reduced motion and
+ * in print, and finite: a short flurry on arrival, never an endless loop.
+ */
+// Fixed flakes (no randomness, so every build and screenshot is identical): horizontal position
+// in %, size in px, fall time and start offset in seconds, sideways drift in px.
+const flakes = [
+  [4, 4, 11, 0, 18], [11, 3, 14, -6, -12], [19, 5, 12, -3, 22], [27, 3, 15, -9, -16],
+  [35, 4, 13, -1, 14], [43, 3, 16, -11, -20], [51, 5, 12, -5, 16], [59, 3, 14, -2, -14],
+  [67, 4, 11, -8, 20], [75, 3, 15, -4, -18], [83, 5, 13, -10, 12], [91, 3, 12, -7, -10],
+  [97, 4, 16, -12, 16], [8, 3, 17, -14, 10], [47, 3, 18, -15, -8], [88, 3, 17, -13, 8],
+] as const;
+---
+
+<div class="snow" aria-hidden="true">
+  {flakes.map(([x, size, fall, offset, drift]) => (
+    <i style={`--x:${x}%;--s:${size}px;--t:${fall}s;--o:${offset}s;--dx:${drift}px`} />
+  ))}
+</div>
+
+<style>
+  /* ---- Snow behind the hero ---- */
+  .snow {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 360px;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--ink-soft);
+  }
+  .snow i {
+    position: absolute;
+    top: -8px;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    /* A short flurry, not a loop: each flake falls twice, then the snow has settled (about 30 s). */
+    animation: snow-fall var(--t) linear var(--o) 2;
+  }
+  @keyframes snow-fall {
+    0% { opacity: 0; transform: translate3d(0, 0, 0); }
+    15% { opacity: 0.6; }
+    80% { opacity: 0.45; }
+    100% { opacity: 0; transform: translate3d(var(--dx), 360px, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+  @media print { .snow { display: none; } }
+</style>

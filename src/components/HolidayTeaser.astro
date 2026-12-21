@@ -1,0 +1,59 @@
+---
+/**
+ * Seasonal teaser (resume.yaml `profile.teaser`): a wrapped gift that opens to one line. A native
+ * <details>, so it opens with a tap, Enter or Space, works without JavaScript, and screen readers
+ * announce it as expandable. Its snow is HolidaySnow.astro. Never names the company or a date.
+ */
+interface Props {
+  summary: string;
+  detail: string;
+}
+const { summary, detail } = Astro.props;
+
+---
+
+<details class="teaser">
+  <summary>
+    <svg class="gift" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <g class="gift-lid">
+        <rect x="3" y="7" width="18" height="4" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <path class="gift-ribbon" d="M12 7v4" stroke-width="2" />
+        <path class="gift-ribbon" d="M12 7c-1.5-3-5-3.5-5-1.5S10.5 7 12 7Zm0 0c1.5-3 5-3.5 5-1.5S13.5 7 12 7Z" fill="none" stroke-width="1.5" stroke-linejoin="round" />
+      </g>
+      <rect x="4.5" y="11" width="15" height="9" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <path class="gift-ribbon" d="M12 11v9" stroke-width="2" />
+    </svg>
+    <span class="teaser-summary">{summary}</span>
+  </summary>
+  <p class="teaser-detail">{detail}</p>
+</details>
+
+<style>
+  /* ---- The gift ---- */
+  .teaser { margin: 16px 0 0; color: var(--ink-body); font: 400 16px/1.6 var(--sans); }
+  .teaser summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .teaser summary::-webkit-details-marker { display: none; }
+  .teaser summary:hover .teaser-summary { color: var(--ink); }
+  .teaser summary:focus-visible { outline: 2px solid var(--accent-focus); outline-offset: 4px; }
+  .gift { flex: none; color: var(--ink); overflow: visible; }
+  /* The one seasonal colour, on the ribbon only (text stays in the site's inks). */
+  .gift-ribbon { stroke: #b3261e; }
+  :global(:root[data-theme='dark']) .gift-ribbon { stroke: #ff8a80; }
+  .gift-lid { transform-origin: 4px 11px; transition: transform 0.35s var(--ease-entrance, ease-out); }
+  .teaser[open] .gift-lid { transform: translate(-1px, -3px) rotate(-14deg); }
+  .teaser-detail { margin: 2px 0 0 30px; color: var(--ink-soft); font-size: 14px; }
+  .teaser[open] .teaser-detail { animation: teaser-open 0.3s ease-out; }
+  @keyframes teaser-open { from { opacity: 0; transform: translateY(-4px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift-lid { transition: none; }
+    .teaser[open] .teaser-detail { animation: none; }
+  }
+</style>

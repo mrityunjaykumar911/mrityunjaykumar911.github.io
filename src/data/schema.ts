@@ -56,6 +56,11 @@ const profile = z.object({
   facts: z.array(z.object({ label: z.string(), value: z.string() })).min(1).max(4).optional(),
   /** One line under the hero's spec rows: where I am now and next. Plain text. */
   status: z.string().optional(),
+  /**
+   * Seasonal teaser in the homepage hero: a gift that opens to `detail`, with snow behind the
+   * hero. Optional; remove it and both go. Plain text; never the company's name or a date.
+   */
+  teaser: z.object({ summary: z.string(), detail: z.string() }).optional(),
   /** The "Next" panel: where I am going. Plain text; the company stays unnamed. */
   next: z.object({ label: z.string(), title: z.string(), body: z.string() }).optional(),
   /** Heading for the closing contact section. */
