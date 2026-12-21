@@ -53,7 +53,7 @@ const heroLinks: Pick<Link, 'label' | 'href' | 'icon'>[] = [
           <span class="hero-title">{profile.headline}</span> <span class="hero-status">{profile.status}</span>
         </p>
         {/* Wrapped in a hero element so it joins the hero's entrance sequence (scoped styles). */}
-        {profile.teaser && <div class="hero-teaser"><HolidayTeaser {...profile.teaser} /></div>}
+        {profile.teaser && <div class="hero-teaser"><HolidayTeaser summary={profile.teaser.summary} detail={profile.teaser.detail} /></div>}
         <ul class="hero-links" aria-label="Links">
           {heroLinks.map((link) => (
             <li>
@@ -285,4 +285,7 @@ const heroLinks: Pick<Link, 'label' | 'href' | 'icon'>[] = [
   @media (max-width: 820px) {
     .hero--personal { padding-top: 48px; }
   }
+  /* Seasonal: shown only while <html data-season="holiday"> (Base.astro, resume.yaml until). */
+  .hero-teaser { display: none; }
+  :global(:root[data-season='holiday']) .hero-teaser { display: block; }
 </style>

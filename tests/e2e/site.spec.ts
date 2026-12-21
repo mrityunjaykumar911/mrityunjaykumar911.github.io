@@ -47,7 +47,10 @@ test('published page stays generic and exposes complete metadata', async ({ page
   // Where I am going is stated (DESIGN.md v6: in the hero's second sentence), and the company stays unnamed.
   // The status says where I am; the next step lives in the seasonal teaser (no name, no date).
   await expect(page.locator('#hero .hero-status')).toHaveText('At Microsoft since 2022.');
-  await expect(page.locator('#hero .teaser-detail')).toContainText('AI inference company');
+  // In a build made after the season (resume.yaml profile.teaser.until) the teaser is not in the page.
+  if (await page.locator('#hero .teaser-detail').count()) {
+    await expect(page.locator('#hero .teaser-detail')).toContainText('AI inference company');
+  }
   await expect(page.locator('body')).not.toContainText(/January 2027|start(s|ing)? in \w+ 20\d\d/i);
   await expect(page.locator('body')).not.toContainText(/hedra/i);
   // DESIGN.md v6: the ways to reach me are the hero's icons; the PDF download is on the detailed résumé.
@@ -180,7 +183,7 @@ test('homepage leads with the author and features the design proposal under Rese
   expect(copy.y).toBeGreaterThanOrEqual(note.y + note.height - 1);
   await expect(hero.locator('.hero-note')).toContainText('MRIT-yen-jay koo-MARR');
   await expect(hero.locator('.hero-status')).toContainText('Microsoft');
-  await expect(hero.locator('.teaser summary')).toContainText('under the tree');
+  if (await hero.locator('.teaser summary').count()) await expect(hero.locator('.teaser summary')).toContainText('under the tree');
   // The homepage needs no spec rows: the dated work list below is the evidence.
   await expect(hero.locator('.hero-facts')).toHaveCount(0);
   // No picture in the hero: no film, and no stock or generated photo.

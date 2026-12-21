@@ -23,7 +23,9 @@ const flakes = [
 
 <style>
   /* ---- Snow behind the hero ---- */
-  .snow {
+  .snow { display: none; }
+  :global(:root[data-season='holiday']) .snow {
+    display: block;
     position: absolute;
     z-index: -1;
     top: 0;
@@ -52,6 +54,6 @@ const flakes = [
     80% { opacity: 0.45; }
     100% { opacity: 0; transform: translate3d(var(--dx), 360px, 0); }
   }
-  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
-  @media print { .snow { display: none; } }
+  @media (prefers-reduced-motion: reduce) { :global(:root[data-season='holiday']) .snow { display: none; } }
+  @media print { :global(:root[data-season='holiday']) .snow { display: none; } }
 </style>

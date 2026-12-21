@@ -65,6 +65,11 @@ const title = `${profile.name} | ${profile.role}`;
 const description = stripMarkup(profile.tagline);
 const buildYear = new Date().getFullYear();
 const isPublicationHome = canonicalPath === '/' && !preview.active;
+// The seasonal look ends by itself in the browser on profile.teaser.until; a build made well after
+// that day (a day of slack for time zones) leaves it out of the page altogether.
+const dayAfterSlack = new Date(Date.now() - 36 * 3600 * 1000).toISOString().slice(0, 10);
+const teaser = isPublicationHome && profile.teaser && profile.teaser.until >= dayAfterSlack ? profile.teaser : undefined;
+const heroProfile = teaser ? profile : { ...profile, teaser: undefined };
 // The bar only exists on the detailed résumé (DESIGN.md v6).
 const nav = [
   { href: '#work', label: 'Engineering' },
@@ -176,6 +181,7 @@ const consoleHint = `
   noindex={!indexable}
   canonicalPath={canonicalPath}
   themeable
+  seasonUntil={teaser?.until}
 >
   {
     redirectFlaggedRequests && (
@@ -194,7 +200,7 @@ const consoleHint = `
   {/* Homepage (DESIGN.md v6): no bar. The page opens on the name; #top anchors the
       render-blocking expectation in Base.astro. The newest item (research.latest) leads the
       writing list instead of sitting in a strip. The detailed résumé keeps the bar. */}
-  {isPublicationHome && profile.teaser && <HolidaySnow />}
+  {teaser && <HolidaySnow />}
   {isPublicationHome ? (
     <div id="top" />
   ) : (
@@ -202,13 +208,13 @@ const consoleHint = `
   )}
 
   <main id="main">
-    <Hero profile={profile} isPublicationHome={isPublicationHome} links={links} />
+    <Hero profile={heroProfile} isPublicationHome={isPublicationHome} links={links} />
     {
       isPublicationHome ? (
         <>
           <SelectedWork />
           <HomeResearch id="research" research={research} />
-          <Trajectory id="about" education={education} />
+          <Trajectory id="about" education={education} festive={!!teaser} />
         </>
       ) : (
         <>

@@ -4,9 +4,11 @@ import type { Resume } from '../data/schema';
 interface Props {
   id: string;
   education: Resume['education'];
+  /** In season (while the teaser is up), the trail is a red ribbon that ends in a bow. */
+  festive?: boolean;
 }
 
-const { id, education } = Astro.props;
+const { id, education, festive = false } = Astro.props;
 const year = (ym: string) => ym.slice(0, 4);
 // Four eras, oldest first. Each line is a sentence with a verb, so it reads as prose.
 const eras = [
@@ -18,28 +20,235 @@ const eras = [
 const degrees = education.map((school) => `${school.degree}, ${school.school} (${year(school.end)})`).join('. ');
 ---
 
-<section class="trajectory ed-section" id={id} aria-labelledby={`${id}-title`}>
+<section class:list={["trajectory ed-section", { "is-festive": festive }]} id={id} aria-labelledby={`${id}-title`}>
   <div class="ed-head">
     <div>
       <h2 id={`${id}-title`} class="ed-title">Trajectory</h2>
     </div>
   </div>
 
-  <ol class="ed-rows timeline">
-    {
-      [...eras].reverse().map((era) => (
-        <li class="era ed-row">
-          <h3>{era.title}</h3>
-          <span class="ed-row-index era-date"><span aria-hidden="true">{era.from}–{era.to}</span><span class="sr-only">{era.from} to {era.to}</span></span>
-          <p class="ed-row-body era-body">{era.body}</p>
-        </li>
-      ))
-    }
-  </ol>
+  {
+    festive ? (
+      <div class="ribbon-wrap" data-ribbon>
+        <svg class="ribbon" aria-hidden="true" focusable="false"><g class="ribbon-art" /></svg>
+          <ol class="ed-rows timeline">
+            {
+              [...eras].reverse().map((era) => (
+                <li class="era ed-row">
+                  <h3>{era.title}</h3>
+                  <span class="ed-row-index era-date"><span aria-hidden="true">{era.from}–{era.to}</span><span class="sr-only">{era.from} to {era.to}</span></span>
+                  <p class="ed-row-body era-body">{era.body}</p>
+                </li>
+              ))
+            }
+          </ol>
+      </div>
+    ) : (
+        <ol class="ed-rows timeline">
+          {
+            [...eras].reverse().map((era) => (
+              <li class="era ed-row">
+                <h3>{era.title}</h3>
+                <span class="ed-row-index era-date"><span aria-hidden="true">{era.from}–{era.to}</span><span class="sr-only">{era.from} to {era.to}</span></span>
+                <p class="ed-row-body era-body">{era.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+    )
+  }
   <p class="education">{degrees}.</p>
 </section>
+
+{
+  festive && (
+    <script is:inline>
+  /* In season (html[data-season="holiday"], set before paint by Base.astro from resume.yaml
+     profile.teaser.until), Trajectory is wrapped as a gift: a green ribbon winds up from the oldest
+     era to now and ends in a bow. It is drawn from the rows' real positions, so it fits any width.
+     Out of season, without JavaScript, or in print, the list is the everyday one. */
+  (function () {
+    if (document.documentElement.getAttribute('data-season') !== 'holiday') return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var wraps = document.querySelectorAll('[data-ribbon]');
+    for (var w = 0; w < wraps.length; w++) setup(wraps[w]);
+    function setup(wrap) {
+      var svg = wrap.querySelector('.ribbon');
+      var ribbonG = svg.querySelector('.ribbon-art');
+      wrap.className += ' is-wrapped';
+      function el(tag, attrs, parent) {
+        var e = document.createElementNS(NS, tag);
+        for (var key in attrs) e.setAttribute(key, attrs[key]);
+        (parent || ribbonG).appendChild(e);
+        return e;
+      }
+      function lengthOf(d) {
+        var probe = el('path', { d: d, fill: 'none' });
+        var len = probe.getTotalLength();
+        ribbonG.removeChild(probe);
+        return len;
+      }
+      // A flat ribbon along the centre line: full width at each era, a sharp fold between eras
+      // (showing its darker back), gold stitching, a notched cut end at 2014 and a bow at the end.
+      function ribbon(d, marks, W, bow) {
+        while (ribbonG.firstChild) ribbonG.removeChild(ribbonG.firstChild);
+        var line = el('path', { d: d, fill: 'none' });
+        var total = line.getTotalLength();
+        var pts = [];
+        for (var s = 0; s <= total + 0.01; s += 1.5) {
+          var at = Math.min(s, total);
+          var p = line.getPointAtLength(at);
+          var q = line.getPointAtLength(Math.min(total, at + 0.5));
+          var o = line.getPointAtLength(Math.max(0, at - 0.5));
+          var tx = q.x - o.x, ty = q.y - o.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
+          var f = 1;
+          for (var k = 0; k < marks.length - 1; k++) {
+            if (at >= marks[k] && at <= marks[k + 1] && k > 0) {
+              var t = (at - marks[k]) / (marks[k + 1] - marks[k] || 1);
+              f = Math.cos(Math.PI * t) * (k % 2 ? 1 : -1);
+            }
+          }
+          pts.push({ x: p.x, y: p.y, tx: tx / tl, ty: ty / tl, f: f });
+        }
+        ribbonG.removeChild(line);
+        var runs = [], cur = [pts[0]];
+        for (var i = 1; i < pts.length; i++) {
+          if ((pts[i].f >= 0) !== (pts[i - 1].f >= 0)) { cur.push(pts[i]); runs.push(cur); cur = [pts[i]]; }
+          else cur.push(pts[i]);
+        }
+        runs.push(cur);
+        for (var r = 0; r < runs.length; r++) {
+          var run = runs[r], left = [], right = [];
+          for (var m = 0; m < run.length; m++) {
+            var a = run[m], w = W * Math.max(Math.min(1, Math.abs(a.f) * 2.6), 0.06) / 2;
+            left.push((a.x - a.ty * w).toFixed(1) + ',' + (a.y + a.tx * w).toFixed(1));
+            right.unshift((a.x + a.ty * w).toFixed(1) + ',' + (a.y - a.tx * w).toFixed(1));
+          }
+          var head = '';
+          if (r === 0) head = (run[0].x + run[0].tx * W * 0.7).toFixed(1) + ',' + (run[0].y + run[0].ty * W * 0.7).toFixed(1) + ' ';
+          var front = run[Math.floor(run.length / 2)].f >= 0;
+          el('polygon', { points: head + left.join(' ') + ' ' + right.join(' '), 'class': front ? 'rb-front' : 'rb-back' });
+          if (front) {
+            // Gold stitching just inside both edges, like a woven vintage ribbon.
+            var e1 = [], e2 = [];
+            for (var n = 0; n < run.length; n++) {
+              var c = run[n], hw = Math.max(0, W * Math.min(1, Math.abs(c.f) * 2.6) / 2 - W * 0.16);
+              e1.push((c.x - c.ty * hw).toFixed(1) + ',' + (c.y + c.tx * hw).toFixed(1));
+              e2.push((c.x + c.ty * hw).toFixed(1) + ',' + (c.y - c.tx * hw).toFixed(1));
+            }
+            el('polyline', { points: e1.join(' '), 'class': 'rb-stitch' });
+            el('polyline', { points: e2.join(' '), 'class': 'rb-stitch' });
+          }
+        }
+        var g = el('g', { transform: 'translate(' + bow.x.toFixed(1) + ',' + bow.y.toFixed(1) + ') scale(' + bow.s + ')', 'class': 'rb-bow' });
+        function tail(x1, y1, x2, y2, w, cls) {
+          var dx = x2 - x1, dy = y2 - y1, l = Math.sqrt(dx * dx + dy * dy), ux = dx / l, uy = dy / l, nx = -uy * w / 2, ny = ux * w / 2;
+          el('polygon', { points: [x1 + nx, y1 + ny, x2 + nx, y2 + ny, x2 - ux * w * 0.6, y2 - uy * w * 0.6, x2 - nx, y2 - ny, x1 - nx, y1 - ny].join(' '), 'class': cls }, g);
+        }
+        tail(-2, 3, -12, 24, 7, 'rb-back');
+        tail(2, 3, 11, 25, 7, 'rb-front');
+        el('path', { d: 'M0,0 C-4,-15 -25,-17 -23,-3 C-22,6 -8,4 0,0 Z', 'class': 'rb-front' }, g);
+        el('path', { d: 'M0,0 C4,-15 25,-17 23,-3 C22,6 8,4 0,0 Z', 'class': 'rb-front' }, g);
+        el('path', { d: 'M-4,-2 C-8,-10 -17,-11 -17,-4 C-16,0 -9,0 -4,-2 Z', 'class': 'rb-back' }, g);
+        el('path', { d: 'M4,-2 C8,-10 17,-11 17,-4 C16,0 9,0 4,-2 Z', 'class': 'rb-back' }, g);
+        el('rect', { x: -4.5, y: -5, width: 9, height: 10, rx: 3, 'class': 'rb-front' }, g);
+      }
+
+      function draw() {
+        var box = wrap.getBoundingClientRect();
+        var gutter = parseFloat(getComputedStyle(wrap).paddingLeft) || 0;
+        // How far the ribbon may swing into the empty margin left of the column.
+        var reach = Math.max(0, Math.min(140, box.left - 8));
+        var roomy = reach > 60;
+        var W = roomy ? 22 : 14;
+        var x0 = reach + (gutter - W) / 2 - 2;
+        var titles = wrap.querySelectorAll('.era h3');
+        var pts = [];
+        for (var i = titles.length - 1; i >= 0; i--) {
+          var r = titles[i].getBoundingClientRect();
+          pts.push(r.top - box.top + r.height / 2);
+        }
+        if (!pts.length) return;
+        var oy = 72;
+        svg.setAttribute('width', reach + gutter);
+        svg.setAttribute('height', box.height + oy);
+        svg.style.left = -reach + 'px';
+        svg.style.top = -oy + 'px';
+        var swingL = Math.max(10, reach * 0.8 + gutter * 0.3);
+        var swingR = 4;
+        // The cut end, just below the oldest era.
+        var sx = x0 - swingL * 0.3, sy = pts[0] + oy + 30;
+        var d = 'M' + sx + ',' + sy + ' Q' + x0 + ',' + (sy - 12) + ' ' + x0 + ',' + (pts[0] + oy);
+        var marks = [0, lengthOf(d)];
+        for (var k = 1; k < pts.length; k++) {
+          var a = pts[k - 1] + oy, b = pts[k] + oy, h = a - b;
+          var left = k % 2 ? swingL : swingL * 0.55;
+          d += ' C' + (x0 - left) + ',' + (a - h * 0.15) + ' ' + (x0 + swingR) + ',' + (b + h * 0.45) + ' ' + x0 + ',' + b;
+          marks.push(lengthOf(d));
+        }
+        var top = pts[pts.length - 1] + oy;
+        if (roomy) {
+          // Room in the margin: the ribbon runs on past the section label to a bow.
+          var bx = reach - 22 - W, by = oy - 26, endX = bx - swingL * 0.35, endY = 4;
+          d += ' C' + (x0 + swingR) + ',' + (top - 30) + ' ' + (bx + 10) + ',' + (by + 24) + ' ' + bx + ',' + by
+            + ' S' + (bx - swingL * 0.5) + ',' + (endY + 10) + ' ' + endX + ',' + endY;
+          marks.push(lengthOf(d));
+          ribbon(d, marks, W, { x: endX, y: endY + 16, s: 1.7 });
+        } else {
+          // On a phone the bow is tied at the newest era.
+          ribbon(d, marks, W, { x: x0 - 3, y: top + 2, s: 0.95 });
+        }
+      }
+      // The gutter is set while the page parses (above), so nothing shifts. The drawing waits for
+      // DOMContentLoaded: it measures rows and samples a curve, and work that long inside the parse
+      // lets the first render (pagereveal) land before DOMContentLoaded, which PageLoad.tla forbids.
+      function start() {
+        draw();
+        if (window.ResizeObserver) new ResizeObserver(draw).observe(wrap);
+        else window.addEventListener('resize', draw);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+      else start();
+    }
+  })();
+    </script>
+  )
+}
 
 <style>
   /* Newest first, like the other lists. Education closes the section in one grey line. */
   .education { margin-top: 24px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+
+  /* Seasonal (resume.yaml profile.teaser.until): every rule below needs html[data-season], so the
+     section is the everyday one the day after `until`, without a rebuild. In season it is a
+     full-width panel in holiday red with cream type, like wrapping paper. The colour runs edge to
+     edge through a spread shadow clipped to the section's height, so it never widens the page. */
+  .ribbon-wrap { position: relative; --ribbon: #1f6b45; --ribbon-back: #134a2f; --ribbon-edge: #e2bf6a; }
+  :global(:root[data-theme='dark']) .ribbon-wrap { --ribbon: #23784e; --ribbon-back: #154f33; }
+  .ribbon { display: none; position: absolute; overflow: visible; pointer-events: none; }
+  :global(:root[data-season='holiday']) .is-wrapped > .ribbon { display: block; }
+  :global(:root[data-season='holiday']) .is-wrapped { padding-left: 48px; }
+  @media (max-width: 600px) { :global(:root[data-season='holiday']) .is-wrapped { padding-left: 44px; } }
+  .ribbon :global(.rb-front) { fill: var(--ribbon); }
+  .ribbon :global(.rb-back) { fill: var(--ribbon-back); }
+  .ribbon :global(.rb-stitch) { fill: none; stroke: var(--ribbon-edge); stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+  .ribbon :global(.rb-bow .rb-front) { stroke: var(--ribbon-edge); stroke-width: 0.9; }
+  :global(:root[data-season='holiday']) .trajectory.is-festive {
+    --paper: #a8132a;
+    --ink: #fff7ea;
+    --ink-soft: #f6dccf;
+    margin-top: 72px;
+    padding: 56px 0 64px;
+    background: var(--paper);
+    box-shadow: 0 0 0 100vmax var(--paper);
+    clip-path: inset(0 -100vmax);
+    color: var(--ink);
+  }
+  :global(:root[data-season='holiday'][data-theme='dark']) .trajectory.is-festive { --paper: #6a0d1b; }
+  @media print {
+    :global(:root[data-season='holiday']) .trajectory.is-festive { margin-top: 0; padding: 72px 0 0; background: none; box-shadow: none; clip-path: none; --paper: #fff; --ink: #111; --ink-soft: #555; }
+    :global(:root[data-season='holiday']) .is-wrapped { padding-left: 0; }
+    :global(:root[data-season='holiday']) .is-wrapped > .ribbon { display: none; }
+  }
 </style>

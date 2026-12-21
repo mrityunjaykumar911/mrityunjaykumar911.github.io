@@ -49,11 +49,14 @@ profile:
     body: >-
       After four and a half years on PowerPoint’s agent infrastructure at
       Microsoft, I am joining an AI inference company.
-  # Seasonal teaser (DESIGN.md v6): a wrapped gift in the hero, with snow behind it. Delete this
-  # block after the holidays and both disappear. Never name the company or a date here.
+  # Seasonal teaser (DESIGN.md v6): a wrapped gift in the hero, snow behind it, and Trajectory
+  # wrapped in a ribbon on a holiday-red panel. It shows through `until` in each visitor's own
+  # time zone; the next day the page is back to the everyday design by itself, no rebuild. Move
+  # `until` to extend or end the season early. Never name the company or a start date here.
   teaser:
     summary: Something big is wrapped and waiting under the tree.
     detail: A new chapter at an AI inference company, with more to share soon.
+    until: '2026-12-26'
   signals:
     - value: 7,000
       label: agent containers held under a 120s P95

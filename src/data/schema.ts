@@ -58,9 +58,22 @@ const profile = z.object({
   status: z.string().optional(),
   /**
    * Seasonal teaser in the homepage hero: a gift that opens to `detail`, with snow behind the
-   * hero. Optional; remove it and both go. Plain text; never the company's name or a date.
+   * hero and Trajectory wrapped as a gift. Optional; remove it and all of it goes. Plain text;
+   * never the company's name or a start date.
+   * `until` (YYYY-MM-DD) is the last day of the season: each visitor's browser checks its own
+   * date, so the page returns to the everyday design the next day with no rebuild.
    */
-  teaser: z.object({ summary: z.string(), detail: z.string() }).optional(),
+  teaser: z
+    .object({
+      summary: z.string(),
+      detail: z.string(),
+      // YAML reads an unquoted 2026-12-26 as a date; accept both spellings.
+      until: z.preprocess(
+        (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v),
+        z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'until must be YYYY-MM-DD'),
+      ),
+    })
+    .optional(),
   /** The "Next" panel: where I am going. Plain text; the company stays unnamed. */
   next: z.object({ label: z.string(), title: z.string(), body: z.string() }).optional(),
   /** Heading for the closing contact section. */

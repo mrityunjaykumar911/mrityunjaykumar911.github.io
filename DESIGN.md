@@ -92,6 +92,11 @@ Claims stay specific. A headline names the thread or the system, never a categor
   (`tests/vqa/preflight.spec.ts`).
 - The homepage has no rules: space separates sections and rows. No section borders, no bar
   border, no vertical spines, no tinted panels. On `/latest.html`, rules separate list rows only.
+- One seasonal exception, and only while `profile.teaser` is in season: Trajectory becomes an
+  edge-to-edge holiday-red panel with cream type (4.5:1 or better) and a green ribbon in its
+  gutter. Every seasonal style needs `html[data-season]`, which the visitor's own clock sets
+  through `profile.teaser.until`, so the homepage returns to these rules the next day without a
+  rebuild (`tests/e2e/teaser.spec.ts`).
 - The homepage has no buttons. Its ways out are borderless 44px icons and the theme switch;
   `/latest.html` keeps one outlined action, Selected work in its hero.
 - Dark text keeps 4.5:1 on black, links included (`tests/e2e/theme.spec.ts`).

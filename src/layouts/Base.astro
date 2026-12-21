@@ -28,6 +28,8 @@ interface Props {
   transitionAnchor?: string;
   /** Apply the stored theme (DESIGN.md v6) before first paint. Only ResumePage pages opt in. */
   themeable?: boolean;
+  /** Last day (YYYY-MM-DD) of the seasonal look; marks <html data-season="holiday"> until then. */
+  seasonUntil?: string;
 }
 
 const {
@@ -42,7 +44,15 @@ const {
   canonicalPath,
   transitionAnchor,
   themeable = false,
+  seasonUntil,
 } = Astro.props;
+
+// The seasonal look (resume.yaml profile.teaser.until), switched on before first paint so nothing
+// flashes. The visitor's own date decides, so the season ends on time without a rebuild.
+// ?season=holiday or ?season=off overrides it, for previews. ES5: inline scripts are not transpiled.
+const seasonInit = seasonUntil
+  ? `(function(){try{var q=/[?&]season=(holiday|off)(&|$)/.exec(location.search),on;if(q){on=q[1]==='holiday';}else{var d=new Date(),p=function(n){return(n<10?'0':'')+n;};on=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())<=${JSON.stringify(seasonUntil)};}if(on)document.documentElement.setAttribute('data-season','holiday');}catch(e){}})();`
+  : '';
 
 // The stored theme (DESIGN.md v6), applied before first paint so a dark page never flashes light.
 // ES5 on purpose: inline scripts are not transpiled (formal/engines/floor.json).
@@ -67,6 +77,7 @@ const markdownResume = withBase('/resume.md');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {themeable && <script is:inline data-theme-init set:html={themeInit} />}
+    {seasonInit && <script is:inline data-season-init set:html={seasonInit} />}
     <script is:inline data-floor-polyfills set:html={floorPolyfills} />
     <script is:inline>
       // Page transitions (View Transitions API, CSS in global.css). Remember
