@@ -93,7 +93,7 @@ résumé").
 | Replace the résumé PDF | `public/cv/MrityunjayKumar-CV.pdf` | `npx playwright test tests/e2e/disclosure.spec.ts` |
 | Edit a study page | its file under `src/pages/studies/` | `npx playwright test -g "eval pipeline design study"` or `tests/e2e/paper.spec.ts` |
 
-Before pushing, the full set CI runs (in this order): `npm run test:tla`, `npm run test:e2e`,
+Before pushing, the full set CI runs (in this order): `npm run test:tla`, `npm run test:tlc`, `npm run test:e2e`,
 `npm run test:engine79`, `npm run test:method:vqa`.
 
 ## Test commands, cheapest first
@@ -107,7 +107,8 @@ Before pushing, the full set CI runs (in this order): `npm run test:tla`, `npm r
 | `npx playwright test -g "<title>"` | 10 to 30 s | the recipe's narrow tests |
 | `npm run test:method:vqa` | ~30 s | type size or layout changes |
 | `npm run test:engine79` | ~90 s | layout changes (real Chromium 79) |
-| `npm run test:tla` | 1 to 3 min | data, disclosure, overlay or page-load changes |
+| `npm run test:tla` | ~15 s | data, disclosure, overlay or page-load changes |
+| `npm run test:tlc` | ~30 s, needs Java | model changes: a second checker must agree |
 | `npm run test:e2e` | ~3.5 min on 2 cores, less with more | before pushing (the pre-push hook runs it) |
 
 Both Playwright configs use every core (`workers: '100%'`), locally and in CI. Never pin a suite to one

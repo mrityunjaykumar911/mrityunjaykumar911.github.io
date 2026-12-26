@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "check:map": "node scripts/check-feature-map.mjs",
     "test:tla": "node scripts/check-tla.mjs",
+    "test:tlc": "node scripts/check-tla.mjs --tlc",
     "study:c:verify": "node scripts/study-c/tlc.mjs",
     "test:study-c": "node --test scripts/study-c/harness.test.mjs",
     "study:c": "node scripts/study-c/run.mjs",
@@ -50,6 +51,7 @@
   "devDependencies": {
     "@ai-sdk/xai": "5.0.48",
     "@playwright/test": "^1.65.1",
+    "@soasme/manyan": "0.36.1",
     "ai": "7.0.177",
     "chrome-aws-lambda": "2.0.2",
     "puppeteer-core": "2.0.0"

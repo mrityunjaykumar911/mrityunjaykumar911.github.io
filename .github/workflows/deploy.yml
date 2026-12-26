@@ -57,6 +57,8 @@ jobs:
         run: npm run check:map
       - name: Check formal models, overlay refinement and disclosure policy
         run: npm run test:tla
+      - name: Check the same models with TLC, which must give the same answers
+        run: npm run test:tlc
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run Study C offline tests
