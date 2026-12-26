@@ -64,7 +64,7 @@ Each section after the hero opens with a small grey label, never a headline. "Se
 engineering work", "Research & writing" and "Trajectory" are dated lists of two-line rows: a title
 on the left and its years on the right, then one grey sentence that opens with the organisation or
 venue and a colon ("VMware vSAN: ..."). They run newest first, and space alone separates the rows.
-Research shows its first four rows; "Show 2 more" reveals the rest (with no JavaScript, all show).
+Research shows its first five rows, so the EuroSys paper stays in view; "Show 2 more" reveals the rest (with no JavaScript, all show).
 The newest item leads that list; there is no announcement strip. The years are shown as
 `2022–2026` and read aloud as "2022 to 2026".
 

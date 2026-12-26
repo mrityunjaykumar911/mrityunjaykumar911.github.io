@@ -15,12 +15,13 @@ const local = (href: string) => (href.includes('mrityunjaykumar911.github.io') ?
    Title and year, then one sentence that opens with the venue. Only links that leave the site
    carry an arrow, after the year. The first VISIBLE entries show; the rest wait behind
    "Show N more" (with no JavaScript, all show). Teaching stays on the detailed résumé. */
-const VISIBLE = 4;
+const VISIBLE = 5;
 const byTitle = (prefix: string) => research.notes.find((note) => note.title.startsWith(prefix));
 const study = byTitle('Scaling out');
 const rolis = byTitle('Rolis');
 const patent = research.notes.find((note) => note.type === 'Patent');
-const icmla = research.notes.find((note) => note.type === 'Publication');
+const course = research.notes.find((note) => note.type === 'Course');
+const icmla =research.notes.find((note) => note.type === 'Publication');
 
 const entries = [
   {
@@ -48,6 +49,14 @@ const entries = [
     year: '2026',
     body: 'Flexbox layout certification, publication disclosure contracts and the limits of formal feedback, measured with TLA+ and browser probes.',
     href: withBase('/method.html'),
+  },
+  course && {
+    kind: 'Course',
+    title: course.title,
+    venue: 'Self-study course',
+    year: '2026',
+    body: 'from the math to serving a model on Kubernetes, with progress sync and sign-up specified in TLA+ and tested against the code.',
+    href: course.href!,
   },
   rolis && { kind: 'Paper', title: rolis.title, venue: 'Paper, EuroSys', year: '2022', body: 'led early-stage development and evaluation of the replication engine.', href: rolis.href! },
   patent && { kind: 'Patent', title: patent.title, venue: `US patent ${patent.meta ?? ''}`.trim(), year: '2023', body: 'consistency checks for vSAN snapshot metadata.', href: patent.href! },

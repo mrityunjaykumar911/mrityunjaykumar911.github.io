@@ -374,6 +374,7 @@ test('production accounts cite their sources and writing links to the studies an
   await page.locator('#research [data-show-more]').click();
   await expect(writing.getByRole('link', { name: /Engineering evidence/ })).toHaveAttribute('href', '/method.html');
   await expect(writing.getByRole('link', { name: /Rolis:/ })).toHaveAttribute('href', 'https://dl.acm.org/doi/10.1145/3492321.3519576');
+  await expect(writing.getByRole('link', { name: /One of N/ })).toHaveAttribute('href', 'https://inference-study-stage.up.railway.app/login');
   await expect(writing.getByRole('link', { name: /snapshot COW/ })).toHaveAttribute('href', 'https://patents.google.com/patent/US11573860B1');
   await expect(writing.getByRole('link', { name: /question articulation/ })).toHaveAttribute('href', 'https://ieeexplore.ieee.org/document/8614044');
 
