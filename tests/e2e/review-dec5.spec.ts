@@ -59,15 +59,15 @@ test.describe('homepage hero on first paint', () => {
     await expect(page.locator('#research .feature-panel, #research .side-panel')).toHaveCount(0);
     const n = await rows.count();
     expect(n).toBeGreaterThanOrEqual(6);
-    // DESIGN.md v6: four rows show; the rest wait behind one quiet button that reveals them and
+    // DESIGN.md v6: five rows show; the rest wait behind one quiet button that reveals them and
     // moves focus to the first one it revealed.
     const more = page.locator('#research [data-show-more]');
-    await expect(more).toHaveText(`Show ${n - 4} more`);
-    await expect(rows.nth(3)).toBeVisible();
-    await expect(rows.nth(4)).toBeHidden();
+    await expect(more).toHaveText(`Show ${n - 5} more`);
+    await expect(rows.nth(4)).toBeVisible();
+    await expect(rows.nth(5)).toBeHidden();
     await more.click();
     await expect(more).toHaveCount(0);
-    await expect(rows.nth(4)).toBeFocused();
+    await expect(rows.nth(5)).toBeFocused();
     await expect(rows.nth(n - 1)).toBeVisible();
     const lefts = new Set<number>();
     for (let i = 0; i < n; i += 1) {

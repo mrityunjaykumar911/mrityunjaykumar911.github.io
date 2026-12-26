@@ -347,6 +347,11 @@ research:
       title: Learning to fingerprint the latent structure in question articulation
       meta: R. Guntur and M. Kumar. IEEE ICMLA 2018, pp. 73–80.
       href: https://ieeexplore.ieee.org/document/8614044
+    # If the course moves to its own address, change it here and in tests/e2e/site.spec.ts.
+    - type: Course
+      title: "One of N: a course on LLM inference"
+      meta: For software engineers, from the math to serving a model on Kubernetes. Progress sync and sign-up are specified in TLA+ and tested against the code.
+      href: https://inference-study-stage.up.railway.app/login
     - type: Teaching
       title: "Teaching Assistant: Introduction to Data Science (CSE-351)"
       meta: Stony Brook University, with Prof. Martin Radfar, 2019
