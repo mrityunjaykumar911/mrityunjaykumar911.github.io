@@ -15,7 +15,7 @@ $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
 $root = (Resolve-Path (Join-Path $here "..\..")).Path
 $jar  = Join-Path $root ".tools\tla2tools.jar"
-if (-not (Test-Path $jar)) { throw "tla2tools.jar not found at $jar. Run 'npm run test:tla' once to fetch it." }
+if (-not (Test-Path $jar)) { throw "tla2tools.jar not found at $jar. Run 'npm run test:tlc' once to fetch it." }
 
 $java = $null
 $bundled = Get-ChildItem (Join-Path $root ".tools\java") -Recurse -Filter java.exe -ErrorAction SilentlyContinue |

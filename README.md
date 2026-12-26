@@ -285,6 +285,7 @@ export SITE_URL=https://mrityunjaykumar911.github.io
 npm ci
 npx playwright install --with-deps chromium
 npm run test:tla
+npm run test:tlc
 npm run test:study-c:offline
 npm run test:e2e
 npm run build

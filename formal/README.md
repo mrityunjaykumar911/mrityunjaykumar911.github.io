@@ -24,12 +24,17 @@ The model proves properties of this abstract publication state machine. It does 
 ## Run
 
 ```powershell
-npm run test:tla
+npm run test:tla   # the models, checked by Manyan, and the refinement checks
+npm run test:tlc   # the same models, checked by TLC
 ```
 
-The runner uses Java from `JAVA_HOME`, `PATH`, or the git-ignored `.tools/java` directory. It downloads pinned TLA+ tools release `v1.7.4` into `.tools` when needed.
+[Manyan](https://manyan.julin.ai/) is a fast checker for TLA+ that needs no Java. It comes from npm at one exact version and runs as WebAssembly, so it sees only the model files it is given. It is young, so TLC stays as a second opinion: both must give the expected answer for every model, and CI runs both.
 
-The command checks the safe model and then verifies three deliberate mutants. Each mutant must produce the expected counterexample, demonstrating that the safety invariants are not vacuous.
+The trace checks (`scripts/page-trace-tlc.mjs`, `scripts/check-disclosure-observed.mjs`) and Study C use TLC only.
+
+TLC uses Java from `JAVA_HOME`, `PATH`, or the git-ignored `.tools/java` directory. It downloads pinned TLA+ tools release `v1.7.4` into `.tools` when needed.
+
+Each command checks the safe model and then verifies three deliberate mutants. Each mutant must produce the expected counterexample, demonstrating that the safety invariants are not vacuous.
 
 ## What `npm run test:tla` checks
 

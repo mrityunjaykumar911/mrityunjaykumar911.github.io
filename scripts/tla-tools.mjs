@@ -1,9 +1,11 @@
-// Shared TLA+ tooling: a pinned, checksum-verified tla2tools.jar and a Java
-// resolver. Used by scripts/check-tla.mjs and the page-load trace test.
-import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+// Shared TLA+ tooling: two checkers with one interface, a pinned, checksum-verified
+// tla2tools.jar and a Java resolver. Used by scripts/check-tla.mjs and the page-load trace test.
+import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { run } from '@soasme/manyan';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 export const root = process.cwd();
 export const toolsDir = path.join(root, '.tools');
@@ -66,5 +68,29 @@ export async function ensureTlaTools() {
   const digest = createHash('sha256').update(await readFile(jarPath)).digest('hex');
   if (digest !== tlaToolsSha256) {
     throw new Error(`TLC checksum mismatch: expected ${tlaToolsSha256}, received ${digest}`);
+  }
+}
+
+// Each checker takes a folder, a module and a config in it, and gives back the exit status and the
+// report. Manyan prints what TLC prints, so one set of expectations reads both.
+//
+// Manyan runs as WebAssembly: it sees only the files passed to it, and has no network or disk.
+export async function manyan({ cwd, module, config }) {
+  const names = (await readdir(cwd)).filter((name) => name.endsWith('.tla') || name === config);
+  const files = Object.fromEntries(await Promise.all(names.map(async (name) => [name, await readFile(path.join(cwd, name), 'utf8')])));
+  return run(['-nowarning', '-noGenerateSpecTE', '-timeout', '300', '-config', config, module], { files });
+}
+
+export async function tlc({ cwd, module, config, workers = '1' }) {
+  await ensureTlaTools();
+  const scratch = await mkdtemp(path.join(tmpdir(), 'tlc-'));
+  try {
+    const result = spawnSync(await resolveJava(), [
+      '-XX:+UseParallelGC', `-Djava.io.tmpdir=${scratch}`, '-cp', jarPath, 'tlc2.TLC',
+      '-workers', workers, '-nowarning', '-metadir', path.join(scratch, 'states'), '-config', config, module,
+    ], { cwd, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
+    return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
   }
 }

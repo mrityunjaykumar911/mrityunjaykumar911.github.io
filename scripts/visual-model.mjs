@@ -1,6 +1,6 @@
 // Shared visual design-token model. The TLA+ spec (formal/VisualVariant.tla) and
 // the optimizer (scripts/optimize-visual.mjs) must agree on this admissible set;
-// scripts/check-tla.mjs verifies that agreement against TLC.
+// scripts/check-tla.mjs verifies that agreement against the model.
 
 export const Bodies = [12, 13, 14, 15, 16];
 export const Heads = [20, 25, 30, 35, 40, 45, 50]; // hierarchy ratio x10
